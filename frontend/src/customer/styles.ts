@@ -10,3 +10,5 @@ export const btnOutline = `${pill} border border-border bg-card hover:bg-muted`;
 
 export const field =
   "rounded-md border border-border bg-card px-3 py-2 text-sm focus:border-link focus:ring-1 focus:ring-link focus:outline-none";
+
+export const card = "rounded-xl border border-border bg-card p-4 lg:p-6";

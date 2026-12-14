@@ -26,7 +26,7 @@
 | 3 | Yêu thích, trang chủ | `/` | Xong |
 | 4 | Danh sách sản phẩm | `/mau-hoa` | Xong |
 | 5 | Giỏ hàng (dữ liệu), chi tiết | `/mau-hoa/:slug` | Xong |
-| 6 | Bước 1: giỏ hàng | `/gio-hang` | Chưa làm |
+| 6 | Bước 1: giỏ hàng | `/gio-hang` | Xong |
 | 7 | Bước 2: giao hàng | `/dat-hang/giao-hang` | Chưa làm |
 | 8 | Bước 3: thanh toán, đặt đơn | `/dat-hang/thanh-toan` | Chưa làm |
 | 9 | Bước 4: chuyển khoản | `/dat-hang/thanh-cong/:maDon` | Chưa làm |

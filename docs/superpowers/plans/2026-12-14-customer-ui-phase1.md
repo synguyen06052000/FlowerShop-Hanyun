@@ -279,7 +279,7 @@ Trang chi tiết (`/mau-hoa/hong-pastel-ban-mai`): giá mặc định "650.000đ
   - `<StepProgress current={1 | 2 | 3 | 4} />` — bước đã qua là link, bước sau không bấm được; bước 4 không có link quay lại; điện thoại hiện "Bước N/4 · Tên"
   - `<OrderSummary lines shippingFee>{children}</OrderSummary>` — khối "Tóm tắt đơn", `children` là nút hành động
 
-- [ ] **Step 1: Viết test đỏ**
+- [x] **Step 1: Viết test đỏ**
 
 ```ts
 orderTotals([line(650000,1), line(520000,1), line(890000,1)], 30000)
@@ -289,10 +289,10 @@ orderTotals([], 30000).total              // 0
 ```
 Trang: giỏ trống → "Giỏ hàng đang trống" + link "Chọn mẫu hoa", không có "Tiếp tục"; giỏ 2 mục → tổng đúng; tăng số lượng → tổng đổi; "Xóa" bỏ mục; "Tiếp tục" tới `/dat-hang/giao-hang`.
 
-- [ ] **Step 2: Chạy** — Expected: FAIL
-- [ ] **Step 3: Code** theo mockup `gio_hang`. Đang tải sản phẩm thì không được coi giỏ là trống.
-- [ ] **Step 4: Chạy** test + build — Expected: PASS
-- [ ] **Step 5: Cập nhật tiến độ, commit** — `feat: cart page with order summary`
+- [x] **Step 2: Chạy** — Expected: FAIL
+- [x] **Step 3: Code** theo mockup `gio_hang`. Đang tải sản phẩm thì không được coi giỏ là trống.
+- [x] **Step 4: Chạy** test + build — Expected: PASS
+- [x] **Step 5: Cập nhật tiến độ, commit** — `feat: cart page with order summary`
 
 ### Task 7: Bước 2 — giao hàng
 
