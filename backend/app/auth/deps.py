@@ -15,3 +15,9 @@ def current_user(user: User | None = Depends(optional_user)) -> User:
     if user is None:
         raise HTTPException(401, "Chưa đăng nhập")
     return user
+
+
+def require_admin(user: User = Depends(current_user)) -> User:
+    if not user.is_admin:
+        raise HTTPException(403, "Không có quyền quản trị")
+    return user
