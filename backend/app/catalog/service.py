@@ -1,8 +1,8 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from app.catalog.models import Category
-from app.catalog.schemas import CategoryPatch
+from app.catalog.models import SIZE_NAMES, Category, Product, ProductSize, product_categories
+from app.catalog.schemas import AdminProductOut, CategoryPatch, ProductIn, SizeOut
 from app.catalog.slug import slugify, unique_slug
 
 
@@ -11,6 +11,10 @@ class NotFound(Exception):
 
 
 class Conflict(Exception):
+    pass
+
+
+class Invalid(Exception):
     pass
 
 
@@ -56,5 +60,93 @@ def update_category(db: Session, category_id: int, data: CategoryPatch) -> Categ
 
 
 def delete_category(db: Session, category_id: int) -> None:
-    db.delete(get_category(db, category_id))
+    category = get_category(db, category_id)
+    used = db.scalar(
+        select(product_categories.c.product_id)
+        .where(product_categories.c.category_id == category.id)
+        .limit(1)
+    )
+    if used is not None:
+        raise Conflict("Danh mục còn sản phẩm, chỉ có thể ẩn")
+    db.delete(category)
     db.commit()
+
+
+_WITH_PARTS = (selectinload(Product.sizes), selectinload(Product.categories))
+
+
+def size_list(product: Product) -> list[SizeOut]:
+    by_code = {size.code: size for size in product.sizes}
+    return [
+        SizeOut(id=code, name=name, price=by_code[code].price, note=by_code[code].note)
+        for code, name in SIZE_NAMES.items()
+        if code in by_code
+    ]
+
+
+def admin_product(product: Product) -> AdminProductOut:
+    return AdminProductOut(
+        id=product.id,
+        slug=product.slug,
+        name=product.name,
+        flowers=product.flowers,
+        description=product.description,
+        is_active=product.is_active,
+        daily_limit=product.daily_limit,
+        category_ids=sorted(category.id for category in product.categories),
+        sizes=size_list(product),
+        created_at=product.created_at,
+    )
+
+
+def list_products(db: Session, active_only: bool = False) -> list[Product]:
+    query = (
+        select(Product)
+        .options(*_WITH_PARTS)
+        .order_by(Product.created_at.desc(), Product.id.desc())
+    )
+    if active_only:
+        query = query.where(Product.is_active.is_(True))
+    return list(db.scalars(query))
+
+
+def get_product(db: Session, product_id: int) -> Product:
+    product = db.get(Product, product_id)
+    if product is None:
+        raise NotFound("Không tìm thấy sản phẩm")
+    return product
+
+
+def _apply(db: Session, product: Product, data: ProductIn) -> None:
+    wanted = set(data.category_ids)
+    categories = list(db.scalars(select(Category).where(Category.id.in_(wanted))))
+    if len(categories) != len(wanted):
+        raise Invalid("Danh mục không tồn tại")
+    product.categories = categories
+    for field in ("name", "flowers", "description", "daily_limit", "is_active"):
+        setattr(product, field, getattr(data, field))
+
+    # Sửa tại chỗ dòng cùng mã: thay đối tượng mới sẽ INSERT trước DELETE và trùng khóa.
+    existing = {size.code: size for size in product.sizes}
+    sizes = []
+    for item in data.sizes:
+        size = existing.get(item.id) or ProductSize(code=item.id)
+        size.price, size.note = item.price, item.note
+        sizes.append(size)
+    product.sizes = sizes
+
+
+def create_product(db: Session, data: ProductIn) -> Product:
+    product = Product(slug=unique_slug(db, Product, slugify(data.name)))
+    with db.no_autoflush:
+        _apply(db, product, data)
+    db.add(product)
+    db.commit()
+    return product
+
+
+def update_product(db: Session, product_id: int, data: ProductIn) -> Product:
+    product = get_product(db, product_id)
+    _apply(db, product, data)
+    db.commit()
+    return product

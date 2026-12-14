@@ -71,3 +71,11 @@ def test_admin_only(client, make_user, login_as):
     assert client.post("/admin/categories", json={"name": "x"}).status_code == 401
     login_as(client, make_user())
     assert client.get("/admin/categories").status_code == 403
+
+
+def test_category_with_products_cannot_be_deleted(admin_client, create_product):
+    c = _create(admin_client, "Sinh nhật")
+    create_product(category_ids=[c["id"]])
+    r = admin_client.delete(f"/admin/categories/{c['id']}")
+    assert r.status_code == 409 and r.json()["detail"] == "Danh mục còn sản phẩm, chỉ có thể ẩn"
+    assert admin_client.patch(f"/admin/categories/{c['id']}", json={"is_hidden": True}).status_code == 200

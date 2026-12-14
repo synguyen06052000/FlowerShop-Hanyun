@@ -44,6 +44,10 @@ def create_app() -> FastAPI:
     def conflict(request: Request, error: Exception):
         return JSONResponse({"detail": str(error)}, status_code=409)
 
+    @app.exception_handler(catalog_service.Invalid)
+    def invalid(request: Request, error: Exception):
+        return JSONResponse({"detail": str(error)}, status_code=422)
+
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}

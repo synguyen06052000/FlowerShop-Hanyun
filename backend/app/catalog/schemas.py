@@ -1,6 +1,7 @@
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
 def _no_nul(value: str) -> str:
@@ -44,3 +45,55 @@ class CategoryOut(BaseModel):
 class AdminCategoryOut(CategoryOut):
     id: int
     is_hidden: bool
+
+
+SizeCode = Literal["nho", "vua", "lon"]
+DailyLimit = Annotated[int, Field(ge=0, le=100_000)]
+DbId = Annotated[int, Field(ge=1, le=2_147_483_647)]
+
+
+class SizeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: SizeCode
+    price: Annotated[int, Field(ge=1, le=1_000_000_000)]
+    note: text(0, 120) = ""
+
+
+class ProductIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: text(1, 120)
+    flowers: text(1, 500)
+    description: text(0, 5000) = ""
+    category_ids: Annotated[list[DbId], Field(max_length=50)]
+    sizes: Annotated[list[SizeIn], Field(min_length=1, max_length=3)]
+    daily_limit: DailyLimit
+    is_active: bool = True
+
+    @field_validator("sizes")
+    @classmethod
+    def _unique_sizes(cls, sizes: list[SizeIn]) -> list[SizeIn]:
+        if len({size.id for size in sizes}) != len(sizes):
+            raise ValueError("Kích thước bị trùng")
+        return sizes
+
+
+class SizeOut(BaseModel):
+    id: str
+    name: str
+    price: int
+    note: str
+
+
+class AdminProductOut(BaseModel):
+    id: int
+    slug: str
+    name: str
+    flowers: str
+    description: str
+    is_active: bool
+    daily_limit: int
+    category_ids: list[int]
+    sizes: list[SizeOut]
+    created_at: datetime

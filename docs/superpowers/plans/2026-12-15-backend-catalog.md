@@ -113,7 +113,7 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `DELETE /admin/categories/{id}` còn sản phẩm → 409 `"Danh mục còn sản phẩm, chỉ có thể ẩn"`.
   - `tests/conftest.py`: `product_payload(**overrides) -> dict` và fixture `create_product(admin_client)` → hàm `(**overrides) -> dict` (JSON trả về, assert 201). Mặc định: name `"Bó Hồng Pastel"`, flowers `"Hoa hồng"`, đủ 3 cỡ giá 480000/650000/920000, `daily_limit` 5, `category_ids` `[]`.
 
-- [ ] **Step 1: Viết test thất bại** trong `tests/test_products_admin.py`:
+- [x] **Step 1: Viết test thất bại** trong `tests/test_products_admin.py`:
   - `test_create_product`: slug `"bo-hong-pastel"`, `[s["id"] for s in sizes] == ["nho","vua","lon"]`, `sizes[0]["name"] == "Size Nhỏ"`, `is_active` true.
   - `test_sizes_returned_in_fixed_order`: gửi `lon, nho` → trả `nho, lon`.
   - `test_single_size_allowed`.
@@ -126,13 +126,13 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `test_admin_only`: khách thường → 403.
   - Trong `test_categories.py`: `test_category_with_products_cannot_be_deleted` → 409, ẩn thì được (200).
 
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_products_admin.py -q` — Expected: FAIL.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_products_admin.py -q` — Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt.** Khi sửa kích thước, cập nhật tại chỗ dòng cùng mã, thêm mã mới, xóa mã bỏ; không thay cả danh sách bằng đối tượng mới (SQLAlchemy sẽ INSERT trước DELETE và trùng khóa).
+- [x] **Step 3: Cài đặt.** Khi sửa kích thước, cập nhật tại chỗ dòng cùng mã, thêm mã mới, xóa mã bỏ; không thay cả danh sách bằng đối tượng mới (SQLAlchemy sẽ INSERT trước DELETE và trùng khóa).
 
-- [ ] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
 
-- [ ] **Step 5: Commit** `feat: admin product management with three fixed sizes`
+- [x] **Step 5: Commit** `feat: admin product management with three fixed sizes`
 
 ---
 

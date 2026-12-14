@@ -93,3 +93,28 @@ def outbox(app):
 
     app.dependency_overrides[get_email_sender] = RecordingSender
     return sent
+
+
+def product_payload(**overrides) -> dict:
+    payload = {
+        "name": "Bó Hồng Pastel",
+        "flowers": "Hoa hồng",
+        "category_ids": [],
+        "daily_limit": 5,
+        "sizes": [
+            {"id": "nho", "price": 480000},
+            {"id": "vua", "price": 650000},
+            {"id": "lon", "price": 920000},
+        ],
+    }
+    return {**payload, **overrides}
+
+
+@pytest.fixture
+def create_product(admin_client):
+    def create(**overrides) -> dict:
+        response = admin_client.post("/admin/products", json=product_payload(**overrides))
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    return create
