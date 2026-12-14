@@ -1,6 +1,6 @@
 import secrets
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.auth.models import User
 from app.catalog.models import SIZE_NAMES, Product
-from app.catalog.service import Conflict, NotFound
+from app.catalog.service import Conflict, NotFound, product_limits
 from app.core.shop_time import (
     SHOP_TZ,
     has_at_least_24h_before,
@@ -16,6 +16,7 @@ from app.core.shop_time import (
     now_vn,
     payment_deadline,
 )
+from app.orders import capacity
 from app.orders.models import PENDING, Order, OrderLine, OrderStatusHistory
 from app.orders.pricing import order_totals
 from app.orders.schemas import (
@@ -83,6 +84,26 @@ def _check_schedule(db: Session, data: PlaceOrderIn, now: datetime) -> None:
         raise Conflict("Cần đặt trước ít nhất 24 giờ so với giờ nhận.")
 
 
+def _check_capacity(db: Session, d: date, lines: list[OrderLine], now: datetime) -> None:
+    if capacity.order_count(db, d, now) >= get_effective_day(db, d).order_limit:
+        raise Conflict("Ngày này tiệm đã nhận đủ đơn, vui lòng chọn ngày khác.")
+
+    # Giới hạn của mẫu tính chung mọi kích thước.
+    wanted: dict[int, int] = {}
+    names: dict[int, str] = {}
+    for line in lines:
+        wanted[line.product_id] = wanted.get(line.product_id, 0) + line.qty
+        names[line.product_id] = line.product_name
+    limits, used = product_limits(db, d), capacity.ordered_qty(db, d, now)
+    for product_id, qty in wanted.items():
+        limit = limits[product_id]
+        if limit == 0:
+            raise Conflict(f"{names[product_id]} không nhận đặt trong ngày này, vui lòng chọn ngày khác.")
+        left = max(limit - used.get(product_id, 0), 0)
+        if qty > left:
+            raise Conflict(f"{names[product_id]} chỉ còn nhận {left} bó trong ngày này.")
+
+
 def _build_order(db: Session, data: PlaceOrderIn, user_id: int | None, now: datetime) -> Order:
     settings = get_settings_row(db)
     if not (settings.bank_name and settings.bank_account_number and settings.bank_account_holder):
@@ -93,6 +114,7 @@ def _build_order(db: Session, data: PlaceOrderIn, user_id: int | None, now: date
     totals = order_totals([line.unit_price * line.qty for line in lines], settings.shipping_fee)
     if totals.total != data.expected_total:
         raise Conflict("Giá đã thay đổi, vui lòng kiểm tra lại giỏ hàng.")
+    _check_capacity(db, data.delivery.date, lines, now)
 
     working = get_effective_day(db, now.date()).working
     delivery, orderer = data.delivery, data.orderer
@@ -133,8 +155,13 @@ def place_order(db: Session, data: PlaceOrderIn, user: User | None) -> tuple[Ord
     # Lặp lại khi trùng mã đơn hoặc hai lần gửi cùng request_id chạy song song.
     for _ in range(3):
         existing = _by_request_id(db, data.request_id)
+        if existing is None:
+            capacity.lock_day(db, data.delivery.date)
+            # Lần gửi trước có thể vừa xong trong lúc chờ khóa.
+            existing = _by_request_id(db, data.request_id)
         if existing is not None:
             return existing, False
+        # "Bây giờ" lấy sau khi có khóa để hạn thanh toán và số chỗ khớp nhau.
         order = _build_order(db, data, user_id, now_vn())
         db.add(order)
         try:

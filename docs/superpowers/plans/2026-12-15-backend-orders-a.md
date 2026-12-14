@@ -114,11 +114,11 @@ backend/tests/
   - `GET /shop/full-dates?from=YYYY-MM-DD&to=YYYY-MM-DD` → `{"dates": [...]}`; `to < from` hoặc quá 366 ngày → 422.
   - Từ chối (409): `"Ngày này tiệm đã nhận đủ đơn, vui lòng chọn ngày khác."`; `"<tên> không nhận đặt trong ngày này, vui lòng chọn ngày khác."` (giới hạn 0); `"<tên> chỉ còn nhận <n> bó trong ngày này."`.
 
-- [ ] **Step 1: Viết test thất bại:** đủ giới hạn đơn thì đơn sau bị từ chối và `full-dates` có ngày đó; giới hạn mẫu cộng dồn qua nhiều đơn và nhiều cỡ; đơn đã hủy hoặc quá hạn không còn chiếm chỗ; đơn đã xác nhận vẫn chiếm chỗ dù quá hạn; gửi lại `request_id` khi ngày vừa đầy → 200 đơn cũ; hai luồng trên kết nối thật tranh suất cuối → đúng một thành công (theo mẫu `tests/test_concurrency.py`, tự dọn dữ liệu).
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_order_capacity.py -q` — Expected: FAIL.
-- [ ] **Step 3: Cài đặt.** `place_order`: tìm `request_id` trước; khóa ngày; tìm `request_id` lại; lấy `now` **sau khi** có khóa; kiểm tra rồi chèn trong cùng transaction.
-- [ ] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
-- [ ] **Step 5: Commit** `feat: daily order and product capacity`
+- [x] **Step 1: Viết test thất bại:** đủ giới hạn đơn thì đơn sau bị từ chối và `full-dates` có ngày đó; giới hạn mẫu cộng dồn qua nhiều đơn và nhiều cỡ; đơn đã hủy hoặc quá hạn không còn chiếm chỗ; đơn đã xác nhận vẫn chiếm chỗ dù quá hạn; gửi lại `request_id` khi ngày vừa đầy → 200 đơn cũ; hai luồng trên kết nối thật tranh suất cuối → đúng một thành công (theo mẫu `tests/test_concurrency.py`, tự dọn dữ liệu).
+- [x] **Step 2: Chạy** `uv run pytest tests/test_order_capacity.py -q` — Expected: FAIL.
+- [x] **Step 3: Cài đặt.** `place_order`: tìm `request_id` trước; khóa ngày; tìm `request_id` lại; lấy `now` **sau khi** có khóa; kiểm tra rồi chèn trong cùng transaction.
+- [x] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 5: Commit** `feat: daily order and product capacity`
 
 ---
 

@@ -135,9 +135,10 @@ def media_dir(tmp_path, monkeypatch):
 
 @pytest.fixture
 def clock(monkeypatch):
-    """Đồng hồ của module đơn hàng; test đổi `clock.now` để tua thời gian."""
+    """Đồng hồ của đơn hàng; test đổi `clock.now` để tua thời gian."""
     state = SimpleNamespace(now=NOW)
-    monkeypatch.setattr("app.orders.service.now_vn", lambda: state.now)
+    for target in ("app.orders.service.now_vn", "app.shop.router.now_vn"):
+        monkeypatch.setattr(target, lambda: state.now)
     return state
 
 

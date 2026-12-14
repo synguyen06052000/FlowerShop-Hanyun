@@ -84,7 +84,7 @@ Nhánh `backend-orders`.
 |---|---|---|
 | 1 | Phí giao, tài khoản ngân hàng | Xong |
 | 2 | Đặt đơn | Xong |
-| 3 | Giới hạn theo ngày | Chưa |
+| 3 | Giới hạn theo ngày | Xong |
 | 4 | Tra cứu, lịch sử, hủy đơn | Chưa |
 | 5 | Admin xử lý đơn | Chưa |
 | 6 | Tự hủy đơn quá hạn | Chưa |

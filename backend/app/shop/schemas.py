@@ -69,3 +69,7 @@ class ConfigOut(BaseModel):
     working_close: Hour
     shipping_fee: int
     bank: BankOut
+
+
+class FullDatesOut(BaseModel):
+    dates: list[Date]

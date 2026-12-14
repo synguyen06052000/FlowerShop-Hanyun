@@ -1,14 +1,18 @@
 from datetime import date as Date
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.auth.deps import require_admin
 from app.core.db import get_db
+from app.core.shop_time import now_vn
+from app.orders import capacity
 from app.shop import service
-from app.shop.schemas import BankOut, ConfigOut, DayOut, OverrideIn, SettingsBody
+from app.shop.schemas import BankOut, ConfigOut, DayOut, FullDatesOut, OverrideIn, SettingsBody
 
 router = APIRouter(prefix="/shop", tags=["shop"])
+MAX_RANGE_DAYS = 366
 admin_router = APIRouter(prefix="/admin/shop", tags=["admin"], dependencies=[Depends(require_admin)])
 
 
@@ -42,6 +46,17 @@ def read_config(db: Session = Depends(get_db)):
 @router.get("/days/{day}", response_model=DayOut)
 def read_day(day: Date, db: Session = Depends(get_db)):
     return _day_out(db, day)
+
+
+@router.get("/full-dates", response_model=FullDatesOut)
+def read_full_dates(
+    start: Annotated[Date, Query(alias="from")],
+    end: Annotated[Date, Query(alias="to")],
+    db: Session = Depends(get_db),
+):
+    if not 0 <= (end - start).days < MAX_RANGE_DAYS:
+        raise HTTPException(422, f"Khoảng ngày phải từ 1 đến {MAX_RANGE_DAYS} ngày.")
+    return FullDatesOut(dates=capacity.full_dates(db, start, end, now_vn()))
 
 
 @admin_router.get("/settings", response_model=SettingsBody)
