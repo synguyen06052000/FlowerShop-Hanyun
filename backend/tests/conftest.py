@@ -99,12 +99,14 @@ def product_payload(**overrides) -> dict:
     payload = {
         "name": "Bó Hồng Pastel",
         "flowers": "Hoa hồng",
+        "description": "",
         "category_ids": [],
         "daily_limit": 5,
+        "is_active": True,
         "sizes": [
-            {"id": "nho", "price": 480000},
-            {"id": "vua", "price": 650000},
-            {"id": "lon", "price": 920000},
+            {"id": "nho", "price": 480000, "note": ""},
+            {"id": "vua", "price": 650000, "note": ""},
+            {"id": "lon", "price": 920000, "note": ""},
         ],
     }
     return {**payload, **overrides}

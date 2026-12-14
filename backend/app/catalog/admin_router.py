@@ -17,6 +17,7 @@ from app.catalog.schemas import (
     ImageOrderIn,
     ImageOut,
     ProductIn,
+    ProductUpdate,
 )
 from app.core.db import get_db
 
@@ -71,7 +72,7 @@ def create_product(
 @router.put("/products/{product_id}", response_model=AdminProductOut)
 def update_product(
     product_id: Id,
-    data: ProductIn,
+    data: ProductUpdate,
     db: Session = Depends(get_db),
     storage: LocalImageStorage = Depends(get_image_storage),
 ):

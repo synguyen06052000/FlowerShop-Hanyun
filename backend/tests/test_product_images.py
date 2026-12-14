@@ -110,3 +110,9 @@ def test_failed_db_write_removes_saved_file(admin_client, product, db, monkeypat
     with pytest.raises(RuntimeError):
         _upload(admin_client, product)
     assert _files(media_dir) == []
+
+
+def test_media_serves_only_the_products_folder(admin_client, product, media_dir):
+    (media_dir / ".env").write_text("SESSION_SECRET=bi-mat")
+    assert admin_client.get("/media/.env").status_code == 404
+    assert admin_client.get("/media/products/%2e%2e/.env").status_code == 404

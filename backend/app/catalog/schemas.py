@@ -80,6 +80,18 @@ class ProductIn(BaseModel):
         return sizes
 
 
+class SizeUpdate(SizeIn):
+    note: text(0, 120)
+
+
+class ProductUpdate(ProductIn):
+    """PUT thay toàn bộ: thiếu trường nào cũng bị từ chối, không lấy mặc định đè lên dữ liệu."""
+
+    description: text(0, 5000)
+    sizes: Annotated[list[SizeUpdate], Field(min_length=1, max_length=3)]
+    is_active: bool
+
+
 class SizeOut(BaseModel):
     id: str
     name: str

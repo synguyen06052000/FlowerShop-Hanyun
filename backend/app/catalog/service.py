@@ -1,6 +1,8 @@
 from datetime import date as Date
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.catalog.images import MAX_BYTES, MAX_PER_PRODUCT, LocalImageStorage, detect_image_type
@@ -63,12 +65,26 @@ def _check_name_free(db: Session, name: str, own_id: int | None = None) -> None:
             raise Conflict("Tên danh mục đã tồn tại")
 
 
+def _create_with_slug(db: Session, build):
+    """Yêu cầu khác có thể lấy mất slug giữa lúc kiểm tra và lúc chèn: dựng lại rồi thử tiếp."""
+    for _ in range(3):
+        obj = build()
+        db.add(obj)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+        else:
+            return obj
+    raise Conflict("Không lưu được, vui lòng thử lại")
+
+
 def create_category(db: Session, name: str) -> Category:
-    _check_name_free(db, name)
-    category = Category(name=name, slug=unique_slug(db, Category, slugify(name)))
-    db.add(category)
-    db.commit()
-    return category
+    def build() -> Category:
+        _check_name_free(db, name)
+        return Category(name=name, slug=unique_slug(db, Category, slugify(name)))
+
+    return _create_with_slug(db, build)
 
 
 def update_category(db: Session, category_id: int, data: CategoryPatch) -> Category:
@@ -169,12 +185,13 @@ def _apply(db: Session, product: Product, data: ProductIn) -> None:
 
 
 def create_product(db: Session, data: ProductIn) -> Product:
-    product = Product(slug=unique_slug(db, Product, slugify(data.name)))
-    with db.no_autoflush:
-        _apply(db, product, data)
-    db.add(product)
-    db.commit()
-    return product
+    def build() -> Product:
+        product = Product(slug=unique_slug(db, Product, slugify(data.name)))
+        with db.no_autoflush:
+            _apply(db, product, data)
+        return product
+
+    return _create_with_slug(db, build)
 
 
 def update_product(db: Session, product_id: int, data: ProductIn) -> Product:
@@ -213,12 +230,15 @@ def get_public_product(db: Session, slug: str) -> Product:
 
 
 def add_image(db: Session, product_id: int, data: bytes, storage: LocalImageStorage) -> ProductImage:
-    product = get_product(db, product_id)
     if len(data) > MAX_BYTES:
         raise TooLarge("Ảnh tối đa 5 MB")
     ext = detect_image_type(data)
     if ext is None:
         raise Invalid("Chỉ nhận ảnh JPG, PNG hoặc WebP")
+    # Khóa dòng sản phẩm đến khi commit, để hai lần tải cùng lúc không cùng đếm ra còn chỗ.
+    product = db.get(Product, product_id, with_for_update=True)
+    if product is None:
+        raise NotFound("Không tìm thấy sản phẩm")
     if len(product.images) >= MAX_PER_PRODUCT:
         raise Conflict("Mỗi mẫu tối đa 8 ảnh")
     position = max((image.position for image in product.images), default=0) + 1
@@ -281,9 +301,14 @@ def list_day_limits(db: Session, product_id: int) -> list[ProductDayLimit]:
 
 def set_day_limit(db: Session, product_id: int, d: Date, limit: int) -> ProductDayLimit:
     get_product(db, product_id)
-    row = db.merge(ProductDayLimit(product_id=product_id, date=d, limit=limit))
+    # Một câu lệnh duy nhất, để hai yêu cầu cùng ngày không cùng chèn.
+    db.execute(
+        insert(ProductDayLimit.__table__)
+        .values(product_id=product_id, date=d, max_quantity=limit)
+        .on_conflict_do_update(index_elements=["product_id", "date"], set_={"max_quantity": limit})
+    )
     db.commit()
-    return row
+    return ProductDayLimit(product_id=product_id, date=d, limit=limit)
 
 
 def delete_day_limit(db: Session, product_id: int, d: Date) -> None:

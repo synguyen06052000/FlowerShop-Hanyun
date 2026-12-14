@@ -55,8 +55,10 @@ def create_app() -> FastAPI:
     def too_large(request: Request, error: Exception):
         return JSONResponse({"detail": str(error)}, status_code=413)
 
-    settings.media_dir.mkdir(parents=True, exist_ok=True)
-    app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
+    # Chỉ phát thư mục ảnh, không phát cả MEDIA_DIR (có thể trỏ vào chỗ chứa .env).
+    images_dir = settings.media_dir / "products"
+    images_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/media/products", StaticFiles(directory=images_dir), name="media")
 
     @app.get("/health")
     def health() -> dict[str, str]:

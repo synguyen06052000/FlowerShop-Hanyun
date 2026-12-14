@@ -1,9 +1,11 @@
 import pytest
 from conftest import product_payload
 
+from app.catalog import service
+
 
 def _sizes(*codes, price=500000):
-    return [{"id": code, "price": price} for code in codes]
+    return [{"id": code, "price": price, "note": ""} for code in codes]
 
 
 def test_create_product(create_product):
@@ -97,3 +99,35 @@ def test_huge_path_id(admin_client):
 def test_admin_only(client, make_user, login_as):
     login_as(client, make_user())
     assert client.post("/admin/products", json=product_payload()).status_code == 403
+
+
+@pytest.mark.parametrize("missing", ["is_active", "description", "note"])
+def test_update_requires_every_field(admin_client, create_product, missing):
+    p = create_product(is_active=False, description="Giữ nguyên")
+    body = product_payload()
+    if missing == "note":
+        del body["sizes"][0]["note"]
+    else:
+        del body[missing]
+    assert admin_client.put(f"/admin/products/{p['id']}", json=body).status_code == 422
+    stored = admin_client.get(f"/admin/products/{p['id']}").json()
+    assert stored["is_active"] is False and stored["description"] == "Giữ nguyên"
+
+
+def test_slug_taken_by_a_concurrent_request_is_retried(admin_client, create_product, monkeypatch):
+    create_product()
+    real = service.unique_slug
+    calls = []
+
+    def stale_first(db, model, base):
+        # Lần đầu giả như yêu cầu khác chưa commit: trả slug sắp bị trùng.
+        calls.append(base)
+        return base if len(calls) == 1 else real(db, model, base)
+
+    monkeypatch.setattr(service, "unique_slug", stale_first)
+    assert create_product()["slug"] == "bo-hong-pastel-2"
+    calls.clear()
+    admin_client.post("/admin/categories", json={"name": "Hoa 8/3"})
+    calls.clear()
+    r = admin_client.post("/admin/categories", json={"name": "Hoa 8-3"})
+    assert r.status_code == 201 and r.json()["slug"] == "hoa-8-3-2"
