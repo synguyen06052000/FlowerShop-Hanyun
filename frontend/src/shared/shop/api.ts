@@ -1,4 +1,5 @@
 import type { DailyHours } from "@/shared/time/orderRules";
+import { shopTime } from "@/shared/time/shopTime";
 
 export type ShopConfig = {
   deliveryHours: DailyHours;
@@ -23,4 +24,9 @@ export const SHOP: ShopConfig = {
 
 export async function getShopConfig(): Promise<ShopConfig> {
   return SHOP;
+}
+
+/** Những ngày shop đã nhận đủ đơn (mẫu: ngày thứ 3 kể từ hôm nay, giờ Việt Nam). */
+export async function getFullDates(): Promise<string[]> {
+  return [shopTime().add(3, "day").format("YYYY-MM-DD")];
 }

@@ -150,7 +150,7 @@ Dữ liệu (giá Nhỏ/Vừa/Lớn; danh mục; dailyLimit 5 trừ ghi chú):
 
 Danh mục: `sinh-nhat` Sinh nhật, `ky-niem` Kỷ niệm, `tot-nghiep` Tốt nghiệp, `cam-on` Cảm ơn, `cao-cap` Cao cấp. `soldCount` giảm dần theo thứ tự bảng; `createdAt` tăng dần theo thứ tự bảng. Ghi chú kích thước: `15 cành • Cao ~40cm`, `25 cành • Cao ~50cm`, `38 cành • Cao ~62cm`.
 
-- [ ] **Step 1: Viết test đỏ**
+- [x] **Step 1: Viết test đỏ**
 
 ```ts
 // filter.test.ts — base = { q: "", category: null, price: "all", sort: "bestseller" }
@@ -180,10 +180,10 @@ expect(await getProduct("khong-co")).toBeNull();
 // mọi sản phẩm: 3 kích thước, giá tăng dần, mọi ảnh tồn tại trong public/images (fs.existsSync)
 ```
 
-- [ ] **Step 2: Chạy** — Expected: FAIL (thiếu module)
-- [ ] **Step 3: Code** theo Interfaces. `createStore` giữ giá trị trong bộ nhớ, đọc Storage lười và nghe sự kiện `storage` để đồng bộ tab. `getFullDates` trả ngày hôm nay (giờ VN) + 3.
-- [ ] **Step 4: Chạy** test + build — Expected: PASS
-- [ ] **Step 5: Cập nhật tiến độ, commit** — `feat: mock catalog, shop data and storage store`
+- [x] **Step 2: Chạy** — Expected: FAIL (thiếu module)
+- [x] **Step 3: Code** theo Interfaces. `createStore` giữ giá trị trong bộ nhớ, đọc Storage lười và nghe sự kiện `storage` để đồng bộ tab. `getFullDates` trả ngày hôm nay (giờ VN) + 3.
+- [x] **Step 4: Chạy** test + build — Expected: PASS
+- [x] **Step 5: Cập nhật tiến độ, commit** — `feat: mock catalog, shop data and storage store`
 
 ### Task 3: Thẻ sản phẩm, yêu thích, trang chủ
 
