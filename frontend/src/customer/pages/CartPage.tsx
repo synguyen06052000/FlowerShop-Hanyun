@@ -72,9 +72,9 @@ function Cart({ lines }: { lines: CartLine[] }) {
                   <p className="text-xs text-muted-foreground">
                     {size.name} • Đơn giá {formatVnd(size.price)}
                   </p>
-                  {over.includes(product) && (
+                  {over.some((item) => item.product === product) && (
                     <p className="text-xs text-destructive">
-                      Tiệm chỉ nhận tối đa {product.dailyLimit} bó mẫu này trong một ngày.
+                      Ngày thường tiệm nhận tối đa {product.dailyLimit} bó mẫu này.
                     </p>
                   )}
                   <div className="flex items-center justify-between gap-2 pt-1">

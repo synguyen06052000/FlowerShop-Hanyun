@@ -76,3 +76,15 @@ test("orderer needs a valid email; the note is optional", () => {
   expect(ordererSchema.safeParse({ ...orderer, email: "lan@" }).success).toBe(false);
   expect(ordererSchema.safeParse({ ...orderer, payMode: "later" }).success).toBe(false);
 });
+
+test("the limit set for that day replaces the usual one", () => {
+  const lines = resolveCart([{ productId: "mau-don-hong-ecuador", sizeId: "vua", qty: 3 }], products);
+  const check = (limits: Record<string, number>) =>
+    checkSchedule("2026-12-16", "09:00", { ...ok(), lines, limits });
+  expect(check({ "mau-don-hong-ecuador": 10 })).toBeNull();
+  expect(check({ "mau-don-hong-ecuador": 0 })).toEqual({
+    field: "date",
+    message: "Bó Mẫu Đơn & Hồng Ecuador không nhận đặt trong ngày này, vui lòng chọn ngày khác.",
+  });
+  expect(check({})?.message).toContain("tối đa 2 bó");
+});

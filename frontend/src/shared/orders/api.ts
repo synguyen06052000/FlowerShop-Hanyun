@@ -1,5 +1,5 @@
 import { resolveCart, type CartItem } from "@/shared/cart/cart";
-import { listProducts } from "@/shared/catalog/api";
+import { getDailyLimits, listProducts } from "@/shared/catalog/api";
 import type { DeliveryDraft, OrdererDraft } from "@/shared/checkout/draft";
 import { orderTotals } from "@/shared/checkout/pricing";
 import { checkSchedule, deliverySchema, ordererSchema } from "@/shared/checkout/validation";
@@ -39,12 +39,14 @@ export async function createOrder(input: OrderInput): Promise<Order> {
   const orderer = ordererSchema.safeParse(input.orderer);
   if (!orderer.success) throw new OrderRejectedError(orderer.error.issues[0].message);
 
+  const limits = await getDailyLimits(delivery.data.date);
   const now = shopTime();
   const problem = checkSchedule(delivery.data.date, delivery.data.time, {
     lines,
     hours: SHOP.deliveryHours,
     fullDates,
     now,
+    limits,
   });
   if (problem) throw new OrderRejectedError(problem.message);
 

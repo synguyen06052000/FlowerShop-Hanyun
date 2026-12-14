@@ -10,6 +10,7 @@ import CheckoutLayout from "@/customer/layout/CheckoutLayout";
 import OrderSummary from "@/customer/layout/OrderSummary";
 import { btnOutline, btnPrimary, card, field } from "@/customer/styles";
 import { cartCount, resolveCart, useCart, type CartLine } from "@/shared/cart/cart";
+import { getDailyLimits } from "@/shared/catalog/api";
 import { useProducts } from "@/shared/catalog/queries";
 import { clearRejection, draftStore, type DeliveryDraft } from "@/shared/checkout/draft";
 import { checkSchedule, deliverySchema } from "@/shared/checkout/validation";
@@ -71,12 +72,19 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
     return () => subscription.unsubscribe();
   }, [watch, clearErrors]);
 
-  const onSubmit = handleSubmit((values) => {
+  const onSubmit = handleSubmit(async (values) => {
+    let limits: Record<string, number>;
+    try {
+      limits = await getDailyLimits(values.date);
+    } catch {
+      return setError("date", { message: "Không kiểm tra được giới hạn ngày này, vui lòng thử lại." });
+    }
     const problem = checkSchedule(values.date, values.time, {
       lines,
       hours: SHOP.deliveryHours,
       fullDates,
       now: shopTime(),
+      limits,
     });
     if (problem) return setError(problem.field, { message: problem.message });
     clearRejection();

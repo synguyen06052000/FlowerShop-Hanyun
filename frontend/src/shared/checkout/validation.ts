@@ -41,19 +41,28 @@ export function isDateSelectable(date: string, hours: DailyHours, fullDates: str
   return !fullDates.includes(date) && hasAtLeast24hBefore(shopTime(`${date} ${hours.close}`), now);
 }
 
-/** Sản phẩm đặt quá số bó nhận trong một ngày, cộng mọi kích thước. */
-export function overDailyLimit(lines: CartLine[]): Product[] {
+/** Sản phẩm đặt quá số bó nhận trong một ngày, cộng mọi kích thước. `limits` là giới hạn của đúng ngày giao. */
+export function overDailyLimit(lines: CartLine[], limits: Record<string, number> = {}) {
   const ordered = new Map<Product, number>();
   for (const { product, qty } of lines) ordered.set(product, (ordered.get(product) ?? 0) + qty);
-  return [...ordered].filter(([product, qty]) => qty > product.dailyLimit).map(([product]) => product);
+  return [...ordered].flatMap(([product, qty]) => {
+    const limit = limits[product.id] ?? product.dailyLimit;
+    return qty > limit ? [{ product, limit }] : [];
+  });
 }
 
-type ScheduleContext = { lines: CartLine[]; hours: DailyHours; fullDates: string[]; now: Dayjs };
+type ScheduleContext = {
+  lines: CartLine[];
+  hours: DailyHours;
+  fullDates: string[];
+  now: Dayjs;
+  limits?: Record<string, number>;
+};
 
 export function checkSchedule(
   date: string,
   time: string,
-  { lines, hours, fullDates, now }: ScheduleContext,
+  { lines, hours, fullDates, now, limits }: ScheduleContext,
 ): { field: "date" | "time"; message: string } | null {
   const at = shopTime(`${date} ${time}`);
   if (!isWithinHours(at, hours)) {
@@ -65,11 +74,15 @@ export function checkSchedule(
   if (fullDates.includes(date)) {
     return { field: "date", message: "Ngày này tiệm đã nhận đủ đơn, vui lòng chọn ngày khác." };
   }
-  const [over] = overDailyLimit(lines);
+  const [over] = overDailyLimit(lines, limits);
   if (over) {
+    const { name } = over.product;
     return {
       field: "date",
-      message: `${over.name} chỉ nhận tối đa ${over.dailyLimit} bó trong một ngày. Vui lòng giảm số lượng trong giỏ hàng.`,
+      message:
+        over.limit === 0
+          ? `${name} không nhận đặt trong ngày này, vui lòng chọn ngày khác.`
+          : `${name} chỉ nhận tối đa ${over.limit} bó trong một ngày. Vui lòng giảm số lượng trong giỏ hàng.`,
     };
   }
   return null;

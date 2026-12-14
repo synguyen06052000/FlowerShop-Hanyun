@@ -10,6 +10,7 @@ import CheckoutLayout from "@/customer/layout/CheckoutLayout";
 import OrderSummary, { SummaryRow } from "@/customer/layout/OrderSummary";
 import { btnOutline, btnPrimary, card, field } from "@/customer/styles";
 import { cartCount, clearCart, resolveCart, useCart, type CartItem, type CartLine } from "@/shared/cart/cart";
+import { getDailyLimits } from "@/shared/catalog/api";
 import { useProducts } from "@/shared/catalog/queries";
 import { draftStore, type DeliveryDraft, type OrdererDraft } from "@/shared/checkout/draft";
 import { orderTotals } from "@/shared/checkout/pricing";
@@ -82,8 +83,20 @@ function PaymentForm({ items, lines, fullDates }: Props) {
   useEffect(() => {
     if (!delivery.success || lines.length === 0) return;
     const { date, time } = delivery.data;
-    const problem = checkSchedule(date, time, { lines, hours: SHOP.deliveryHours, fullDates, now: shopTime() });
-    if (problem) sendBack(problem.message);
+    let left = false;
+    // Không đọc được giới hạn thì bỏ qua ở đây: createOrder còn kiểm tra lại.
+    void getDailyLimits(date).then(
+      (limits) => {
+        if (left || placing.current) return;
+        const context = { lines, hours: SHOP.deliveryHours, fullDates, now: shopTime(), limits };
+        const problem = checkSchedule(date, time, context);
+        if (problem) sendBack(problem.message);
+      },
+      () => {},
+    );
+    return () => {
+      left = true;
+    };
   }, []);
 
   const order = useMutation({

@@ -102,7 +102,7 @@ test("the rejection reason is dropped when the cart changes, the typed data stay
 test("the cart warns about a daily limit and delivery says how to fix it", async () => {
   ecuador(3);
   const cart = renderApp("/gio-hang");
-  expect(await screen.findByText("Tiệm chỉ nhận tối đa 2 bó mẫu này trong một ngày.")).toBeInTheDocument();
+  expect(await screen.findByText("Ngày thường tiệm nhận tối đa 2 bó mẫu này.")).toBeInTheDocument();
   cart.unmount();
 
   draftStore.set({ delivery, orderer: {} });
