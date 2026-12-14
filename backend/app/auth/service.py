@@ -134,3 +134,21 @@ def reset_password(db: Session, token: str, new_password: str) -> bool:
     )
     revoke_all_sessions(db, user_id)
     return True
+
+
+def find_or_create_google_user(db: Session, email: str, full_name: str) -> User:
+    email = normalize_email(email)
+    by_email = select(User).where(User.email == email)
+    user = db.scalar(by_email)
+    if user is not None:
+        return user
+    name = full_name.strip()[:120] or email.split("@")[0][:120]
+    user = User(email=email, password_hash=None, full_name=name, phone=None)
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        # Một yêu cầu khác vừa tạo cùng email.
+        db.rollback()
+        return db.scalars(by_email).one()
+    return user

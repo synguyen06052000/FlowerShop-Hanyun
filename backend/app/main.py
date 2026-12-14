@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
+from app.auth import google
 from app.auth import router as auth
 from app.core.config import get_settings
 from app.shop import router as shop
@@ -25,6 +26,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(auth.router)
+    app.include_router(google.router)
     app.include_router(shop.router)
     app.include_router(shop.admin_router)
 
