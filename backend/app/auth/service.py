@@ -1,16 +1,17 @@
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Response
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.auth.models import User, UserSession
+from app.auth.models import PasswordResetToken, User, UserSession
 from app.auth.security import hash_password, hash_token, new_token, normalize_email, verify_password
 from app.core.config import get_settings
 
 SESSION_COOKIE = "fs_session"
 SESSION_TTL = timedelta(days=30)
+RESET_TTL = timedelta(hours=1)
 
 # Dùng khi email không tồn tại, để thời gian phản hồi không lộ ai có tài khoản.
 _DUMMY_HASH = hash_password("khong-ton-tai")
@@ -92,3 +93,44 @@ def clear_session_cookie(response: Response) -> None:
         samesite="lax",
         secure=get_settings().session_cookie_secure,
     )
+
+
+def create_reset_token(db: Session, email: str) -> str | None:
+    """Trả token thô, hoặc None nếu email không có tài khoản."""
+    user = db.scalar(select(User).where(User.email == normalize_email(email)))
+    if user is None:
+        return None
+    token = new_token()
+    db.add(PasswordResetToken(
+        user_id=user.id,
+        token_hash=hash_token(token),
+        expires_at=datetime.now(timezone.utc) + RESET_TTL,
+    ))
+    db.commit()
+    return token
+
+
+def reset_password(db: Session, token: str, new_password: str) -> bool:
+    now = datetime.now(timezone.utc)
+    # Đánh dấu đã dùng trong một câu lệnh để hai yêu cầu cùng lúc không dùng được hai lần.
+    user_id = db.scalar(
+        update(PasswordResetToken)
+        .where(
+            PasswordResetToken.token_hash == hash_token(token),
+            PasswordResetToken.used_at.is_(None),
+            PasswordResetToken.expires_at > now,
+        )
+        .values(used_at=now)
+        .returning(PasswordResetToken.user_id)
+    )
+    if user_id is None:
+        return False
+    db.get_one(User, user_id).password_hash = hash_password(new_password)
+    # Các link đặt lại còn lại cũng hết hiệu lực.
+    db.execute(
+        update(PasswordResetToken)
+        .where(PasswordResetToken.user_id == user_id, PasswordResetToken.used_at.is_(None))
+        .values(used_at=now)
+    )
+    revoke_all_sessions(db, user_id)
+    return True

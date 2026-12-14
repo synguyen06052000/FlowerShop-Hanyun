@@ -45,3 +45,12 @@ class UserOut(BaseModel):
     full_name: str
     phone: str | None
     is_admin: bool
+
+
+class ResetRequestIn(BaseModel):
+    email: str
+
+
+class ResetConfirmIn(BaseModel):
+    token: str
+    new_password: Password

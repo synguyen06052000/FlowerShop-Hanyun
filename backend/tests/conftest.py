@@ -11,6 +11,7 @@ from app.auth.models import User
 from app.auth.security import hash_password, normalize_email
 from app.core.config import get_settings
 from app.core.db import get_db
+from app.core.email import get_email_sender
 from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -80,3 +81,15 @@ def login_as():
 def admin_client(client, make_user, login_as):
     login_as(client, make_user(email="chu@shop.vn", is_admin=True))
     return client
+
+
+@pytest.fixture
+def outbox(app):
+    sent: list[tuple[str, str, str]] = []
+
+    class RecordingSender:
+        def send(self, to: str, subject: str, body: str) -> None:
+            sent.append((to, subject, body))
+
+    app.dependency_overrides[get_email_sender] = RecordingSender
+    return sent
