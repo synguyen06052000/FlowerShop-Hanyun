@@ -1,8 +1,11 @@
+import ssl
 from datetime import datetime, timedelta, timezone
 
+import pytest
 from sqlalchemy import select
 
 from app.auth.models import PasswordResetToken
+from app.core.config import get_settings
 from app.core.email import SmtpEmailSender, get_email_sender
 
 INVALID = "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn"
@@ -114,3 +117,37 @@ def test_smtp_sender_builds_message(monkeypatch):
     SmtpEmailSender().send("an@mail.com", "Tiêu đề", "Nội dung")
     assert sent[0]["To"] == "an@mail.com" and sent[0]["Subject"] == "Tiêu đề"
     assert sent[0].get_content().strip() == "Nội dung"
+
+
+@pytest.mark.parametrize("port,smtp_class", [(587, "smtplib.SMTP"), (465, "smtplib.SMTP_SSL")])
+def test_smtp_tls_verifies_server_certificate(monkeypatch, port, smtp_class):
+    contexts = []
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout, context=None):
+            if context:
+                contexts.append(context)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def ehlo(self):
+            pass
+
+        def has_extn(self, name):
+            return True
+
+        def starttls(self, context=None):
+            contexts.append(context)
+
+        def send_message(self, message):
+            pass
+
+    monkeypatch.setattr(smtp_class, FakeSMTP)
+    monkeypatch.setattr(get_settings(), "smtp_port", port)
+    SmtpEmailSender().send("an@mail.com", "s", "b")
+    assert contexts and contexts[0] is not None
+    assert contexts[0].verify_mode == ssl.CERT_REQUIRED and contexts[0].check_hostname

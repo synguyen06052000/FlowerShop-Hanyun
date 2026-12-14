@@ -47,14 +47,19 @@
 
 ### Việc cần người dùng
 
-Test đang chạy trên một cụm PostgreSQL tạm (cổng 5433). Để chạy thật:
+Backend mới được test trên một cụm PostgreSQL tạm, nay đã tắt. Để chạy trên máy:
 
 1. Mở PowerShell quyền Administrator: `Start-Service postgresql-x64-17`.
 2. Tạo role và hai database theo Task 2, Step 1 của
    [plan](superpowers/plans/2026-12-14-backend-foundation.md).
-3. Trong `backend/.env`: sửa `DATABASE_URL`, `TEST_DATABASE_URL` sang cổng 5432
-   và mật khẩu vừa đặt.
-4. Trong `backend/`: `uv run alembic upgrade head`.
+3. Trong `backend/.env`: thay `<mật khẩu>` trong `DATABASE_URL` và
+   `TEST_DATABASE_URL` bằng mật khẩu vừa đặt.
+4. Trong `backend/`: `uv run alembic upgrade head`, rồi `uv run pytest`.
+5. Tạo admin: `uv run python -m app.cli create-admin --email ... --full-name "..."`.
+6. Chạy: `uv run uvicorn app.main:app --port 8000`.
+7. Muốn gửi thư và đăng nhập Google thật: điền `SMTP_*`, `GOOGLE_CLIENT_ID`,
+   `GOOGLE_CLIENT_SECRET` trong `.env`; redirect URI khai ở Google là
+   `http://localhost:8000/auth/google/callback`.
 
 ## Các plan sắp tới
 
@@ -86,3 +91,13 @@ Test đang chạy trên một cụm PostgreSQL tạm (cổng 5433). Để chạy
   động tự đóng; cảnh báo vượt giới hạn bó ở giỏ hàng; báo đúng khi giỏ đã
   đầy 99; bỏ ngày giờ nháp sai dạng.
 - 15/12/2026: bắt đầu nền backend; xong task 1–5 (37 test đạt).
+- 15/12/2026: xong nền backend (task 1–8, 77 test đạt). Tự review, sửa 1 lỗi:
+  SMTP không kiểm tra chứng chỉ máy chủ. Còn để lại:
+  - **cần quyết định trước khi mở cho khách:** đăng ký không xác thực email, nên
+    người lạ có thể đăng ký trước bằng email của khách; khi khách đăng nhập Google
+    sẽ vào đúng tài khoản đó và người lạ vẫn biết mật khẩu.
+  - chưa giới hạn số lần đăng nhập và yêu cầu đặt lại mật khẩu.
+  - `SESSION_SECRET` để trống vẫn chạy; ký tự NUL trong email/tên gây lỗi 500;
+    phiên hết hạn chưa được dọn.
+  - Authlib cảnh báo nên chuyển sang `httpx2`.
+  - frontend chưa có trang `/dat-lai-mat-khau` và `/dang-nhap` (UI khách đợt 2).
