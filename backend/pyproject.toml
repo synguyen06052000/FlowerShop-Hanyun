@@ -5,6 +5,7 @@ description = "Backend FastAPI cho Flower Shop"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "apscheduler>=3.11.3",
     "authlib>=1.9.11",
     "email-validator>=2.4.0",
     "fastapi>=0.162.5",

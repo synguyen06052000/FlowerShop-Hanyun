@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.auth.deps import require_admin
 from app.core.db import get_db
 from app.shop import service
-from app.shop.schemas import DayOut, OverrideIn, SettingsBody
+from app.shop.schemas import BankOut, ConfigOut, DayOut, OverrideIn, SettingsBody
 
 router = APIRouter(prefix="/shop", tags=["shop"])
 admin_router = APIRouter(prefix="/admin/shop", tags=["admin"], dependencies=[Depends(require_admin)])
@@ -19,6 +19,23 @@ def _day_out(db: Session, d: Date) -> DayOut:
         delivery_open=day.delivery.open,
         delivery_close=day.delivery.close,
         order_limit=day.order_limit,
+    )
+
+
+@router.get("/config", response_model=ConfigOut)
+def read_config(db: Session = Depends(get_db)):
+    settings = service.get_settings_row(db)
+    return ConfigOut(
+        delivery_open=settings.delivery_open,
+        delivery_close=settings.delivery_close,
+        working_open=settings.working_open,
+        working_close=settings.working_close,
+        shipping_fee=settings.shipping_fee,
+        bank=BankOut(
+            name=settings.bank_name,
+            account_number=settings.bank_account_number,
+            account_holder=settings.bank_account_holder,
+        ),
     )
 
 

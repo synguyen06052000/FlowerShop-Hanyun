@@ -3,6 +3,7 @@ import pytest
 DEFAULTS = {
     "delivery_open": "07:00", "delivery_close": "21:00",
     "working_open": "07:00", "working_close": "21:00", "default_order_limit": 20,
+    "shipping_fee": 30000, "bank_name": "", "bank_account_number": "", "bank_account_holder": "",
 }
 DAY = "/admin/shop/days/2099-02-14"
 
@@ -48,6 +49,9 @@ def test_delete_override_restores_default(admin_client):
     {"working_open": "09:00", "working_close": "09:00"},
     {"default_order_limit": -1},
     {"delivery_open": "07:00+07:00"},
+    {"shipping_fee": -1},
+    {"shipping_fee": 10_000_001},
+    {"bank_name": "a\x00"},
 ])
 def test_invalid_settings_rejected_and_not_saved(admin_client, change):
     assert admin_client.put("/admin/shop/settings", json={**DEFAULTS, **change}).status_code == 422
@@ -82,3 +86,9 @@ def test_settings_require_admin(client, make_user, login_as):
     assert client.put(DAY, json={"order_limit": 1}).status_code == 401
     login_as(client, make_user())
     assert client.get("/admin/shop/settings").status_code == 403
+
+
+@pytest.mark.parametrize("field", ["shipping_fee", "bank_name", "bank_account_number", "bank_account_holder"])
+def test_settings_require_every_field(admin_client, field):
+    body = {k: v for k, v in DEFAULTS.items() if k != field}
+    assert admin_client.put("/admin/shop/settings", json=body).status_code == 422

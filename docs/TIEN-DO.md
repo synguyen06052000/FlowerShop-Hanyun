@@ -76,12 +76,25 @@ Nhánh `backend-catalog`.
 | 5 | Giới hạn mỗi mẫu theo ngày | Xong |
 | 6 | Yêu thích | Xong |
 
+## Backend đơn hàng (phần A)
+
+Nhánh `backend-orders`.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Phí giao, tài khoản ngân hàng | Xong |
+| 2 | Đặt đơn | Chưa |
+| 3 | Giới hạn theo ngày | Chưa |
+| 4 | Tra cứu, lịch sử, hủy đơn | Chưa |
+| 5 | Admin xử lý đơn | Chưa |
+| 6 | Tự hủy đơn quá hạn | Chưa |
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
 |---|---|---|
 | Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
-| Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Có plan, chờ duyệt ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
+| Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Đang làm ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
 | Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |

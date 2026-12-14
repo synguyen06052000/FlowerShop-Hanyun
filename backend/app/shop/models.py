@@ -1,6 +1,7 @@
 from datetime import date as Date
 from datetime import time
 
+from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -17,6 +18,10 @@ class ShopSettings(Base):
     working_open: Mapped[time]
     working_close: Mapped[time]
     default_order_limit: Mapped[int]
+    shipping_fee: Mapped[int] = mapped_column(server_default="30000")
+    bank_name: Mapped[str] = mapped_column(String(120), server_default="")
+    bank_account_number: Mapped[str] = mapped_column(String(120), server_default="")
+    bank_account_holder: Mapped[str] = mapped_column(String(120), server_default="")
 
 
 class DayOverride(Base):

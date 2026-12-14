@@ -4,6 +4,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, model_validator
 
+from app.catalog.schemas import text
+
 
 def _minute_precision(value: time) -> time:
     if value.tzinfo is not None or value.second or value.microsecond:
@@ -27,6 +29,10 @@ class SettingsBody(BaseModel):
     working_open: Hour
     working_close: Hour
     default_order_limit: OrderLimit
+    shipping_fee: Annotated[int, Field(ge=0, le=10_000_000)]
+    bank_name: text(0, 120)
+    bank_account_number: text(0, 120)
+    bank_account_holder: text(0, 120)
 
     @model_validator(mode="after")
     def _open_before_close(self):
@@ -48,3 +54,18 @@ class DayOut(BaseModel):
     delivery_open: Hour
     delivery_close: Hour
     order_limit: int
+
+
+class BankOut(BaseModel):
+    name: str
+    account_number: str
+    account_holder: str
+
+
+class ConfigOut(BaseModel):
+    delivery_open: Hour
+    delivery_close: Hour
+    working_open: Hour
+    working_close: Hour
+    shipping_fee: int
+    bank: BankOut

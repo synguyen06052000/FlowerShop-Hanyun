@@ -62,11 +62,11 @@ backend/tests/
   - `SettingsBody` thêm bốn trường, đều bắt buộc; `shipping_fee` 0..10_000_000.
   - `GET /shop/config` (công khai) → `{delivery_open, delivery_close, working_open, working_close, shipping_fee, bank: {name, account_number, account_holder}}`.
 
-- [ ] **Step 1: Viết test thất bại:** giá trị mặc định của `GET /shop/config`; admin PUT đổi phí và ngân hàng rồi `GET /shop/config` thấy giá trị mới; phí âm hoặc thiếu trường → 422; cập nhật `DEFAULTS` trong `test_shop_settings.py` cho đủ bốn trường.
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_shop_config.py tests/test_shop_settings.py -q` — Expected: FAIL.
-- [ ] **Step 3: Cài đặt** và migration `0009` (cột có `server_default` để dòng sẵn có hợp lệ).
-- [ ] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
-- [ ] **Step 5: Commit** `feat: shipping fee and bank account settings`
+- [x] **Step 1: Viết test thất bại:** giá trị mặc định của `GET /shop/config`; admin PUT đổi phí và ngân hàng rồi `GET /shop/config` thấy giá trị mới; phí âm hoặc thiếu trường → 422; cập nhật `DEFAULTS` trong `test_shop_settings.py` cho đủ bốn trường.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_shop_config.py tests/test_shop_settings.py -q` — Expected: FAIL.
+- [x] **Step 3: Cài đặt** và migration `0009` (cột có `server_default` để dòng sẵn có hợp lệ).
+- [x] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 5: Commit** `feat: shipping fee and bank account settings`
 
 ---
 
