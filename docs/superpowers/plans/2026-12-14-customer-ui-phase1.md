@@ -386,17 +386,17 @@ createOrder(input: OrderInput): Promise<Order>;  getOrder(code: string): Promise
 **Interfaces:**
 - Consumes: `getOrder`, `useShopConfig`, `StepProgress`, `formatVnd`
 
-- [ ] **Step 1: Viết test đỏ**
+- [x] **Step 1: Viết test đỏ**
   - hiện `#HY26121401`, "627.000đ", nội dung chuyển khoản `HY26121401`, "Hết hạn lúc 16:05 ngày 14/12/2026", đếm ngược `02:00:00`
   - chữ "Dữ liệu mẫu — đừng chuyển tiền"
   - "Sao chép" ở số tài khoản ghi clipboard `000000000000` và hiện "Đã sao chép"
   - thời gian 16:06 → "Đơn đã hết hạn thanh toán", không còn số tài khoản
   - đặt lúc 20:30 → hết hạn "08:30 ngày 15/12/2026"
   - mã lạ → "Không tìm thấy trang"
-- [ ] **Step 2: Chạy** — Expected: FAIL
-- [ ] **Step 3: Code** theo mockup `trang_sau_khi_t_hanyun`; đếm ngược `HH:MM:SS` là tổng thời gian còn lại đến hạn, cập nhật mỗi giây, dừng ở 0; nút "Xem chi tiết & theo dõi đơn" tới `/don-hang/:maDon`; clipboard không có thì không crash
-- [ ] **Step 4: Chạy** test + build — Expected: PASS
-- [ ] **Step 5: Cập nhật tiến độ, commit** — `feat: bank transfer page with payment countdown`
+- [x] **Step 2: Chạy** — Expected: FAIL
+- [x] **Step 3: Code** theo mockup `trang_sau_khi_t_hanyun`; đếm ngược `HH:MM:SS` là tổng thời gian còn lại đến hạn, cập nhật mỗi giây, dừng ở 0; nút "Xem chi tiết & theo dõi đơn" tới `/don-hang/:maDon`; clipboard không có thì không crash
+- [x] **Step 4: Chạy** test + build — Expected: PASS
+- [x] **Step 5: Cập nhật tiến độ, commit** — `feat: bank transfer page with payment countdown`
 
 ### Task 10: Kiểm tra thật trên trình duyệt
 

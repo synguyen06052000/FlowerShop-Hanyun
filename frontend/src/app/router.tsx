@@ -8,6 +8,7 @@ import ComingSoonPage from "@/customer/pages/ComingSoonPage";
 import DeliveryPage from "@/customer/pages/DeliveryPage";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
 import PaymentPage from "@/customer/pages/PaymentPage";
+import OrderSuccessPage from "@/customer/pages/OrderSuccessPage";
 import ProductDetailPage from "@/customer/pages/ProductDetailPage";
 import HomePage from "@/customer/pages/HomePage";
 
@@ -45,6 +46,7 @@ export const routes: RouteObject[] = [
       { path: "/gio-hang", element: <CartPage /> },
       { path: "/dat-hang/giao-hang", element: <DeliveryPage /> },
       { path: "/dat-hang/thanh-toan", element: <PaymentPage /> },
+      { path: "/dat-hang/thanh-cong/:maDon", element: <OrderSuccessPage /> },
     ],
   },
 ];
