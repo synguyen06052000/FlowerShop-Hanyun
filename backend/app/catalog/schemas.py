@@ -86,6 +86,17 @@ class SizeOut(BaseModel):
     note: str
 
 
+class ImageOut(BaseModel):
+    id: int
+    url: str
+
+
+class ImageOrderIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    image_ids: Annotated[list[DbId], Field(max_length=8)]
+
+
 class AdminProductOut(BaseModel):
     id: int
     slug: str
@@ -96,6 +107,7 @@ class AdminProductOut(BaseModel):
     daily_limit: int
     category_ids: list[int]
     sizes: list[SizeOut]
+    images: list[ImageOut]
     created_at: datetime
 
 

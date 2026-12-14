@@ -1,8 +1,23 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.catalog.models import SIZE_NAMES, Category, Product, ProductSize, product_categories
-from app.catalog.schemas import AdminProductOut, CategoryPatch, ProductIn, ProductOut, SizeOut
+from app.catalog.images import MAX_BYTES, MAX_PER_PRODUCT, LocalImageStorage, detect_image_type
+from app.catalog.models import (
+    SIZE_NAMES,
+    Category,
+    Product,
+    ProductImage,
+    ProductSize,
+    product_categories,
+)
+from app.catalog.schemas import (
+    AdminProductOut,
+    CategoryPatch,
+    ImageOut,
+    ProductIn,
+    ProductOut,
+    SizeOut,
+)
 from app.catalog.slug import slugify, unique_slug
 
 
@@ -15,6 +30,10 @@ class Conflict(Exception):
 
 
 class Invalid(Exception):
+    pass
+
+
+class TooLarge(Exception):
     pass
 
 
@@ -72,7 +91,15 @@ def delete_category(db: Session, category_id: int) -> None:
     db.commit()
 
 
-_WITH_PARTS = (selectinload(Product.sizes), selectinload(Product.categories))
+_WITH_PARTS = (
+    selectinload(Product.sizes),
+    selectinload(Product.categories),
+    selectinload(Product.images),
+)
+
+
+def image_out(image: ProductImage, storage: LocalImageStorage) -> ImageOut:
+    return ImageOut(id=image.id, url=storage.url(image.filename))
 
 
 def size_list(product: Product) -> list[SizeOut]:
@@ -84,7 +111,7 @@ def size_list(product: Product) -> list[SizeOut]:
     ]
 
 
-def admin_product(product: Product) -> AdminProductOut:
+def admin_product(product: Product, storage: LocalImageStorage) -> AdminProductOut:
     return AdminProductOut(
         id=product.id,
         slug=product.slug,
@@ -95,6 +122,7 @@ def admin_product(product: Product) -> AdminProductOut:
         daily_limit=product.daily_limit,
         category_ids=sorted(category.id for category in product.categories),
         sizes=size_list(product),
+        images=[image_out(image, storage) for image in product.images],
         created_at=product.created_at,
     )
 
@@ -152,7 +180,7 @@ def update_product(db: Session, product_id: int, data: ProductIn) -> Product:
     return product
 
 
-def public_product(product: Product) -> ProductOut:
+def public_product(product: Product, storage: LocalImageStorage) -> ProductOut:
     return ProductOut(
         id=product.id,
         slug=product.slug,
@@ -160,7 +188,7 @@ def public_product(product: Product) -> ProductOut:
         categories=[c.slug for c in product.categories if not c.is_hidden],
         flowers=product.flowers,
         description=product.description,
-        images=[],
+        images=[storage.url(image.filename) for image in product.images],
         sizes=size_list(product),
         created_at=product.created_at,
         sold_count=0,  # plan đơn hàng sẽ tính
@@ -178,3 +206,45 @@ def get_public_product(db: Session, slug: str) -> Product:
     if product is None:
         raise NotFound("Không tìm thấy sản phẩm")
     return product
+
+
+def add_image(db: Session, product_id: int, data: bytes, storage: LocalImageStorage) -> ProductImage:
+    product = get_product(db, product_id)
+    if len(data) > MAX_BYTES:
+        raise TooLarge("Ảnh tối đa 5 MB")
+    ext = detect_image_type(data)
+    if ext is None:
+        raise Invalid("Chỉ nhận ảnh JPG, PNG hoặc WebP")
+    if len(product.images) >= MAX_PER_PRODUCT:
+        raise Conflict("Mỗi mẫu tối đa 8 ảnh")
+    position = max((image.position for image in product.images), default=0) + 1
+    image = ProductImage(filename=storage.save(data, ext), position=position)
+    try:
+        product.images.append(image)
+        db.commit()
+    except Exception:
+        storage.delete(image.filename)
+        raise
+    return image
+
+
+def delete_image(db: Session, product_id: int, image_id: int, storage: LocalImageStorage) -> None:
+    image = db.get(ProductImage, image_id)
+    if image is None or image.product_id != product_id:
+        raise NotFound("Không tìm thấy ảnh")
+    filename = image.filename
+    db.delete(image)
+    db.commit()
+    # Xóa file sau khi DB đã chắc chắn: thà thừa file còn hơn thiếu ảnh.
+    storage.delete(filename)
+
+
+def reorder_images(db: Session, product_id: int, image_ids: list[int]) -> list[ProductImage]:
+    product = get_product(db, product_id)
+    by_id = {image.id: image for image in product.images}
+    if len(image_ids) != len(by_id) or set(image_ids) != set(by_id):
+        raise Invalid("Danh sách ảnh không khớp với ảnh của sản phẩm")
+    for position, image_id in enumerate(image_ids, 1):
+        by_id[image_id].position = position
+    db.commit()
+    return [by_id[image_id] for image_id in image_ids]

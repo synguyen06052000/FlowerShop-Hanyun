@@ -70,7 +70,7 @@ Nhánh `backend-catalog`.
 | 1 | Danh mục | Xong |
 | 2 | Sản phẩm, 3 kích thước (quản trị) | Xong |
 | 3 | Danh sách và chi tiết cho khách | Xong |
-| 4 | Ảnh sản phẩm | Chưa |
+| 4 | Ảnh sản phẩm | Xong |
 | 5 | Giới hạn mỗi mẫu theo ngày | Chưa |
 | 6 | Yêu thích | Chưa |
 

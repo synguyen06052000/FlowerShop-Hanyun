@@ -5,3 +5,4 @@ dist/
 .playwright-mcp/
 .venv/
 __pycache__/
+backend/media/

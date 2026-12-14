@@ -188,7 +188,7 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `app.mount("/media", StaticFiles(directory=media_dir))`, `create_app` tạo thư mục nếu chưa có.
   - `tests/conftest.py`: fixture `autouse` `media_dir(tmp_path, monkeypatch)` đặt `get_settings().media_dir = tmp_path`, để test không ghi vào thư mục thật.
 
-- [ ] **Step 1: Viết test thất bại** trong `tests/test_product_images.py` (`PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32`, tương tự `JPG`, `WEBP`):
+- [x] **Step 1: Viết test thất bại** trong `tests/test_product_images.py` (`PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32`, tương tự `JPG`, `WEBP`):
   - `test_upload_and_serve`: upload PNG → 201; `url` bắt đầu `http://localhost:8000/media/products/` và kết thúc `.png`; GET phần path trả 200 đúng byte; `GET /catalog/products` có URL đó.
   - `test_accepts_jpg_and_webp`.
   - `test_rejects_non_image_named_jpg` (`b"<html>"`, tên `a.jpg`, content-type `image/jpeg`) → 422, thư mục rỗng.
@@ -199,13 +199,13 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `test_delete_removes_file`; xóa ảnh của sản phẩm khác qua id sản phẩm này → 404.
   - `test_admin_only`: upload bởi khách thường → 403, thư mục rỗng.
 
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_product_images.py -q` — Expected: FAIL.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_product_images.py -q` — Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt.** Đọc tối đa `5 MB + 1` byte để biết quá cỡ; chỉ ghi file sau khi mọi kiểm tra đạt; ghi DB lỗi thì xóa file vừa ghi.
+- [x] **Step 3: Cài đặt.** Đọc tối đa `5 MB + 1` byte để biết quá cỡ; chỉ ghi file sau khi mọi kiểm tra đạt; ghi DB lỗi thì xóa file vừa ghi.
 
-- [ ] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
 
-- [ ] **Step 5: Commit** `feat: product images on local storage`
+- [x] **Step 5: Commit** `feat: product images on local storage`
 
 ---
 

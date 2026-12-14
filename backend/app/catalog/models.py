@@ -40,6 +40,9 @@ class Product(Base):
 
     sizes: Mapped[list["ProductSize"]] = relationship(cascade="all, delete-orphan")
     categories: Mapped[list[Category]] = relationship(secondary=product_categories, order_by=Category.id)
+    images: Mapped[list["ProductImage"]] = relationship(
+        cascade="all, delete-orphan", order_by="(ProductImage.position, ProductImage.id)"
+    )
 
 
 class ProductSize(Base):
@@ -53,3 +56,12 @@ class ProductSize(Base):
     code: Mapped[str] = mapped_column(String(3), primary_key=True)
     price: Mapped[int]
     note: Mapped[str] = mapped_column(String(120))
+
+
+class ProductImage(Base):
+    __tablename__ = "product_images"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), index=True)
+    filename: Mapped[str] = mapped_column(String(80), unique=True)
+    position: Mapped[int]

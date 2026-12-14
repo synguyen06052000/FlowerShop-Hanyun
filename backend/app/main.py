@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.auth import google
@@ -47,6 +48,13 @@ def create_app() -> FastAPI:
     @app.exception_handler(catalog_service.Invalid)
     def invalid(request: Request, error: Exception):
         return JSONResponse({"detail": str(error)}, status_code=422)
+
+    @app.exception_handler(catalog_service.TooLarge)
+    def too_large(request: Request, error: Exception):
+        return JSONResponse({"detail": str(error)}, status_code=413)
+
+    settings.media_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
 
     @app.get("/health")
     def health() -> dict[str, str]:

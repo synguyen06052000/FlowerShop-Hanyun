@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.catalog import service
+from app.catalog.images import LocalImageStorage, get_image_storage
 from app.catalog.schemas import CategoryOut, ProductOut
 from app.core.db import get_db
 
@@ -14,10 +15,16 @@ def list_categories(db: Session = Depends(get_db)):
 
 
 @router.get("/products", response_model=list[ProductOut])
-def list_products(db: Session = Depends(get_db)):
-    return [service.public_product(p) for p in service.list_products(db, active_only=True)]
+def list_products(
+    db: Session = Depends(get_db), storage: LocalImageStorage = Depends(get_image_storage)
+):
+    return [service.public_product(p, storage) for p in service.list_products(db, active_only=True)]
 
 
 @router.get("/products/{slug}", response_model=ProductOut)
-def read_product(slug: str, db: Session = Depends(get_db)):
-    return service.public_product(service.get_public_product(db, slug))
+def read_product(
+    slug: str,
+    db: Session = Depends(get_db),
+    storage: LocalImageStorage = Depends(get_image_storage),
+):
+    return service.public_product(service.get_public_product(db, slug), storage)

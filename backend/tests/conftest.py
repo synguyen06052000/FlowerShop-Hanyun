@@ -118,3 +118,11 @@ def create_product(admin_client):
         return response.json()
 
     return create
+
+
+@pytest.fixture(autouse=True)
+def media_dir(tmp_path, monkeypatch):
+    # Test không được ghi vào thư mục ảnh thật.
+    path = tmp_path / "media"
+    monkeypatch.setattr(get_settings(), "media_dir", path)
+    return path
