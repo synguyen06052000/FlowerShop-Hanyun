@@ -1,6 +1,7 @@
 """Lệnh quản trị: python -m app.cli create-admin --email ... --full-name ... | seed-sample"""
 
 import argparse
+import sys
 from getpass import getpass
 
 from pydantic import TypeAdapter, ValidationError
@@ -31,6 +32,8 @@ def create_admin(db: Session, email: str, password: str, full_name: str) -> User
 
 
 def main(argv: list[str] | None = None) -> None:
+    # Windows chuyển hướng đầu ra bằng cp1252, không in được tiếng Việt.
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
     admin = commands.add_parser("create-admin", help="Tạo hoặc nâng quyền tài khoản admin")
