@@ -44,7 +44,7 @@ test("adds up every size of one product against its daily limit", () => {
   );
   expect(checkSchedule("2026-12-16", "09:00", { ...ok(), lines })).toEqual({
     field: "date",
-    message: "Bó Mẫu Đơn & Hồng Ecuador chỉ nhận tối đa 2 bó trong một ngày.",
+    message: "Bó Mẫu Đơn & Hồng Ecuador chỉ nhận tối đa 2 bó trong một ngày. Vui lòng giảm số lượng trong giỏ hàng.",
   });
 });
 

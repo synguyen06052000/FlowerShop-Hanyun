@@ -1,6 +1,7 @@
 import type { Dayjs } from "dayjs";
 import { z } from "zod";
 import type { CartLine } from "@/shared/cart/cart";
+import type { Product } from "@/shared/catalog/types";
 import { hasAtLeast24hBefore, isWithinHours, type DailyHours } from "@/shared/time/orderRules";
 import { shopTime } from "@/shared/time/shopTime";
 
@@ -40,6 +41,13 @@ export function isDateSelectable(date: string, hours: DailyHours, fullDates: str
   return !fullDates.includes(date) && hasAtLeast24hBefore(shopTime(`${date} ${hours.close}`), now);
 }
 
+/** Sản phẩm đặt quá số bó nhận trong một ngày, cộng mọi kích thước. */
+export function overDailyLimit(lines: CartLine[]): Product[] {
+  const ordered = new Map<Product, number>();
+  for (const { product, qty } of lines) ordered.set(product, (ordered.get(product) ?? 0) + qty);
+  return [...ordered].filter(([product, qty]) => qty > product.dailyLimit).map(([product]) => product);
+}
+
 type ScheduleContext = { lines: CartLine[]; hours: DailyHours; fullDates: string[]; now: Dayjs };
 
 export function checkSchedule(
@@ -57,14 +65,12 @@ export function checkSchedule(
   if (fullDates.includes(date)) {
     return { field: "date", message: "Ngày này tiệm đã nhận đủ đơn, vui lòng chọn ngày khác." };
   }
-  // Giới hạn tính theo sản phẩm, cộng mọi kích thước.
-  const ordered = new Map<string, number>();
-  for (const { product, qty } of lines) {
-    const total = (ordered.get(product.id) ?? 0) + qty;
-    ordered.set(product.id, total);
-    if (total > product.dailyLimit) {
-      return { field: "date", message: `${product.name} chỉ nhận tối đa ${product.dailyLimit} bó trong một ngày.` };
-    }
+  const [over] = overDailyLimit(lines);
+  if (over) {
+    return {
+      field: "date",
+      message: `${over.name} chỉ nhận tối đa ${over.dailyLimit} bó trong một ngày. Vui lòng giảm số lượng trong giỏ hàng.`,
+    };
   }
   return null;
 }

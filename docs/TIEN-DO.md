@@ -45,6 +45,8 @@
   1280px và 360px). 120 test, build, check:split đạt. Review cuối là tự review.
   Còn để lại (nhỏ):
   - danh sách sản phẩm 3 cột theo plan, mockup vẽ 4 cột.
-  - bản nháp bị sửa tay (ngày không đúng dạng) làm bước 2/3 lỗi.
-  - lý do trả đơn còn hiện nếu khách bấm "Tiếp tục" mà không sửa ô nào.
   - chunk chính khoảng 740 kB, Vite cảnh báo; chưa tách theo route.
+- 15/12/2026: sửa 8 điểm từ `/code-review`: phím mũi tên trong lịch; trang mới
+  bắt đầu từ đầu trang; lỗi lịch và lý do trả đơn không còn đọng lại; menu di
+  động tự đóng; cảnh báo vượt giới hạn bó ở giỏ hàng; báo đúng khi giỏ đã
+  đầy 99; bỏ ngày giờ nháp sai dạng.

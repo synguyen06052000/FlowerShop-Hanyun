@@ -10,6 +10,8 @@ export default mergeConfig(
       environment: "jsdom",
       setupFiles: ["./src/test/setup.ts"],
       globals: true,
+      // Test điền cả form mất vài giây khi các file chạy song song; 5s mặc định quá sát.
+      testTimeout: 15_000,
     },
   }),
 );

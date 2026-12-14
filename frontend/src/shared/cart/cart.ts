@@ -21,31 +21,45 @@ function parse(raw: unknown): CartItem[] {
 
 const store = createStore("flowershop.cart", () => localStorage, parse);
 
+const changeListeners = new Set<() => void>();
+
+/** Gọi mỗi khi giỏ được sửa trong tab này. */
+export function onCartChange(listener: () => void): void {
+  changeListeners.add(listener);
+}
+
+function save(items: CartItem[]): void {
+  store.set(items);
+  changeListeners.forEach((listener) => listener());
+}
+
 const same = (item: CartItem, productId: string, sizeId: Size["id"]) =>
   item.productId === productId && item.sizeId === sizeId;
 
-export function addToCart(added: CartItem): void {
+/** Trả về số bó thực sự thêm được: mỗi mục tối đa MAX_QTY. */
+export function addToCart(added: CartItem): number {
   const items = store.get();
-  const exists = items.some((item) => same(item, added.productId, added.sizeId));
-  store.set(
-    exists
-      ? items.map((item) =>
-          same(item, added.productId, added.sizeId) ? { ...item, qty: clamp(item.qty + added.qty) } : item,
-        )
-      : [...items, { ...added, qty: clamp(added.qty) }],
+  const current = items.find((item) => same(item, added.productId, added.sizeId));
+  const before = current?.qty ?? 0;
+  const after = clamp(before + added.qty);
+  save(
+    current
+      ? items.map((item) => (item === current ? { ...item, qty: after } : item))
+      : [...items, { ...added, qty: after }],
   );
+  return after - before;
 }
 
 export function setQty(productId: string, sizeId: Size["id"], qty: number): void {
-  store.set(store.get().map((item) => (same(item, productId, sizeId) ? { ...item, qty: clamp(qty) } : item)));
+  save(store.get().map((item) => (same(item, productId, sizeId) ? { ...item, qty: clamp(qty) } : item)));
 }
 
 export function removeFromCart(productId: string, sizeId: Size["id"]): void {
-  store.set(store.get().filter((item) => !same(item, productId, sizeId)));
+  save(store.get().filter((item) => !same(item, productId, sizeId)));
 }
 
 export function clearCart(): void {
-  store.set([]);
+  save([]);
 }
 
 export function useCart(): CartItem[] {

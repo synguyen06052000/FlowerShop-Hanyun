@@ -11,7 +11,7 @@ import OrderSummary from "@/customer/layout/OrderSummary";
 import { btnOutline, btnPrimary, card, field } from "@/customer/styles";
 import { cartCount, resolveCart, useCart, type CartLine } from "@/shared/cart/cart";
 import { useProducts } from "@/shared/catalog/queries";
-import { draftStore, type DeliveryDraft } from "@/shared/checkout/draft";
+import { clearRejection, draftStore, type DeliveryDraft } from "@/shared/checkout/draft";
 import { checkSchedule, deliverySchema } from "@/shared/checkout/validation";
 import { SHOP } from "@/shared/shop/api";
 import { useFullDates } from "@/shared/shop/queries";
@@ -52,6 +52,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
     handleSubmit,
     setError,
     setValue,
+    clearErrors,
     watch,
     formState: { errors, isSubmitted },
   } = useForm<DeliveryDraft>({
@@ -61,11 +62,14 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
 
   // Ghi nháp mỗi khi một ô đổi; khách đã sửa thì lý do trả đơn không còn đúng nữa.
   useEffect(() => {
-    const subscription = watch((values) => {
+    const subscription = watch((values, { name }) => {
       draftStore.set({ delivery: values, orderer: draftStore.get().orderer });
+      // Lỗi lịch gắn vào một ô nhưng phụ thuộc cả hai: đổi ô này thì bỏ lỗi ở ô kia.
+      if (name === "date") clearErrors("time");
+      if (name === "time") clearErrors("date");
     });
     return () => subscription.unsubscribe();
-  }, [watch]);
+  }, [watch, clearErrors]);
 
   const onSubmit = handleSubmit((values) => {
     const problem = checkSchedule(values.date, values.time, {
@@ -75,6 +79,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
       now: shopTime(),
     });
     if (problem) return setError(problem.field, { message: problem.message });
+    clearRejection();
     navigate("/dat-hang/thanh-toan");
   });
 

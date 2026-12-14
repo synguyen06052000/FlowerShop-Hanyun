@@ -18,7 +18,7 @@ export default function CatalogPage() {
     if (value) next.set(key, value);
     else next.delete(key);
     // flushSync để con trỏ trong ô tìm kiếm không nhảy khi gõ.
-    setParams(next, { replace, flushSync: true });
+    setParams(next, { replace, flushSync: true, preventScrollReset: true });
   };
 
   return (
@@ -105,7 +105,7 @@ export default function CatalogPage() {
                   <p className="max-w-prose text-sm text-muted-foreground">
                     Thử xóa bộ lọc hoặc đổi từ khóa tìm kiếm khác để xem toàn bộ bộ sưu tập hoa bó tại Hanyun.
                   </p>
-                  <button type="button" className={btnOutline} onClick={() => setParams({})}>
+                  <button type="button" className={btnOutline} onClick={() => setParams({}, { preventScrollReset: true })}>
                     Xem tất cả mẫu hoa
                   </button>
                 </div>

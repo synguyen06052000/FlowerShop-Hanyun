@@ -7,6 +7,7 @@ import OrderSummary from "@/customer/layout/OrderSummary";
 import { btnPrimary, card } from "@/customer/styles";
 import { cartCount, removeFromCart, resolveCart, setQty, useCart, type CartLine } from "@/shared/cart/cart";
 import { useProducts } from "@/shared/catalog/queries";
+import { overDailyLimit } from "@/shared/checkout/validation";
 import { formatVnd } from "@/shared/format";
 import { SHOP } from "@/shared/shop/api";
 
@@ -37,6 +38,8 @@ function Cart({ lines }: { lines: CartLine[] }) {
       </div>
     );
   }
+
+  const over = overDailyLimit(lines);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-12">
@@ -69,6 +72,11 @@ function Cart({ lines }: { lines: CartLine[] }) {
                   <p className="text-xs text-muted-foreground">
                     {size.name} • Đơn giá {formatVnd(size.price)}
                   </p>
+                  {over.includes(product) && (
+                    <p className="text-xs text-destructive">
+                      Tiệm chỉ nhận tối đa {product.dailyLimit} bó mẫu này trong một ngày.
+                    </p>
+                  )}
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <QtyStepper label={`Số lượng ${name}`} value={qty} onChange={(next) => setQty(product.id, size.id, next)} />
                     <span className="font-mono text-sm font-semibold tabular-nums">{formatVnd(lineTotal)}</span>

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter, type RouteObject } from "react-router";
+import { createBrowserRouter, Outlet, ScrollRestoration, type RouteObject } from "react-router";
 import RouteError from "@/app/RouteError";
 import MainLayout from "@/customer/layout/MainLayout";
 import CartPage from "@/customer/pages/CartPage";
@@ -15,7 +15,17 @@ import HomePage from "@/customer/pages/HomePage";
 // Lazy để khách không phải tải Ant Design.
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
 
-export const routes: RouteObject[] = [
+/** Trang mới bắt đầu từ đầu trang; Back thì về đúng chỗ đang đọc. */
+function Root() {
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+export const pages: RouteObject[] = [
   {
     path: "/",
     element: <MainLayout />,
@@ -50,6 +60,8 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
+
+export const routes: RouteObject[] = [{ element: <Root />, errorElement: <RouteError />, children: pages }];
 
 export function createAppRouter() {
   return createBrowserRouter(routes);

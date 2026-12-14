@@ -6,7 +6,7 @@ import QtyStepper from "@/customer/components/QtyStepper";
 import QueryState from "@/customer/components/QueryState";
 import { btnPrimary, container } from "@/customer/styles";
 import { cn } from "@/lib/utils";
-import { addToCart } from "@/shared/cart/cart";
+import { addToCart, MAX_QTY } from "@/shared/cart/cart";
 import { useCategories, useProduct } from "@/shared/catalog/queries";
 import type { Product, Size } from "@/shared/catalog/types";
 import { formatVnd } from "@/shared/format";
@@ -29,7 +29,8 @@ function Detail({ product }: { product: Product }) {
   const [photo, setPhoto] = useState(0);
   const [sizeId, setSizeId] = useState<Size["id"]>("vua");
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
+  // số bó vừa thêm được; null khi chưa bấm
+  const [added, setAdded] = useState<number | null>(null);
   const size = product.sizes.find((s) => s.id === sizeId) ?? product.sizes[0];
   const { open, close } = SHOP.deliveryHours;
 
@@ -107,7 +108,7 @@ function Detail({ product }: { product: Product }) {
                   aria-pressed={option.id === size.id}
                   onClick={() => {
                     setSizeId(option.id);
-                    setAdded(false);
+                    setAdded(null);
                   }}
                   className={cn(
                     "flex flex-col items-center rounded-lg border px-2 py-3",
@@ -127,24 +128,30 @@ function Detail({ product }: { product: Product }) {
               value={qty}
               onChange={(next) => {
                 setQty(next);
-                setAdded(false);
+                setAdded(null);
               }}
             />
             <button
               type="button"
               className={cn(btnPrimary, "flex-1")}
               onClick={() => {
-                addToCart({ productId: product.id, sizeId: size.id, qty });
-                setAdded(true);
+                setAdded(addToCart({ productId: product.id, sizeId: size.id, qty }));
               }}
             >
               <ShoppingBag className="size-4" aria-hidden />
               Thêm vào giỏ hàng
             </button>
           </div>
-          {added && (
-            <p role="status" className="text-sm text-success">
-              <span>Đã thêm vào giỏ hàng</span> · <Link to="/gio-hang" className="font-medium underline">Xem giỏ</Link>
+          {added !== null && (
+            <p role="status" className={cn("text-sm", added === qty ? "text-success" : "text-destructive")}>
+              <span>
+                {added === qty
+                  ? "Đã thêm vào giỏ hàng"
+                  : added === 0
+                    ? `Giỏ đã có tối đa ${MAX_QTY} bó cho kích thước này.`
+                    : `Chỉ thêm được ${added} bó, giỏ tối đa ${MAX_QTY} bó cho mỗi kích thước.`}
+              </span>{" "}
+              · <Link to="/gio-hang" className="font-medium underline">Xem giỏ</Link>
             </p>
           )}
 

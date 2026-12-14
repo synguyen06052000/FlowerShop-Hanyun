@@ -1,6 +1,6 @@
 import { Menu, ShoppingBag } from "lucide-react";
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import { container } from "@/customer/styles";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,13 @@ function Logo() {
 
 export default function SiteHeader({ cartCount }: { cartCount: number }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Header không bị unmount giữa các trang: chuyển trang bằng bất kỳ cách nào thì đóng menu.
+  const { key } = useLocation();
+  const [seenKey, setSeenKey] = useState(key);
+  if (key !== seenKey) {
+    setSeenKey(key);
+    setMenuOpen(false);
+  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background">
