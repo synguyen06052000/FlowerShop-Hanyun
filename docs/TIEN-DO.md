@@ -25,7 +25,7 @@
 | 2 | Dữ liệu mẫu và kho lưu trữ | | Xong |
 | 3 | Yêu thích, trang chủ | `/` | Xong |
 | 4 | Danh sách sản phẩm | `/mau-hoa` | Xong |
-| 5 | Giỏ hàng (dữ liệu), chi tiết | `/mau-hoa/:slug` | Chưa làm |
+| 5 | Giỏ hàng (dữ liệu), chi tiết | `/mau-hoa/:slug` | Xong |
 | 6 | Bước 1: giỏ hàng | `/gio-hang` | Chưa làm |
 | 7 | Bước 2: giao hàng | `/dat-hang/giao-hang` | Chưa làm |
 | 8 | Bước 3: thanh toán, đặt đơn | `/dat-hang/thanh-toan` | Chưa làm |

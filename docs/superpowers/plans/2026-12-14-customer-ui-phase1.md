@@ -249,7 +249,7 @@ cartCount(lines: CartLine[]): number;
 ```
 Khóa `flowershop.cart` trong `localStorage`.
 
-- [ ] **Step 1: Viết test đỏ**
+- [x] **Step 1: Viết test đỏ**
 
 ```ts
 addToCart({ productId: A, sizeId: "vua", qty: 1 }); addToCart({ productId: A, sizeId: "vua", qty: 2 });
@@ -261,10 +261,10 @@ setQty(A, "vua", 0);     // 1
 ```
 Trang chi tiết (`/mau-hoa/hong-pastel-ban-mai`): giá mặc định "650.000đ" (Size Vừa); bấm "Size Lớn" → "920.000đ" và "38 cành • Cao ~62cm"; tăng số lượng lên 2, "Thêm vào giỏ hàng" → thấy "Đã thêm vào giỏ hàng", link giỏ trên header ghi 2; bấm thumbnail thứ hai đổi `src` ảnh chính; `/mau-hoa/khong-co` → "Không tìm thấy trang".
 
-- [ ] **Step 2: Chạy** — Expected: FAIL
-- [ ] **Step 3: Code** theo mockup `Chi_tiết_sản_phẩm_Hanyun` (breadcrumb, ảnh, loại hoa, ghi chú 24 giờ lấy giờ từ `useShopConfig`)
-- [ ] **Step 4: Chạy** test + build — Expected: PASS
-- [ ] **Step 5: Cập nhật tiến độ, commit** — `feat: cart store and product detail page`
+- [x] **Step 2: Chạy** — Expected: FAIL
+- [x] **Step 3: Code** theo mockup `Chi_tiết_sản_phẩm_Hanyun` (breadcrumb, ảnh, loại hoa, ghi chú 24 giờ lấy giờ từ `useShopConfig`)
+- [x] **Step 4: Chạy** test + build — Expected: PASS
+- [x] **Step 5: Cập nhật tiến độ, commit** — `feat: cart store and product detail page`
 
 ### Task 6: Bước 1 — trang giỏ hàng
 

@@ -5,6 +5,7 @@ import MainLayout from "@/customer/layout/MainLayout";
 import CatalogPage from "@/customer/pages/CatalogPage";
 import ComingSoonPage from "@/customer/pages/ComingSoonPage";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
+import ProductDetailPage from "@/customer/pages/ProductDetailPage";
 import HomePage from "@/customer/pages/HomePage";
 
 // Lazy để khách không phải tải Ant Design.
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: "mau-hoa", element: <CatalogPage /> },
+      { path: "mau-hoa/:slug", element: <ProductDetailPage /> },
       { path: "tra-cuu", element: <ComingSoonPage /> },
       { path: "tai-khoan", element: <ComingSoonPage /> },
       { path: "don-hang/:maDon", element: <ComingSoonPage /> },
