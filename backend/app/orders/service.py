@@ -316,6 +316,21 @@ def order_out(db: Session, order: Order) -> OrderOut:
     return OrderOut(**order_fields(db, order))
 
 
+def expire_unpaid_orders(db: Session, now: datetime) -> int:
+    """Hủy đơn chờ xác nhận đã quá hạn. Không cần khóa ngày vì hủy chỉ giải phóng chỗ."""
+    query = (
+        select(Order)
+        .where(Order.status == PENDING, Order.payment_deadline <= now)
+        # Đơn đang bị giữ (admin, khách) để lần quét sau.
+        .with_for_update(skip_locked=True)
+    )
+    orders = list(db.scalars(query))
+    for order in orders:
+        _record_status(order, CANCELLED, now, "he_thong", None)
+    db.commit()
+    return len(orders)
+
+
 # --- Admin ---
 
 

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
     api_base_url: str = "http://localhost:8000"
+    scheduler_enabled: bool = True
     media_dir: Path = ENV_FILE.parent / "media"
 
     @field_validator("media_dir", mode="before")

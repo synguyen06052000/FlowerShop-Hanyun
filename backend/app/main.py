@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -13,12 +15,21 @@ from app.core.config import get_settings
 from app.favorites import router as favorites
 from app.orders import admin_router as orders_admin
 from app.orders import router as orders
+from app.orders import scheduler
 from app.shop import router as shop
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="Flower Shop API")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        job = scheduler.start() if settings.scheduler_enabled else None
+        yield
+        if job:
+            job.shutdown(wait=False)
+
+    app = FastAPI(title="Flower Shop API", lifespan=lifespan)
     # Authlib lưu OAuth state trong phiên ký này; phiên đăng nhập dùng cookie riêng.
     app.add_middleware(
         SessionMiddleware,

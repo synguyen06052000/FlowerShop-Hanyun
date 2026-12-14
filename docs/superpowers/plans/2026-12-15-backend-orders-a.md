@@ -178,11 +178,11 @@ backend/tests/
   - `Settings.scheduler_enabled: bool = True` (`SCHEDULER_ENABLED`).
   - `scheduler.run_once() -> None` (mở session riêng, ghi log số đơn đã hủy, không ném lỗi); `create_app` gắn lifespan chạy `BackgroundScheduler` mỗi 60 giây khi bật.
 
-- [ ] **Step 1: Viết test thất bại:** đơn đúng hạn bị hủy, trước hạn 1 phút thì không; đơn đã xác nhận không bị; gọi lại trả 0; với `scheduler_enabled=True`, `with TestClient(app)` khởi động và tắt được scheduler; `False` thì không tạo; `run_once` gặp lỗi database chỉ ghi log.
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_order_expiry.py -q` — Expected: FAIL.
-- [ ] **Step 3: Cài đặt.** Khóa từng đơn (`with_for_update(skip_locked=True)`), không cần khóa ngày vì hủy chỉ giải phóng chỗ.
-- [ ] **Step 4: Chạy** `uv run pytest -q`, rồi chạy `uv run uvicorn app.main:app --port 8000` và đặt một đơn qua API — Expected: tất cả pass; log không có lỗi scheduler.
-- [ ] **Step 5: Cập nhật** `docs/TIEN-DO.md`; **Commit** `feat: auto-cancel unpaid orders`
+- [x] **Step 1: Viết test thất bại:** đơn đúng hạn bị hủy, trước hạn 1 phút thì không; đơn đã xác nhận không bị; gọi lại trả 0; với `scheduler_enabled=True`, `with TestClient(app)` khởi động và tắt được scheduler; `False` thì không tạo; `run_once` gặp lỗi database chỉ ghi log.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_order_expiry.py -q` — Expected: FAIL.
+- [x] **Step 3: Cài đặt.** Khóa từng đơn (`with_for_update(skip_locked=True)`), không cần khóa ngày vì hủy chỉ giải phóng chỗ.
+- [x] **Step 4: Chạy** `uv run pytest -q`, rồi chạy `uv run uvicorn app.main:app --port 8000` và đặt một đơn qua API — Expected: tất cả pass; log không có lỗi scheduler.
+- [x] **Step 5: Cập nhật** `docs/TIEN-DO.md`; **Commit** `feat: auto-cancel unpaid orders`
 
 ---
 

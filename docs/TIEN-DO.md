@@ -87,7 +87,7 @@ Nhánh `backend-orders`.
 | 3 | Giới hạn theo ngày | Xong |
 | 4 | Tra cứu, lịch sử, hủy đơn | Xong |
 | 5 | Admin xử lý đơn | Xong |
-| 6 | Tự hủy đơn quá hạn | Chưa |
+| 6 | Tự hủy đơn quá hạn | Xong |
 
 ## Các plan sắp tới
 
