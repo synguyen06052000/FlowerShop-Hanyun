@@ -12,7 +12,7 @@
     "check:split": "vite build && node scripts/check-admin-split.mjs"
   },
   "dependencies": {
-    "@ant-design/cssinjs": "^2.2.0",
+    "@ant-design/cssinjs": "~2.1.2",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
