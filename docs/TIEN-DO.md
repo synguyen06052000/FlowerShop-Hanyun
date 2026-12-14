@@ -15,7 +15,8 @@
 | UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Chưa lập plan | |
 | UI quản trị (`/admin`) | Chưa lập plan | |
 | Nền backend | Xong 8/8 task, đang review, nhánh `backend-foundation` | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
-| Backend: sản phẩm, đơn hàng, thanh toán, thông báo, báo cáo | Chưa lập plan | [spec](superpowers/specs/2026-12-14-backend-design.md) |
+| Backend: sản phẩm và đơn hàng (phần A) | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-backend-design.md) |
+| Backend: sửa/khôi phục đơn, thanh toán, thông báo, báo cáo | Chưa lập plan | [spec](superpowers/specs/2026-12-14-backend-design.md) |
 
 ## UI khách đợt 1
 
@@ -63,6 +64,11 @@ Backend mới được test trên một cụm PostgreSQL tạm, nay đã tắt. 
    `GOOGLE_CLIENT_SECRET` trong `.env`; redirect URI khai ở Google là
    `http://localhost:8000/auth/google/callback`.
 
+8. **Trước khi nhận đơn:** nhập tài khoản ngân hàng của tiệm bằng
+   `PUT /admin/shop/settings` (đăng nhập admin; thử tại
+   `http://localhost:8000/docs`, phải gửi đủ mọi trường). Chưa có tài khoản thì
+   API từ chối mọi đơn.
+
 ## Backend sản phẩm
 
 Nhánh `backend-catalog`.
@@ -94,7 +100,7 @@ Nhánh `backend-orders`.
 | Thứ tự | Plan | Trạng thái |
 |---|---|---|
 | Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
-| Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Đang làm ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
+| Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
 | Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
@@ -144,3 +150,12 @@ Nhánh `backend-orders`.
   - đơn hàng, ngày hết chỗ, giờ giao, phí giao, ngân hàng vẫn là dữ liệu mẫu.
   - yêu thích chưa đồng bộ lên tài khoản (chưa có màn đăng nhập).
   - tải file rất lớn khi chưa đăng nhập: chặn ở reverse proxy khi triển khai.
+- 15/12/2026: xong backend đơn hàng phần A (6 task, 246 test đạt; chạy thử server
+  thật thấy đơn quá hạn tự hủy). Tự review, sửa 1 lỗi: đơn giá trị trên 2,1 tỷ
+  gây lỗi 500. Còn để lại:
+  - giao diện khách chưa gửi đơn lên API (vẫn là đơn mẫu trong trình duyệt).
+  - chưa giới hạn tần suất đặt và tra cứu đơn: người phá có thể đặt đơn ảo giữ
+    hết chỗ một ngày trong 2 giờ làm việc; chặn ở reverse proxy khi triển khai.
+  - đơn quá hạn còn hiện "Chờ xác nhận" tối đa 1 phút, tới lần quét kế tiếp.
+  - admin ẩn mẫu đúng lúc khách đang đặt mẫu đó có thể gây lỗi 500.
+  - `/me/orders` chưa phân trang.

@@ -133,3 +133,16 @@ def test_read_by_token(client, shop_ready):
 def test_malformed_input(client, shop_ready, db, change):
     assert client.post("/orders", json=order_payload(shop_ready, **change)).status_code == 422
     assert _count(db) == 0
+
+
+def test_total_beyond_the_database_range_is_refused(admin_client, bank, clock, db):
+    body = product_payload(sizes=[{"id": "vua", "price": 1_000_000_000, "note": ""}])
+    product = admin_client.post("/admin/products", json=body).json()
+    items = [{"product_id": product["id"], "size": "vua", "qty": 3}]
+    r = admin_client.post(
+        "/orders", json=order_payload(product, items=items, expected_total=3_000_030_000)
+    )
+    assert (r.status_code, r.json()["detail"]) == (
+        409, "Đơn hàng có giá trị quá lớn, vui lòng liên hệ tiệm."
+    )
+    assert _count(db) == 0

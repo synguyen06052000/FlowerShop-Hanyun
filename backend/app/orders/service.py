@@ -36,6 +36,8 @@ from app.shop.service import get_effective_day, get_settings_row
 
 CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 MAX_DAYS_AHEAD = 365
+# Cột tiền là số nguyên 32 bit; chừa chỗ cho phí giao.
+MAX_ITEMS_TOTAL = 2_000_000_000
 NOT_FOUND = "Không tìm thấy đơn hàng"
 
 
@@ -116,6 +118,8 @@ def _build_order(db: Session, data: PlaceOrderIn, user_id: int | None, now: date
     _check_schedule(db, data, now)
 
     totals = order_totals([line.unit_price * line.qty for line in lines], settings.shipping_fee)
+    if totals.items_total > MAX_ITEMS_TOTAL:
+        raise Conflict("Đơn hàng có giá trị quá lớn, vui lòng liên hệ tiệm.")
     if totals.total != data.expected_total:
         raise Conflict("Giá đã thay đổi, vui lòng kiểm tra lại giỏ hàng.")
     _check_capacity(db, data.delivery.date, lines, now)
