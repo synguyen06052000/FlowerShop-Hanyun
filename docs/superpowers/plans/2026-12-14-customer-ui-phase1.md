@@ -365,17 +365,17 @@ createOrder(input: OrderInput): Promise<Order>;  getOrder(code: string): Promise
 ```
 Đơn lưu `localStorage`, khóa `flowershop.orders`. `code` = `HY` + `yymmdd` (giờ VN) + số thứ tự 2 chữ số trong ngày. `createOrder` kiểm lại bằng cùng schema và `checkSchedule`; sai thì ném `OrderRejectedError(message)`.
 
-- [ ] **Step 1: Viết test đỏ**
+- [x] **Step 1: Viết test đỏ**
   - `createOrder` với giỏ 2.060.000đ, `deposit`: `code` = `HY26121401`, `payNow` 627000, `paymentDeadline` = 16:05 giờ VN; đơn thứ hai `HY26121402`; `full` → `payNow` 2090000
   - giỏ rỗng, hoặc ngày `2026-12-17` → ném `OrderRejectedError`, không lưu đơn
   - `localStorage` bị chặn: `createOrder` rồi `getOrder(code)` vẫn trả đơn
   - Trang: thiếu dữ liệu bước 2 → về `/dat-hang/giao-hang`; mặc định chọn "Đặt cọc trước 30%", đổi sang 100% thì "Cần chuyển khoản ngay" đổi; email sai → lỗi, không đặt
   - `await user.dblClick(Đặt đơn)` → đúng 1 đơn trong kho, pathname `/dat-hang/thanh-cong/HY26121401`, giỏ và draft rỗng
   - đổi `setSystemTime` sang `2026-12-15 10:00` với giờ nhận `2026-12-16 09:00` rồi bấm đặt → về bước 2, thấy "Cần đặt trước ít nhất 24 giờ so với giờ nhận.", tên người nhận còn nguyên
-- [ ] **Step 2: Chạy** — Expected: FAIL
-- [ ] **Step 3: Code** theo mockup `thanh_toan`. Gọi qua `useMutation`, nút disabled khi đang gửi; thành công: điều hướng trước (`replace: true`), rồi mới xóa giỏ và draft, để guard giỏ trống không đẩy về bước 1.
-- [ ] **Step 4: Chạy** test + build — Expected: PASS
-- [ ] **Step 5: Cập nhật tiến độ, commit** — `feat: payment step and mock order placement`
+- [x] **Step 2: Chạy** — Expected: FAIL
+- [x] **Step 3: Code** theo mockup `thanh_toan`. Gọi qua `useMutation`, nút disabled khi đang gửi; thành công: điều hướng trước (`replace: true`), rồi mới xóa giỏ và draft, để guard giỏ trống không đẩy về bước 1.
+- [x] **Step 4: Chạy** test + build — Expected: PASS
+- [x] **Step 5: Cập nhật tiến độ, commit** — `feat: payment step and mock order placement`
 
 ### Task 9: Bước 4 — chuyển khoản
 

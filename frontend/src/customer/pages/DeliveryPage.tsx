@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { Link, Navigate, useNavigate } from "react-router";
 import DatePicker from "@/customer/components/DatePicker";
+import Field from "@/customer/components/Field";
 import QueryState from "@/customer/components/QueryState";
 import CheckoutLayout from "@/customer/layout/CheckoutLayout";
 import OrderSummary from "@/customer/layout/OrderSummary";
@@ -98,7 +99,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
             <span className="text-xs text-muted-foreground">Khung giờ {range}</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field name="date" label="Ngày nhận" error={error("date")}>
+            <Field name="date" label="Ngày nhận" error={error("date")} labelOnly>
               <DatePicker
                 labelId="date-label"
                 value={watch("date")}
@@ -140,30 +141,5 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
         </OrderSummary>
       </div>
     </form>
-  );
-}
-
-type FieldProps = {
-  name: keyof DeliveryDraft;
-  label: string;
-  error?: string;
-  optional?: boolean;
-  className?: string;
-  children: ReactNode;
-};
-
-function Field({ name, label, error, optional, className, children }: FieldProps) {
-  return (
-    <div className={`flex flex-col gap-1 ${className ?? ""}`}>
-      <label id={`${name}-label`} htmlFor={name === "date" ? undefined : name} className="text-xs font-medium">
-        {label} {!optional && <span className="text-destructive" aria-hidden>*</span>}
-      </label>
-      {children}
-      {error && (
-        <span id={`${name}-error`} className="text-xs text-destructive">
-          {error}
-        </span>
-      )}
-    </div>
   );
 }
