@@ -90,11 +90,11 @@ backend/tests/
   - Từ chối (409), đúng nguyên văn: `"Tiệm chưa cấu hình tài khoản nhận tiền, vui lòng liên hệ tiệm."`; `"<tên mẫu> không còn bán."` (ẩn, không có, hoặc không có cỡ đó → không có tên thì `"Sản phẩm không còn bán."`); `"Vui lòng chọn giờ nhận trong khung HH:MM – HH:MM."`; `"Cần đặt trước ít nhất 24 giờ so với giờ nhận."`; `"Chỉ nhận đặt trước tối đa 1 năm."`; `"Giá đã thay đổi, vui lòng kiểm tra lại giỏ hàng."`.
   - `tests/orders_helpers.py`: `NOW = 2099-02-10 10:00 +07`, `DAY = "2099-02-12"`, `order_payload(product, **overrides) -> dict` (1 bó cỡ `vua`, giờ 09:00, `expected_total` 680000 với phí 30000). `conftest.py`: fixture `clock` thay `app.orders.service.now_vn` (đổi được giờ), fixture `bank` đặt tài khoản ngân hàng, fixture `shop_ready(create_product, bank, clock)`.
 
-- [ ] **Step 1: Viết test thất bại** trong `test_order_place.py`: tạo đơn khách vãng lai (tổng 680000, cọc 204000, `pay_now` theo `pay_mode`, hạn thanh toán 12:00 ngày đặt, mã khớp `HY990210[2-9A-HJ-NP-Z]{4}`, lịch sử một dòng `cho_xac_nhan` bởi `khach`); đơn của người đã đăng nhập gắn `user_id`; đổi giá sản phẩm sau đó đơn cũ giữ giá; mỗi lý do từ chối ở trên (tham số hóa); giờ đúng 24 tiếng được nhận; gửi lại cùng `request_id` → 200, cùng mã, database một đơn; `by-token` đúng và sai; đầu vào cực đoan (Review Focus 5) → 422 hoặc 409.
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_order_place.py -q` — Expected: FAIL.
-- [ ] **Step 3: Cài đặt** và migration `0010`. Mã đơn: `secrets.choice` trên `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, trùng thì sinh lại; `access_token = secrets.token_urlsafe(32)`.
-- [ ] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
-- [ ] **Step 5: Commit** `feat: place orders with server-side pricing and schedule rules`
+- [x] **Step 1: Viết test thất bại** trong `test_order_place.py`: tạo đơn khách vãng lai (tổng 680000, cọc 204000, `pay_now` theo `pay_mode`, hạn thanh toán 12:00 ngày đặt, mã khớp `HY990210[2-9A-HJ-NP-Z]{4}`, lịch sử một dòng `cho_xac_nhan` bởi `khach`); đơn của người đã đăng nhập gắn `user_id`; đổi giá sản phẩm sau đó đơn cũ giữ giá; mỗi lý do từ chối ở trên (tham số hóa); giờ đúng 24 tiếng được nhận; gửi lại cùng `request_id` → 200, cùng mã, database một đơn; `by-token` đúng và sai; đầu vào cực đoan (Review Focus 5) → 422 hoặc 409.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_order_place.py -q` — Expected: FAIL.
+- [x] **Step 3: Cài đặt** và migration `0010`. Mã đơn: `secrets.choice` trên `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, trùng thì sinh lại; `access_token = secrets.token_urlsafe(32)`.
+- [x] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 5: Commit** `feat: place orders with server-side pricing and schedule rules`
 
 ---
 

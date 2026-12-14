@@ -1,9 +1,11 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from orders_helpers import NOW
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -13,6 +15,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.email import get_email_sender
 from app.main import create_app
+from app.shop.models import ShopSettings
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -128,3 +131,28 @@ def media_dir(tmp_path, monkeypatch):
     path = tmp_path / "media"
     monkeypatch.setattr(get_settings(), "media_dir", path)
     return path
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Đồng hồ của module đơn hàng; test đổi `clock.now` để tua thời gian."""
+    state = SimpleNamespace(now=NOW)
+    monkeypatch.setattr("app.orders.service.now_vn", lambda: state.now)
+    return state
+
+
+@pytest.fixture
+def bank(db):
+    settings = db.get(ShopSettings, 1)
+    settings.bank_name = "Ngân hàng thử"
+    settings.bank_account_number = "0123456789"
+    settings.bank_account_holder = "TIEM HOA"
+    db.commit()
+
+
+@pytest.fixture
+def shop_ready(create_product, client, bank, clock):
+    """Một mẫu đang bán, đã có tài khoản nhận tiền; client đã đăng xuất."""
+    product = create_product()
+    client.cookies.clear()
+    return product
