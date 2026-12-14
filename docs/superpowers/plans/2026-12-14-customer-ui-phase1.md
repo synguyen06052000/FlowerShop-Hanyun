@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Nhánh làm việc: `customer-ui`, tạo từ `frontend-foundation`.
+- Nhánh làm việc: `frontend-foundation` (người dùng chọn phát triển trên cùng một nhánh).
 - Bố cục, câu chữ tiếng Việt và khoảng cách theo mockup `code.html` của từng màn; chỗ spec và mockup khác nhau thì theo spec.
 - Màu: nền `#FFF8FA`, chữ `#49363D`, chữ phụ `#7D6870`, primary `#FADCE6`, nhấn/link `#A64F70`, viền `#D9A8B9`, lỗi `#BA4148`.
 - Font: Crimson Pro (tiêu đề), Commissioner (thường), Source Code Pro (giá, mã), qua `@fontsource` (có subset `vietnamese`).
@@ -76,7 +76,7 @@ frontend/src/
   - `renderApp(path: string): { user: UserEvent; router: DataRouter }` — memory router + `QueryClient` mới (`retry: false`)
   - `<SiteHeader cartCount={number} />`
 
-- [ ] **Step 1: Tạo nhánh** — `git switch -c customer-ui`
+- [x] **Step 1: Nhánh** — làm tiếp trên `frontend-foundation`
 - [ ] **Step 2: Sửa 3 điểm Minor từ review phần nền** (review ngày 14/12/2026: không có lỗi Critical/Important). Mỗi điểm viết test đỏ trước, commit riêng `fix: foundation review follow-ups`:
   - ghim `@ant-design/cssinjs` về `~2.1.2` (cùng bản antd dùng) để chỉ còn một bản; test render `AdminApp` rồi kiểm có `<style>` bắt đầu bằng `@layer antd`
   - thêm `errorElement` ở route gốc: thông báo tiếng Việt "Có lỗi xảy ra" và nút "Tải lại"

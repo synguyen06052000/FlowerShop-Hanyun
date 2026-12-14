@@ -11,7 +11,7 @@
 | Thiết kế công nghệ frontend / backend | Xong | [specs](superpowers/specs/) |
 | Mockup UI (18 màn) | Xong | [UI/ban-cuoi](UI/ban-cuoi/) |
 | Nền frontend (6 task) | Xong, đã review (3 điểm nhỏ sửa ở task 1 đợt UI) | [plan](superpowers/plans/2026-12-14-frontend-foundation.md) |
-| **UI khách đợt 1: luồng mua hàng** | **Chờ duyệt plan** | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
+| **UI khách đợt 1: luồng mua hàng** | **Đang làm** | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
 | UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Chưa lập plan | |
 | UI quản trị (`/admin`) | Chưa lập plan | |
 | Nền backend | Có plan, chưa code | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
