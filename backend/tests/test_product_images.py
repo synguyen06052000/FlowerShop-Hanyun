@@ -100,3 +100,13 @@ def test_admin_only(admin_client, product, make_user, login_as, media_dir):
     login_as(admin_client, make_user())
     assert _upload(admin_client, product).status_code == 403
     assert _files(media_dir) == []
+
+
+def test_failed_db_write_removes_saved_file(admin_client, product, db, monkeypatch, media_dir):
+    def broken_commit():
+        raise RuntimeError("DB hỏng")
+
+    monkeypatch.setattr(db, "commit", broken_commit)
+    with pytest.raises(RuntimeError):
+        _upload(admin_client, product)
+    assert _files(media_dir) == []
