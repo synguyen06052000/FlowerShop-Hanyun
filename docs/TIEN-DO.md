@@ -81,7 +81,8 @@ Nhánh `backend-catalog`.
 | Thứ tự | Plan | Trạng thái |
 |---|---|---|
 | Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
-| Backend 3 | Đơn hàng, giới hạn nhận đơn, tự hủy, sửa/hủy, tra cứu đơn Guest, sổ người nhận | Chưa lập |
+| Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Có plan, chờ duyệt ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
+| Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
