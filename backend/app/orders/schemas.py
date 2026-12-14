@@ -87,6 +87,16 @@ class TotalsOut(BaseModel):
     deposit_amount: int
 
 
+class LookupIn(_Body):
+    code: text(1, 20)
+    contact: text(1, 320)
+
+
+class TimelineEntry(BaseModel):
+    status: str
+    at: datetime
+
+
 class OrderOut(BaseModel):
     code: str
     token: str
@@ -100,3 +110,5 @@ class OrderOut(BaseModel):
     pay_mode: str
     pay_now: int
     bank: BankOut
+    can_cancel: bool
+    timeline: list[TimelineEntry]

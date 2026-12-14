@@ -136,11 +136,11 @@ backend/tests/
   - `POST /orders/by-token/{token}/cancel` → `OrderOut`. Không đủ 24 giờ → 409 `"Đã quá hạn hủy đơn (trước giờ giao ít nhất 24 giờ)."`; đã hủy hoặc hoàn thành → 409 `"Đơn này không hủy được nữa."`.
   - `timeline`: lần gần nhất đạt mỗi trạng thái, chỉ những trạng thái không vượt quá trạng thái hiện tại; đơn đã hủy gồm `cho_xac_nhan` và `da_huy`. Không lộ người thực hiện.
 
-- [ ] **Step 1: Viết test thất bại:** tra cứu bằng SĐT (kể cả `+84`) và email khác hoa thường; số người nhận, số sai, mã sai → 404 giống nhau; `/me/orders` chỉ đơn của mình, chưa đăng nhập 401; hủy đúng 24 giờ được, kém 1 phút bị từ chối; hủy hai lần → 409; hủy xong chỗ được giải phóng; `timeline` và `can_cancel`.
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_order_customer.py -q` — Expected: FAIL.
-- [ ] **Step 3: Cài đặt.** Hủy: khóa ngày rồi đọc lại đơn với `with_for_update`.
-- [ ] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
-- [ ] **Step 5: Commit** `feat: customer order lookup, history and cancellation`
+- [x] **Step 1: Viết test thất bại:** tra cứu bằng SĐT (kể cả `+84`) và email khác hoa thường; số người nhận, số sai, mã sai → 404 giống nhau; `/me/orders` chỉ đơn của mình, chưa đăng nhập 401; hủy đúng 24 giờ được, kém 1 phút bị từ chối; hủy hai lần → 409; hủy xong chỗ được giải phóng; `timeline` và `can_cancel`.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_order_customer.py -q` — Expected: FAIL.
+- [x] **Step 3: Cài đặt.** Hủy: khóa ngày rồi đọc lại đơn với `with_for_update`.
+- [x] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 5: Commit** `feat: customer order lookup, history and cancellation`
 
 ---
 

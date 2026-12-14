@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.auth.models import User
+from app.auth.security import normalize_email, normalize_phone
 from app.catalog.models import SIZE_NAMES, Product
 from app.catalog.service import Conflict, NotFound, product_limits
 from app.core.shop_time import (
@@ -17,7 +18,7 @@ from app.core.shop_time import (
     payment_deadline,
 )
 from app.orders import capacity
-from app.orders.models import PENDING, Order, OrderLine, OrderStatusHistory
+from app.orders.models import CANCELLED, DONE, PENDING, PROGRESS, Order, OrderLine, OrderStatusHistory
 from app.orders.pricing import order_totals
 from app.orders.schemas import (
     DeliveryOut,
@@ -25,6 +26,7 @@ from app.orders.schemas import (
     OrderOut,
     OrdererOut,
     PlaceOrderIn,
+    TimelineEntry,
     TotalsOut,
 )
 from app.shop.schemas import BankOut
@@ -182,6 +184,91 @@ def get_by_token(db: Session, token: str) -> Order:
     return order
 
 
+def lookup(db: Session, code: str, contact: str) -> Order:
+    """Chỉ SĐT hoặc email của người đặt; mọi trường hợp không khớp trả cùng một lỗi."""
+    order = db.scalar(select(Order).where(Order.code == code.upper()))
+    if order is not None:
+        if "@" in contact:
+            if normalize_email(contact) == order.orderer_email:
+                return order
+        else:
+            try:
+                phone = normalize_phone("".join(contact.split()))
+            except ValueError:
+                phone = None
+            if phone == order.orderer_phone:
+                return order
+    raise NotFound(NOT_FOUND)
+
+
+def user_orders(db: Session, user: User) -> list[Order]:
+    query = (
+        select(Order)
+        .options(selectinload(Order.lines), selectinload(Order.history))
+        .where(Order.user_id == user.id)
+        .order_by(Order.placed_at.desc(), Order.id.desc())
+    )
+    return list(db.scalars(query))
+
+
+def _is_final(order: Order, now: datetime) -> bool:
+    """Đã hủy, đã hoàn thành, hoặc chờ xác nhận quá hạn (bộ quét chưa kịp ghi)."""
+    expired = order.status == PENDING and order.payment_deadline <= now
+    return expired or order.status in (DONE, CANCELLED)
+
+
+def _delivery_at(order: Order) -> datetime:
+    return datetime.combine(order.delivery_date, order.delivery_time, SHOP_TZ)
+
+
+def can_cancel(order: Order, now: datetime) -> bool:
+    return not _is_final(order, now) and has_at_least_24h_before(_delivery_at(order), now)
+
+
+def set_status(order: Order, status: str, now: datetime, actor: str, actor_id: int | None) -> None:
+    order.history.append(OrderStatusHistory(
+        old_status=order.status, new_status=status, changed_at=now, actor=actor, actor_id=actor_id,
+    ))
+    order.status = status
+
+
+def lock_order(db: Session, order: Order) -> Order:
+    """Khóa ngày giao rồi đọc lại đơn để không đổi trạng thái trên dữ liệu cũ."""
+    capacity.lock_day(db, order.delivery_date)
+    return db.scalars(
+        select(Order)
+        .where(Order.id == order.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+
+
+def cancel_by_customer(db: Session, token: str, user: User | None) -> Order:
+    order = lock_order(db, get_by_token(db, token))
+    now = now_vn()
+    if _is_final(order, now):
+        raise Conflict("Đơn này không hủy được nữa.")
+    if not has_at_least_24h_before(_delivery_at(order), now):
+        raise Conflict("Đã quá hạn hủy đơn (trước giờ giao ít nhất 24 giờ).")
+    set_status(order, CANCELLED, now, "khach", user.id if user else None)
+    db.commit()
+    return order
+
+
+def _timeline(order: Order) -> list[TimelineEntry]:
+    """Lần gần nhất đạt mỗi trạng thái, không vượt quá trạng thái hiện tại."""
+    reached = {entry.new_status: entry.changed_at for entry in order.history}
+    if order.status == CANCELLED:
+        shown = (PENDING, CANCELLED)
+    else:
+        shown = PROGRESS[: PROGRESS.index(order.status) + 1]
+    return [
+        TimelineEntry(status=status, at=reached[status].astimezone(SHOP_TZ))
+        for status in shown
+        if status in reached
+    ]
+
+
 def order_fields(db: Session, order: Order) -> dict:
     settings = get_settings_row(db)
     return {
@@ -218,6 +305,8 @@ def order_fields(db: Session, order: Order) -> dict:
             account_number=settings.bank_account_number,
             account_holder=settings.bank_account_holder,
         ),
+        "can_cancel": can_cancel(order, now_vn()),
+        "timeline": _timeline(order),
     }
 
 
