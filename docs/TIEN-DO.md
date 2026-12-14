@@ -21,7 +21,7 @@
 
 | # | Task | Màn | Trạng thái |
 |---|---|---|---|
-| 1 | Rà phần nền, theme, khung trang, route | header, footer | Chưa làm |
+| 1 | Rà phần nền, theme, khung trang, route | header, footer | Xong |
 | 2 | Dữ liệu mẫu và kho lưu trữ | | Chưa làm |
 | 3 | Yêu thích, trang chủ | `/` | Chưa làm |
 | 4 | Danh sách sản phẩm | `/mau-hoa` | Chưa làm |

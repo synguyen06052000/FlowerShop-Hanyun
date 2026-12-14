@@ -77,11 +77,11 @@ frontend/src/
   - `<SiteHeader cartCount={number} />`
 
 - [x] **Step 1: Nhánh** — làm tiếp trên `frontend-foundation`
-- [ ] **Step 2: Sửa 3 điểm Minor từ review phần nền** (review ngày 14/12/2026: không có lỗi Critical/Important). Mỗi điểm viết test đỏ trước, commit riêng `fix: foundation review follow-ups`:
+- [x] **Step 2: Sửa 3 điểm Minor từ review phần nền** (review ngày 14/12/2026: không có lỗi Critical/Important). Mỗi điểm viết test đỏ trước, commit riêng `fix: foundation review follow-ups`:
   - ghim `@ant-design/cssinjs` về `~2.1.2` (cùng bản antd dùng) để chỉ còn một bản; test render `AdminApp` rồi kiểm có `<style>` bắt đầu bằng `@layer antd`
   - thêm `errorElement` ở route gốc: thông báo tiếng Việt "Có lỗi xảy ra" và nút "Tải lại"
   - `scripts/check-admin-split.mjs` cũng phải fail khi chunk nạp tĩnh từ `index.html` chứa Ant Design
-- [ ] **Step 3: Viết test đỏ**
+- [x] **Step 3: Viết test đỏ**
 
 ```ts
 // shared/format.test.ts
@@ -99,13 +99,13 @@ renderApp("/khong-co");    // heading "Không tìm thấy trang"
 ```
 Xóa assert heading `Flower Order Website` (trang chủ thật làm ở Task 3; `HomePage.test.tsx` giữ nguyên tới lúc đó).
 
-- [ ] **Step 4: Chạy** `npm --prefix frontend test` — Expected: FAIL (thiếu module, thiếu route)
-- [ ] **Step 5: Cài font** — `npm --prefix frontend i @fontsource/crimson-pro @fontsource-variable/commissioner @fontsource/source-code-pro`, gỡ `@fontsource-variable/geist`
-- [ ] **Step 6: Theme** — trong `index.css`: `--font-sans` Commissioner, `--font-heading` Crimson Pro, `--font-mono` Source Code Pro; gán biến shadcn theo Global Constraints (`--primary: #FADCE6`, `--primary-foreground: #49363D`, `--ring: #A64F70`, `--accent: #F8EEF1`); thêm token `--color-link: #A64F70`, `--color-surface-low: #FFF8FA`, `--color-surface: #FFFBFC`, `--color-success(-container)`, `--color-warning(-container)` lấy đúng mã trong `<script id="tailwind-config">` của mockup trang chủ. Bỏ khối `.dark`. Màu `accent` của mockup dùng tên `link` vì `accent` của shadcn là nền hover.
-- [ ] **Step 7: Trích ảnh** — script Python tạm (để ở scratchpad, không commit) đọc mọi `docs/UI/ban-cuoi/*/code.html`, với mỗi `<img src="data:image/...;base64,…">` ghi file theo tên ở cuối `data-stitch-original-src`. Expected: `frontend/public/images/` có `hanyun_flower_logo.jpg`, `hero_pastel_peony.jpg`, các `bouquet_*.jpg` (đủ cho 6 sản phẩm)
-- [ ] **Step 8: Code** — `format.ts`, `shop/api.ts` (giờ `07:00`–`21:00` cho cả hai, phí `30000`, hotline `0903 842 168`, email `cskh@hanyun.vn`, địa chỉ `128 Nguyễn Đình Chiểu, P. Võ Thị Sáu, Quận 3, TP.HCM`, ngân hàng `Ngân hàng mẫu` / `0000 0000 0000` / `TIEM HOA HANYUN`), header + menu di động + footer theo mockup trang chủ (không có chuông), `MainLayout` (header, `<Outlet/>` trong `<main>`, footer), hai trang phụ, route `/`, `/tra-cuu`, `/tai-khoan`, `/don-hang/:maDon`, `*`. `/admin/*` giữ nguyên.
-- [ ] **Step 9: Chạy** test, `run build`, `run check:split` — Expected: PASS
-- [ ] **Step 10: Cập nhật tiến độ, commit** — `feat: Hanyun theme, customer layout and routes`
+- [x] **Step 4: Chạy** `npm --prefix frontend test` — Expected: FAIL (thiếu module, thiếu route)
+- [x] **Step 5: Cài font** — `npm --prefix frontend i @fontsource/crimson-pro @fontsource-variable/commissioner @fontsource/source-code-pro`, gỡ `@fontsource-variable/geist`
+- [x] **Step 6: Theme** — trong `index.css`: `--font-sans` Commissioner, `--font-heading` Crimson Pro, `--font-mono` Source Code Pro; gán biến shadcn theo Global Constraints (`--primary: #FADCE6`, `--primary-foreground: #49363D`, `--ring: #A64F70`, `--accent: #F8EEF1`); thêm token `--color-link: #A64F70`, `--color-surface-low: #FFF8FA`, `--color-surface: #FFFBFC`, `--color-success(-container)`, `--color-warning(-container)` lấy đúng mã trong `<script id="tailwind-config">` của mockup trang chủ. Bỏ khối `.dark`. Màu `accent` của mockup dùng tên `link` vì `accent` của shadcn là nền hover.
+- [x] **Step 7: Trích ảnh** — script Python tạm (để ở scratchpad, không commit) đọc mọi `docs/UI/ban-cuoi/*/code.html`, với mỗi `<img src="data:image/...;base64,…">` ghi file theo tên ở cuối `data-stitch-original-src`. Expected: `frontend/public/images/` có `hanyun_flower_logo.jpg`, `hero_pastel_peony.jpg`, các `bouquet_*.jpg` (đủ cho 6 sản phẩm)
+- [x] **Step 8: Code** — `format.ts`, `shop/api.ts` (giờ `07:00`–`21:00` cho cả hai, phí `30000`, hotline `0903 842 168`, email `cskh@hanyun.vn`, địa chỉ `128 Nguyễn Đình Chiểu, P. Võ Thị Sáu, Quận 3, TP.HCM`, ngân hàng `Ngân hàng mẫu` / `0000 0000 0000` / `TIEM HOA HANYUN`), header + menu di động + footer theo mockup trang chủ (không có chuông), `MainLayout` (header, `<Outlet/>` trong `<main>`, footer), hai trang phụ, route `/`, `/tra-cuu`, `/tai-khoan`, `/don-hang/:maDon`, `*`. `/admin/*` giữ nguyên.
+- [x] **Step 9: Chạy** test, `run build`, `run check:split` — Expected: PASS
+- [x] **Step 10: Cập nhật tiến độ, commit** — `feat: Hanyun theme, customer layout and routes`
 
 ### Task 2: Dữ liệu sản phẩm và kho lưu trữ
 

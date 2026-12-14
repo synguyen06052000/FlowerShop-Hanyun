@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router";
 import RouteError from "@/app/RouteError";
-import CustomerLayout from "@/customer/CustomerLayout";
+import MainLayout from "@/customer/layout/MainLayout";
+import ComingSoonPage from "@/customer/pages/ComingSoonPage";
+import NotFoundPage from "@/customer/pages/NotFoundPage";
 import HomePage from "@/customer/pages/HomePage";
 
 // Lazy để khách không phải tải Ant Design.
@@ -10,9 +12,15 @@ const AdminApp = lazy(() => import("@/admin/AdminApp"));
 export const routes: RouteObject[] = [
   {
     path: "/",
-    element: <CustomerLayout />,
+    element: <MainLayout />,
     errorElement: <RouteError />,
-    children: [{ index: true, element: <HomePage /> }],
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "tra-cuu", element: <ComingSoonPage /> },
+      { path: "tai-khoan", element: <ComingSoonPage /> },
+      { path: "don-hang/:maDon", element: <ComingSoonPage /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
   },
   {
     path: "/admin/*",
