@@ -65,7 +65,7 @@ Backend mới được test trên một cụm PostgreSQL tạm, nay đã tắt. 
 
 | Thứ tự | Plan | Trạng thái |
 |---|---|---|
-| Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Chưa lập |
+| Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Có plan, chờ duyệt ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
 | Backend 3 | Đơn hàng, giới hạn nhận đơn, tự hủy, sửa/hủy, tra cứu đơn Guest, sổ người nhận | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
