@@ -1,9 +1,11 @@
+from datetime import date as Date
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.catalog import service
 from app.catalog.images import LocalImageStorage, get_image_storage
-from app.catalog.schemas import CategoryOut, ProductOut
+from app.catalog.schemas import CategoryOut, DayLimitsOut, ProductOut
 from app.core.db import get_db
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
@@ -28,3 +30,8 @@ def read_product(
     storage: LocalImageStorage = Depends(get_image_storage),
 ):
     return service.public_product(service.get_public_product(db, slug), storage)
+
+
+@router.get("/days/{day}/limits", response_model=DayLimitsOut)
+def read_day_limits(day: Date, db: Session = Depends(get_db)):
+    return DayLimitsOut(date=day, limits=service.product_limits(db, day))

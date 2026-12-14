@@ -1,3 +1,4 @@
+from datetime import date as Date
 from datetime import datetime
 from typing import Annotated, Literal
 
@@ -123,3 +124,21 @@ class ProductOut(BaseModel):
     created_at: datetime
     sold_count: int
     daily_limit: int
+
+
+class DayLimitIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: DailyLimit
+
+
+class DayLimitOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    date: Date
+    limit: int
+
+
+class DayLimitsOut(BaseModel):
+    date: Date
+    limits: dict[int, int]

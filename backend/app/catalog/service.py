@@ -1,3 +1,5 @@
+from datetime import date as Date
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -6,6 +8,7 @@ from app.catalog.models import (
     SIZE_NAMES,
     Category,
     Product,
+    ProductDayLimit,
     ProductImage,
     ProductSize,
     product_categories,
@@ -19,6 +22,7 @@ from app.catalog.schemas import (
     SizeOut,
 )
 from app.catalog.slug import slugify, unique_slug
+from app.core.shop_time import now_vn
 
 
 class NotFound(Exception):
@@ -248,3 +252,43 @@ def reorder_images(db: Session, product_id: int, image_ids: list[int]) -> list[P
         by_id[image_id].position = position
     db.commit()
     return [by_id[image_id] for image_id in image_ids]
+
+
+def product_limits(db: Session, d: Date) -> dict[int, int]:
+    """Số bó tối đa trong ngày d của từng mẫu đang bán (cộng mọi kích thước)."""
+    query = (
+        select(Product.id, Product.daily_limit, ProductDayLimit.limit)
+        .outerjoin(
+            ProductDayLimit,
+            (ProductDayLimit.product_id == Product.id) & (ProductDayLimit.date == d),
+        )
+        .where(Product.is_active.is_(True))
+    )
+    return {
+        product_id: override if override is not None else default
+        for product_id, default, override in db.execute(query)
+    }
+
+
+def list_day_limits(db: Session, product_id: int) -> list[ProductDayLimit]:
+    get_product(db, product_id)
+    return list(db.scalars(
+        select(ProductDayLimit)
+        .where(ProductDayLimit.product_id == product_id, ProductDayLimit.date >= now_vn().date())
+        .order_by(ProductDayLimit.date)
+    ))
+
+
+def set_day_limit(db: Session, product_id: int, d: Date, limit: int) -> ProductDayLimit:
+    get_product(db, product_id)
+    row = db.merge(ProductDayLimit(product_id=product_id, date=d, limit=limit))
+    db.commit()
+    return row
+
+
+def delete_day_limit(db: Session, product_id: int, d: Date) -> None:
+    get_product(db, product_id)
+    row = db.get(ProductDayLimit, (product_id, d))
+    if row is not None:
+        db.delete(row)
+        db.commit()

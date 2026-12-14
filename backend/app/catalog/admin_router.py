@@ -1,3 +1,4 @@
+from datetime import date as Date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, UploadFile
@@ -11,6 +12,8 @@ from app.catalog.schemas import (
     AdminProductOut,
     CategoryIn,
     CategoryPatch,
+    DayLimitIn,
+    DayLimitOut,
     ImageOrderIn,
     ImageOut,
     ProductIn,
@@ -105,3 +108,18 @@ def delete_image(
     storage: LocalImageStorage = Depends(get_image_storage),
 ):
     service.delete_image(db, product_id, image_id, storage)
+
+
+@router.get("/products/{product_id}/days", response_model=list[DayLimitOut])
+def list_day_limits(product_id: Id, db: Session = Depends(get_db)):
+    return service.list_day_limits(db, product_id)
+
+
+@router.put("/products/{product_id}/days/{day}", response_model=DayLimitOut)
+def set_day_limit(product_id: Id, day: Date, data: DayLimitIn, db: Session = Depends(get_db)):
+    return service.set_day_limit(db, product_id, day, data.limit)
+
+
+@router.delete("/products/{product_id}/days/{day}", status_code=204)
+def delete_day_limit(product_id: Id, day: Date, db: Session = Depends(get_db)):
+    service.delete_day_limit(db, product_id, day)

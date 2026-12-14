@@ -1,3 +1,4 @@
+from datetime import date as Date
 from datetime import datetime
 
 from sqlalchemy import CheckConstraint, Column, DateTime, ForeignKey, String, Table, Text, func
@@ -65,3 +66,14 @@ class ProductImage(Base):
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), index=True)
     filename: Mapped[str] = mapped_column(String(80), unique=True)
     position: Mapped[int]
+
+
+class ProductDayLimit(Base):
+    """Giới hạn số bó của một mẫu cho riêng một ngày."""
+
+    __tablename__ = "product_day_limits"
+
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), primary_key=True)
+    date: Mapped[Date] = mapped_column(primary_key=True)
+    # "limit" là từ khóa SQL nên cột mang tên khác.
+    limit: Mapped[int] = mapped_column("max_quantity")

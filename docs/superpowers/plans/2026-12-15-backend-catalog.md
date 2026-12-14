@@ -224,7 +224,7 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `GET /admin/products/{id}/days` → `[{date, limit}]` từ hôm nay (giờ Việt Nam), tăng dần.
   - `PUT /admin/products/{id}/days/{date}` `{limit}` → 200 `{date, limit}`; `DELETE` cùng đường dẫn → 204, gọi lại vẫn 204.
 
-- [ ] **Step 1: Viết test thất bại** trong `tests/test_product_limits.py`:
+- [x] **Step 1: Viết test thất bại** trong `tests/test_product_limits.py`:
   - `test_default_limit`: mọi ngày trả `daily_limit`.
   - `test_override_one_day`: PUT `2099-02-14` = 10 → ngày đó 10, ngày 15 là 5; PUT lại 0 → 0.
   - `test_delete_restores_default`.
@@ -233,13 +233,13 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `test_invalid`: `limit` `-1`, `100_001`, thiếu → 422; sản phẩm lạ → 404; ngày `2099-13-01` → 422.
   - `test_admin_only`: khách thường PUT → 403.
 
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_product_limits.py -q` — Expected: FAIL.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_product_limits.py -q` — Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt** (tên cột trong DB cho `limit` là `max_quantity`, vì `limit` là từ khóa SQL; thuộc tính Python và JSON vẫn là `limit`).
+- [x] **Step 3: Cài đặt** (tên cột trong DB cho `limit` là `max_quantity`, vì `limit` là từ khóa SQL; thuộc tính Python và JSON vẫn là `limit`).
 
-- [ ] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
 
-- [ ] **Step 5: Commit** `feat: per-product daily limits with date overrides`
+- [x] **Step 5: Commit** `feat: per-product daily limits with date overrides`
 
 ---
 
