@@ -19,6 +19,7 @@ Hour = Annotated[
     PlainSerializer(lambda t: t.strftime("%H:%M"), return_type=str),
 ]
 OrderLimit = Annotated[int, Field(ge=0, le=100_000)]
+ShippingFee = Annotated[int, Field(ge=0, le=10_000_000)]
 
 
 class SettingsBody(BaseModel):
@@ -29,7 +30,7 @@ class SettingsBody(BaseModel):
     working_open: Hour
     working_close: Hour
     default_order_limit: OrderLimit
-    shipping_fee: Annotated[int, Field(ge=0, le=10_000_000)]
+    shipping_fee: ShippingFee
     bank_name: text(0, 120)
     bank_account_number: text(0, 120)
     bank_account_holder: text(0, 120)

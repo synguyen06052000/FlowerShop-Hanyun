@@ -158,11 +158,11 @@ backend/tests/
   - `PUT /admin/orders/{id}/shipping-fee` `{shipping_fee: 0..10_000_000}` → tính lại `total`, `deposit_amount`; đơn đã hủy → 409.
   - `service.set_status(db, order_id, status, actor_id) -> Order`.
 
-- [ ] **Step 1: Viết test thất bại:** mỗi hành vi ở trên, gồm bỏ bước, lùi một bước, hủy đơn đã hoàn thành, lịch sử ghi đúng `actor_id`; Review Focus 3; khách thường → 403.
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_order_admin.py -q` — Expected: FAIL.
-- [ ] **Step 3: Cài đặt.**
-- [ ] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
-- [ ] **Step 5: Commit** `feat: admin order management with status history`
+- [x] **Step 1: Viết test thất bại:** mỗi hành vi ở trên, gồm bỏ bước, lùi một bước, hủy đơn đã hoàn thành, lịch sử ghi đúng `actor_id`; Review Focus 3; khách thường → 403.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_order_admin.py -q` — Expected: FAIL.
+- [x] **Step 3: Cài đặt.**
+- [x] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 5: Commit** `feat: admin order management with status history`
 
 ---
 

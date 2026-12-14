@@ -8,7 +8,7 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Fie
 from app.auth.schemas import Email
 from app.auth.security import normalize_phone
 from app.catalog.schemas import DbId, SizeCode, text
-from app.shop.schemas import BankOut, Hour
+from app.shop.schemas import BankOut, Hour, ShippingFee
 
 
 def _strip_spaces(value: object) -> object:
@@ -17,6 +17,9 @@ def _strip_spaces(value: object) -> object:
 
 Phone = Annotated[str, BeforeValidator(_strip_spaces), AfterValidator(normalize_phone)]
 PayMode = Literal["deposit", "full"]
+Status = Literal[
+    "cho_xac_nhan", "da_xac_nhan", "dang_chuan_bi", "dang_giao", "hoan_thanh", "da_huy"
+]
 
 
 class _Body(BaseModel):
@@ -112,3 +115,25 @@ class OrderOut(BaseModel):
     bank: BankOut
     can_cancel: bool
     timeline: list[TimelineEntry]
+
+
+class StatusIn(_Body):
+    status: Status
+
+
+class ShippingFeeIn(_Body):
+    shipping_fee: ShippingFee
+
+
+class HistoryOut(BaseModel):
+    old_status: str | None
+    new_status: str
+    changed_at: datetime
+    actor: str
+    actor_id: int | None
+
+
+class AdminOrderOut(OrderOut):
+    id: int
+    user_id: int | None
+    history: list[HistoryOut]
