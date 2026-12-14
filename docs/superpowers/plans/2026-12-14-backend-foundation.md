@@ -504,7 +504,7 @@ git commit -m "feat: shop settings with per-day overrides"
   - `POST /auth/password-reset/request` `{email}` → luôn trả 202 `{}`. Nếu email tồn tại thì gửi thư tiếng Việt chứa link `{frontend_url}/dat-lai-mat-khau?token=<token>`.
   - `POST /auth/password-reset/confirm` `{token, new_password}` → 204. Token sai, đã dùng hoặc quá hạn 1 giờ → 400 `"Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn"`. Thành công: đổi mật khẩu, đánh dấu `used_at`, gọi `revoke_all_sessions`.
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 ```python
 # tests/test_password_reset.py
@@ -528,19 +528,19 @@ def test_token_expires_after_1h(client, make_user, outbox, db): ...  # sửa exp
 ```
 Viết thân các test có `...`.
 
-- [ ] **Step 2: Chạy để thấy test thất bại**
+- [x] **Step 2: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_password_reset.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt `email.py`, model, migration, endpoints**
+- [x] **Step 3: Cài đặt `email.py`, model, migration, endpoints**
 
-- [ ] **Step 4: Chạy test**
+- [x] **Step 4: Chạy test**
 
 Run: `uv run alembic upgrade head && uv run pytest -v`
 Expected: tất cả pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend
