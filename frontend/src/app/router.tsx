@@ -5,6 +5,7 @@ import MainLayout from "@/customer/layout/MainLayout";
 import CartPage from "@/customer/pages/CartPage";
 import CatalogPage from "@/customer/pages/CatalogPage";
 import ComingSoonPage from "@/customer/pages/ComingSoonPage";
+import DeliveryPage from "@/customer/pages/DeliveryPage";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
 import ProductDetailPage from "@/customer/pages/ProductDetailPage";
 import HomePage from "@/customer/pages/HomePage";
@@ -39,7 +40,10 @@ export const routes: RouteObject[] = [
   {
     // Các bước đặt hàng dùng khung riêng (CheckoutLayout), không có header chính.
     errorElement: <RouteError />,
-    children: [{ path: "/gio-hang", element: <CartPage /> }],
+    children: [
+      { path: "/gio-hang", element: <CartPage /> },
+      { path: "/dat-hang/giao-hang", element: <DeliveryPage /> },
+    ],
   },
 ];
 

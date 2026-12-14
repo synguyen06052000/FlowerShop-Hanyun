@@ -322,7 +322,7 @@ Thông báo (kiểm theo thứ tự này):
 3. `date` — `Ngày này tiệm đã nhận đủ đơn, vui lòng chọn ngày khác.`
 4. `date` — `<Tên> chỉ nhận tối đa <n> bó trong một ngày.` (cộng mọi size cùng sản phẩm)
 
-- [ ] **Step 1: Viết test đỏ** (now = 14/12/2026 14:05)
+- [x] **Step 1: Viết test đỏ** (now = 14/12/2026 14:05)
 
 ```ts
 checkSchedule("2026-12-15", "14:05", ok)   // null (đúng 24 giờ)
@@ -338,11 +338,11 @@ deliverySchema: phone "0912 345 678" hợp lệ; "12345" không; card 301 ký t�
 ```
 Trang: giỏ trống → chuyển về `/gio-hang`; bấm "Tiếp tục" khi trống hiện lỗi ở từng ô bắt buộc; mở lịch, bấm ngày 16 → ô ngày hiện "16/12/2026" và draft `date` là `2026-12-16`; ngày 17 bị disabled; điền đủ → tới `/dat-hang/thanh-toan`; render lại thấy dữ liệu cũ.
 
-- [ ] **Step 2: Chạy** — Expected: FAIL
-- [ ] **Step 3: Cài** `react-hook-form zod @hookform/resolvers`, thêm Calendar/Popover của shadcn; nếu CLI sinh mã không chạy với base-ui thì sửa tại chỗ
-- [ ] **Step 4: Code** theo mockup `giao_hang` (không có sổ người nhận). Lịch dùng locale `vi`, tuần bắt đầu thứ Hai, chú thích ngày hết chỗ. Ghi draft mỗi khi ô đổi. Hiện `draft.rejection` ở đầu form và xóa nó khi khách sửa.
-- [ ] **Step 5: Chạy** test, build, `check:split` — Expected: PASS
-- [ ] **Step 6: Cập nhật tiến độ, commit** — `feat: delivery step with schedule rules`
+- [x] **Step 2: Chạy** — Expected: FAIL
+- [x] **Step 3: Cài** `react-hook-form zod @hookform/resolvers`, thêm Calendar/Popover của shadcn; nếu CLI sinh mã không chạy với base-ui thì sửa tại chỗ
+- [x] **Step 4: Code** theo mockup `giao_hang` (không có sổ người nhận). Lịch dùng locale `vi`, tuần bắt đầu thứ Hai, chú thích ngày hết chỗ. Ghi draft mỗi khi ô đổi. Hiện `draft.rejection` ở đầu form và xóa nó khi khách sửa.
+- [x] **Step 5: Chạy** test, build, `check:split` — Expected: PASS
+- [x] **Step 6: Cập nhật tiến độ, commit** — `feat: delivery step with schedule rules`
 
 ### Task 8: Bước 3 — thanh toán và đặt đơn
 

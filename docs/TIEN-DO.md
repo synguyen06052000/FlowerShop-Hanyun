@@ -1,6 +1,6 @@
 # Tiến độ dự án Flower Shop (Hanyun)
 
-> Cập nhật: 14/12/2026. Sửa file này sau mỗi task; chi tiết từng bước nằm
+> Cập nhật: 15/12/2026. Sửa file này sau mỗi task; chi tiết từng bước nằm
 > trong plan (checkbox).
 
 ## Tổng quan
@@ -27,7 +27,7 @@
 | 4 | Danh sách sản phẩm | `/mau-hoa` | Xong |
 | 5 | Giỏ hàng (dữ liệu), chi tiết | `/mau-hoa/:slug` | Xong |
 | 6 | Bước 1: giỏ hàng | `/gio-hang` | Xong |
-| 7 | Bước 2: giao hàng | `/dat-hang/giao-hang` | Chưa làm |
+| 7 | Bước 2: giao hàng | `/dat-hang/giao-hang` | Xong |
 | 8 | Bước 3: thanh toán, đặt đơn | `/dat-hang/thanh-toan` | Chưa làm |
 | 9 | Bước 4: chuyển khoản | `/dat-hang/thanh-cong/:maDon` | Chưa làm |
 | 10 | Kiểm tra trên trình duyệt | tất cả | Chưa làm |
