@@ -74,7 +74,7 @@
     --success: #287A50;
     --warning: #B66A25;
     --warning-container: #FFF0D9;
-    --radius: 0.625rem;
+    --radius: 1rem;
 }
 
 @layer base {

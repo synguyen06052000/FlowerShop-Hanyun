@@ -403,9 +403,9 @@ createOrder(input: OrderInput): Promise<Order>;  getOrder(code: string): Promise
 **Files:**
 - Modify: các file màn hình cần chỉnh, `frontend/README.md`, `docs/TIEN-DO.md`
 
-- [ ] **Step 1:** chạy `npm --prefix frontend run dev`, dùng Playwright đi hết luồng từ `/` đến trang chuyển khoản ở 1280×800 và 360×740, chụp mỗi màn
-- [ ] **Step 2:** so từng ảnh với mockup tương ứng; sửa lệch bố cục/màu/chữ
-- [ ] **Step 3:** ở 360px mỗi trang `document.documentElement.scrollWidth <= 360`; console không có lỗi
-- [ ] **Step 4:** tải lại ở bước 2 và 3 còn nguyên dữ liệu; nút Back chạy đúng
-- [ ] **Step 5:** `npm --prefix frontend test`, `run build`, `run lint`, `run check:split` — Expected: PASS
-- [ ] **Step 6:** README ghi cách chạy, dữ liệu mẫu và chỗ thay bằng API thật; cập nhật `docs/TIEN-DO.md`; commit `docs: customer UI phase 1 verified`
+- [x] **Step 1:** chạy `npm --prefix frontend run dev`, dùng Playwright đi hết luồng từ `/` đến trang chuyển khoản ở 1280×800 và 360×740, chụp mỗi màn
+- [x] **Step 2:** so từng ảnh với mockup tương ứng; sửa lệch bố cục/màu/chữ
+- [x] **Step 3:** ở 360px mỗi trang `document.documentElement.scrollWidth <= 360`; console không có lỗi
+- [x] **Step 4:** tải lại ở bước 2 và 3 còn nguyên dữ liệu; nút Back chạy đúng
+- [x] **Step 5:** `npm --prefix frontend test`, `run build`, `run lint`, `run check:split` — Expected: PASS
+- [x] **Step 6:** README ghi cách chạy, dữ liệu mẫu và chỗ thay bằng API thật; cập nhật `docs/TIEN-DO.md`; commit `docs: customer UI phase 1 verified`

@@ -9,7 +9,7 @@ import QueryState from "@/customer/components/QueryState";
 import CheckoutLayout from "@/customer/layout/CheckoutLayout";
 import OrderSummary, { SummaryRow } from "@/customer/layout/OrderSummary";
 import { btnOutline, btnPrimary, card, field } from "@/customer/styles";
-import { clearCart, resolveCart, useCart, type CartItem, type CartLine } from "@/shared/cart/cart";
+import { cartCount, clearCart, resolveCart, useCart, type CartItem, type CartLine } from "@/shared/cart/cart";
 import { useProducts } from "@/shared/catalog/queries";
 import { draftStore, type DeliveryDraft, type OrdererDraft } from "@/shared/checkout/draft";
 import { orderTotals } from "@/shared/checkout/pricing";
@@ -27,9 +27,15 @@ export default function PaymentPage() {
   const items = useCart();
   const products = useProducts();
   const fullDates = useFullDates();
+  const count = products.data ? cartCount(resolveCart(items, products.data)) : 0;
 
   return (
-    <CheckoutLayout step={3} title="Thanh toán" back={{ to: DELIVERY_PATH, label: "Quay lại giao hàng" }}>
+    <CheckoutLayout
+      step={3}
+      title="Thanh toán"
+      back={{ to: DELIVERY_PATH, label: "Quay lại giao hàng" }}
+      subtitle={count ? `${count} bó hoa • Chuyển khoản ngân hàng` : undefined}
+    >
       <QueryState query={products}>
         {(list) => (
           <QueryState query={fullDates}>

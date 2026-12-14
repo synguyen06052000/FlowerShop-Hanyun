@@ -51,7 +51,7 @@ function Detail({ product }: { product: Product }) {
             className="aspect-[4/5] w-full rounded-xl border border-border object-cover"
           />
           {product.images.length > 1 && (
-            <div className="flex gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {product.images.map((src, index) => (
                 <button
                   key={src}
@@ -60,7 +60,7 @@ function Detail({ product }: { product: Product }) {
                   aria-pressed={index === photo}
                   onClick={() => setPhoto(index)}
                   className={cn(
-                    "size-20 overflow-hidden rounded-md border",
+                    "aspect-square overflow-hidden rounded-lg border",
                     index === photo ? "border-2 border-link" : "border-border",
                   )}
                 >
@@ -77,7 +77,7 @@ function Detail({ product }: { product: Product }) {
               {categories
                 .filter((c) => product.categories.includes(c.slug))
                 .map((c) => (
-                  <span key={c.slug} className="rounded-full bg-muted px-3 py-1 text-xs">{c.name}</span>
+                  <span key={c.slug} className="rounded-full border border-border bg-card px-3 py-1 text-xs">{c.name}</span>
                 ))}
             </div>
             <div className="flex items-start justify-between gap-3">
@@ -87,7 +87,7 @@ function Detail({ product }: { product: Product }) {
             <p data-testid="price" className="font-mono text-2xl font-semibold text-link tabular-nums">
               {formatVnd(size.price)}
             </p>
-            <p className="flex gap-2 text-sm">
+            <p className="flex gap-2 rounded-lg border border-border bg-card p-3 text-sm">
               <Flower2 className="size-4 shrink-0 text-tertiary" aria-hidden />
               <span><strong>Loại hoa:</strong> {product.flowers}</span>
             </p>

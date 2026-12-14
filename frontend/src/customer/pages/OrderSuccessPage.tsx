@@ -21,7 +21,7 @@ export default function OrderSuccessPage() {
   if (order.data === null) return <NotFoundPage />;
 
   return (
-    <CheckoutLayout step={4} title="Chuyển khoản">
+    <CheckoutLayout step={4} title="Chuyển khoản" subtitle="Bước cuối • Hoàn tất chuyển khoản">
       <QueryState query={order}>{(found) => found && <Success order={found} />}</QueryState>
     </CheckoutLayout>
   );
@@ -56,7 +56,7 @@ function Success({ order }: { order: Order }) {
   const quantity = order.lines.reduce((sum, line) => sum + line.qty, 0);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <section className={`${card} flex flex-wrap items-center justify-between gap-4`}>
         <div className="flex flex-col gap-2">
           <span className="inline-flex items-center gap-1 text-sm font-medium text-success">
@@ -72,7 +72,7 @@ function Success({ order }: { order: Order }) {
           </p>
         </div>
         {!expired && (
-          <div className="flex flex-col items-center gap-1 rounded-lg bg-muted px-6 py-3">
+          <div className="flex flex-col items-center gap-1 rounded-lg border border-warning bg-card px-6 py-3">
             <span className="text-xs text-muted-foreground">Hạn thanh toán còn lại</span>
             <span role="timer" className="font-mono text-3xl font-semibold tabular-nums text-link">{clock(remaining)}</span>
             <span className="text-xs text-muted-foreground">Hết hạn lúc {stamp(order.paymentDeadline)}</span>
@@ -97,7 +97,10 @@ function Success({ order }: { order: Order }) {
         <section className={`${card} flex flex-col gap-4 text-sm`}>
           <h2 className="border-b border-border pb-3 text-base font-semibold">Tóm tắt đơn hàng</h2>
           <div className="flex flex-col gap-2">
-            <SummaryRow label="Người đặt" value={orderer.name} />
+            <div className="flex justify-between gap-3">
+              <span>Người đặt</span>
+              <span className="min-w-0 break-words text-right font-medium">{orderer.name}</span>
+            </div>
             <SummaryRow label="Số lượng" value={`${quantity} bó hoa`} />
             <SummaryRow label="Tổng giá trị đơn" value={formatVnd(totals.total)} className="font-semibold" />
             {deposit && (
@@ -166,7 +169,7 @@ function Transfer({ order }: { order: Order }) {
         <div key={row.key} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2">
           <div className="flex min-w-0 flex-col">
             <span className="text-xs text-muted-foreground">{row.label}</span>
-            <span className="break-words font-mono text-sm font-semibold">{row.value}</span>
+            <span className={`break-words text-sm font-semibold ${row.copy ? "font-mono" : ""}`}>{row.value}</span>
           </div>
           {row.copy && (
             <button

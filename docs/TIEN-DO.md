@@ -11,7 +11,7 @@
 | Thiết kế công nghệ frontend / backend | Xong | [specs](superpowers/specs/) |
 | Mockup UI (18 màn) | Xong | [UI/ban-cuoi](UI/ban-cuoi/) |
 | Nền frontend (6 task) | Xong, đã review (3 điểm nhỏ sửa ở task 1 đợt UI) | [plan](superpowers/plans/2026-12-14-frontend-foundation.md) |
-| **UI khách đợt 1: luồng mua hàng** | **Đang làm** | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
+| UI khách đợt 1: luồng mua hàng | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
 | UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Chưa lập plan | |
 | UI quản trị (`/admin`) | Chưa lập plan | |
 | Nền backend | Có plan, chưa code | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
@@ -30,7 +30,7 @@
 | 7 | Bước 2: giao hàng | `/dat-hang/giao-hang` | Xong |
 | 8 | Bước 3: thanh toán, đặt đơn | `/dat-hang/thanh-toan` | Xong |
 | 9 | Bước 4: chuyển khoản | `/dat-hang/thanh-cong/:maDon` | Xong |
-| 10 | Kiểm tra trên trình duyệt | tất cả | Chưa làm |
+| 10 | Kiểm tra trên trình duyệt | tất cả | Xong |
 
 ## Nhật ký
 
@@ -41,3 +41,10 @@
   - để khi làm đăng nhập: gộp yêu thích chỉ gọi một lần, backend gộp idempotent.
   - để khi nối API thật: bỏ dấu `/` cuối `VITE_API_BASE_URL`, không âm thầm dùng `localhost:8000` ở bản build.
   - không sửa: `isWithinHours` bỏ qua giây.
+- 15/12/2026: xong task 7–10 (giao hàng, thanh toán, chuyển khoản, kiểm tra trên trình duyệt
+  1280px và 360px). 120 test, build, check:split đạt. Review cuối là tự review.
+  Còn để lại (nhỏ):
+  - danh sách sản phẩm 3 cột theo plan, mockup vẽ 4 cột.
+  - bản nháp bị sửa tay (ngày không đúng dạng) làm bước 2/3 lỗi.
+  - lý do trả đơn còn hiện nếu khách bấm "Tiếp tục" mà không sửa ô nào.
+  - chunk chính khoảng 740 kB, Vite cảnh báo; chưa tách theo route.

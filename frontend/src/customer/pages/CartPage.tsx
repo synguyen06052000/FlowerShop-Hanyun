@@ -41,7 +41,12 @@ function Cart({ lines }: { lines: CartLine[] }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-12">
       <section className={`${card} flex flex-col gap-3 lg:col-span-7`}>
-        <h1 className="border-b border-border pb-3 text-base font-semibold">Danh sách bó hoa trong đơn</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+          <h1 className="text-base font-semibold">Danh sách bó hoa trong đơn</h1>
+          <span className="rounded-full bg-tertiary-container px-3 py-1 text-xs font-medium text-on-tertiary-container">
+            {cartCount(lines)} bó hoa
+          </span>
+        </div>
         <ul className="flex flex-col gap-3">
           {lines.map(({ product, size, qty, lineTotal }) => {
             const name = `${product.name} ${size.name}`;
