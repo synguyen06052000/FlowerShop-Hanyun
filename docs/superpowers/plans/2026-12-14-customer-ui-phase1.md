@@ -77,7 +77,10 @@ frontend/src/
   - `<SiteHeader cartCount={number} />`
 
 - [ ] **Step 1: Tạo nhánh** — `git switch -c customer-ui`
-- [ ] **Step 2: Rà lại phần nền** (sổ tiến độ của plan nền chưa ghi review cuối): đọc `.superpowers/sdd/2026-12-14-frontend-foundation/review-a5cdd63..57bace5.diff` đối chiếu Review Focus của plan nền; lỗi Critical/Important thì viết test đỏ rồi sửa, commit riêng; ghi kết quả vào `docs/TIEN-DO.md`.
+- [ ] **Step 2: Sửa 3 điểm Minor từ review phần nền** (review ngày 14/12/2026: không có lỗi Critical/Important). Mỗi điểm viết test đỏ trước, commit riêng `fix: foundation review follow-ups`:
+  - ghim `@ant-design/cssinjs` về `~2.1.2` (cùng bản antd dùng) để chỉ còn một bản; test render `AdminApp` rồi kiểm có `<style>` bắt đầu bằng `@layer antd`
+  - thêm `errorElement` ở route gốc: thông báo tiếng Việt "Có lỗi xảy ra" và nút "Tải lại"
+  - `scripts/check-admin-split.mjs` cũng phải fail khi chunk nạp tĩnh từ `index.html` chứa Ant Design
 - [ ] **Step 3: Viết test đỏ**
 
 ```ts

@@ -10,7 +10,7 @@
 | Requirement nghiệp vụ | Xong | [overview.md](../overview.md) |
 | Thiết kế công nghệ frontend / backend | Xong | [specs](superpowers/specs/) |
 | Mockup UI (18 màn) | Xong | [UI/ban-cuoi](UI/ban-cuoi/) |
-| Nền frontend (6 task) | Xong code; review cuối chưa ghi nhận | [plan](superpowers/plans/2026-12-14-frontend-foundation.md) |
+| Nền frontend (6 task) | Xong, đã review (3 điểm nhỏ sửa ở task 1 đợt UI) | [plan](superpowers/plans/2026-12-14-frontend-foundation.md) |
 | **UI khách đợt 1: luồng mua hàng** | **Chờ duyệt plan** | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
 | UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Chưa lập plan | |
 | UI quản trị (`/admin`) | Chưa lập plan | |
@@ -35,3 +35,9 @@
 ## Nhật ký
 
 - 14/12/2026: viết spec và plan cho UI khách đợt 1.
+- 14/12/2026: review nền frontend (`a5cdd63..57bace5`): 42 test, build và kiểm tra tách admin đạt; không có lỗi Critical/Important, 7 điểm Minor:
+  - sửa ở task 1: hai bản `@ant-design/cssinjs`; chưa có màn báo lỗi route; kiểm tra tách admin chưa bắt được import `antd` trực tiếp.
+  - task 10: README còn là mẫu của Vite.
+  - để khi làm đăng nhập: gộp yêu thích chỉ gọi một lần, backend gộp idempotent.
+  - để khi nối API thật: bỏ dấu `/` cuối `VITE_API_BASE_URL`, không âm thầm dùng `localhost:8000` ở bản build.
+  - không sửa: `isWithinHours` bỏ qua giây.
