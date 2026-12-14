@@ -214,16 +214,16 @@ expect(await getProduct("khong-co")).toBeNull();
 **Interfaces:**
 - Consumes: `parseFilter`, `applyFilter`, `ProductCard`, `useProducts`, `useCategories`
 
-- [ ] **Step 1: Viết test đỏ**
+- [x] **Step 1: Viết test đỏ**
   - `/mau-hoa`: "Hiển thị 6 mẫu hoa", 6 thẻ
   - gõ "tulip" vào ô "Tìm theo tên" → 1 thẻ, URL có `q=tulip`
   - `/mau-hoa?danh-muc=cao-cap` → 2 thẻ, nút "Cao cấp" `aria-pressed="true"`
   - chọn "Trên 900.000đ" rồi chip "Tốt nghiệp" → "Không tìm thấy mẫu hoa phù hợp"; bấm "Xem tất cả mẫu hoa" → 6 thẻ, URL sạch
   - `router.navigate(-1)` sau khi đổi danh mục khôi phục bộ lọc trước
-- [ ] **Step 2: Chạy** — Expected: FAIL
-- [ ] **Step 3: Code** theo mockup `danh_s_ch_s_n_ph_m_hanyun`; bộ lọc đọc/ghi bằng `useSearchParams` (ô tìm dùng `replace: true`, chip và select tạo mục lịch sử); select dùng `<select>` gốc; lưới 1 cột (<640px), 2, 3
-- [ ] **Step 4: Chạy** test + build — Expected: PASS
-- [ ] **Step 5: Cập nhật tiến độ, commit** — `feat: catalog page with search, filter and sort`
+- [x] **Step 2: Chạy** — Expected: FAIL
+- [x] **Step 3: Code** theo mockup `danh_s_ch_s_n_ph_m_hanyun`; bộ lọc đọc/ghi bằng `useSearchParams` (ô tìm dùng `replace: true`, chip và select tạo mục lịch sử); select dùng `<select>` gốc; lưới 1 cột (<640px), 2, 3
+- [x] **Step 4: Chạy** test + build — Expected: PASS
+- [x] **Step 5: Cập nhật tiến độ, commit** — `feat: catalog page with search, filter and sort`
 
 ### Task 5: Giỏ hàng (dữ liệu) và trang chi tiết
 

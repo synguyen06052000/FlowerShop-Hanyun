@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router";
 import RouteError from "@/app/RouteError";
 import MainLayout from "@/customer/layout/MainLayout";
+import CatalogPage from "@/customer/pages/CatalogPage";
 import ComingSoonPage from "@/customer/pages/ComingSoonPage";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
 import HomePage from "@/customer/pages/HomePage";
@@ -16,6 +17,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: "mau-hoa", element: <CatalogPage /> },
       { path: "tra-cuu", element: <ComingSoonPage /> },
       { path: "tai-khoan", element: <ComingSoonPage /> },
       { path: "don-hang/:maDon", element: <ComingSoonPage /> },

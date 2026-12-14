@@ -24,7 +24,7 @@
 | 1 | Rà phần nền, theme, khung trang, route | header, footer | Xong |
 | 2 | Dữ liệu mẫu và kho lưu trữ | | Xong |
 | 3 | Yêu thích, trang chủ | `/` | Xong |
-| 4 | Danh sách sản phẩm | `/mau-hoa` | Chưa làm |
+| 4 | Danh sách sản phẩm | `/mau-hoa` | Xong |
 | 5 | Giỏ hàng (dữ liệu), chi tiết | `/mau-hoa/:slug` | Chưa làm |
 | 6 | Bước 1: giỏ hàng | `/gio-hang` | Chưa làm |
 | 7 | Bước 2: giao hàng | `/dat-hang/giao-hang` | Chưa làm |

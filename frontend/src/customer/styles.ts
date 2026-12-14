@@ -7,3 +7,6 @@ const pill =
 export const btnPrimary = `${pill} bg-primary text-primary-foreground hover:bg-primary-hover`;
 export const btnAccent = `${pill} bg-link text-white hover:bg-link/85`;
 export const btnOutline = `${pill} border border-border bg-card hover:bg-muted`;
+
+export const field =
+  "rounded-md border border-border bg-card px-3 py-2 text-sm focus:border-link focus:ring-1 focus:ring-link focus:outline-none";
