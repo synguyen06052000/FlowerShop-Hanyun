@@ -19,15 +19,23 @@ npm run dev          # http://localhost:5173
 
 Biến môi trường: `VITE_API_BASE_URL` (mặc định `http://localhost:8000`).
 
-## Dữ liệu mẫu
+## Dữ liệu
 
-Chưa có backend, nên luồng mua hàng chạy bằng dữ liệu mẫu:
+Danh mục, sản phẩm, ảnh và giới hạn mỗi mẫu theo ngày lấy từ backend, nên cần
+chạy backend trước. Trong `backend/`:
 
-- 6 mẫu hoa, giá và ảnh lấy từ mockup.
+```bash
+uv run alembic upgrade head
+uv run python -m app.cli seed-sample   # 6 mẫu dùng thử
+uv run uvicorn app.main:app --port 8000
+```
+
+Phần còn lại vẫn là dữ liệu mẫu:
+
 - Giờ giao và giờ làm việc 07:00 – 21:00, phí giao 30.000đ.
-- Ngày thứ 3 kể từ hôm nay đã hết chỗ; mỗi mẫu tối đa 5 bó một ngày, riêng
-  "Bó Mẫu Đơn & Hồng Ecuador" 2 bó.
+- Ngày thứ 3 kể từ hôm nay đã hết chỗ.
 - Tài khoản ngân hàng là **giả**, đừng chuyển tiền.
+- Đơn hàng chỉ lưu trong trình duyệt.
 
 Dữ liệu của khách nằm trong trình duyệt:
 
@@ -39,16 +47,15 @@ Dữ liệu của khách nằm trong trình duyệt:
 
 ## Chỗ thay bằng API thật
 
-Màn hình chỉ đọc dữ liệu qua các hàm trả `Promise` dưới đây (gọi qua TanStack
-Query). Khi có backend, thay phần trong các hàm này bằng `apiFetch`
-(`src/shared/api/client.ts`):
+Đã nối: `src/shared/catalog/api.ts`. Còn lại, khi backend có đơn hàng:
 
 | File | Hàm |
 |---|---|
-| `src/shared/catalog/api.ts` | `listProducts`, `getProduct`, `listCategories` |
 | `src/shared/shop/api.ts` | `getShopConfig`, `getFullDates` |
 | `src/shared/orders/api.ts` | `createOrder`, `getOrder` |
 
 Lưu ý khi nối: `src/shared/shop/api.ts` còn được đọc trực tiếp qua hằng `SHOP`
 (phí giao, khung giờ, ngân hàng) ở các màn đặt hàng; chuyển những chỗ đó sang
 `useShopConfig()`. Kiểm tra ở frontend chỉ để hiển thị, backend quyết định.
+
+Test dùng API giả trong `src/test/fakeApi.ts` với dữ liệu `mockCatalog.ts`.

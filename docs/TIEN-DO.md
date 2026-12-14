@@ -56,7 +56,9 @@ Backend mới được test trên một cụm PostgreSQL tạm, nay đã tắt. 
    `TEST_DATABASE_URL` bằng mật khẩu vừa đặt.
 4. Trong `backend/`: `uv run alembic upgrade head`, rồi `uv run pytest`.
 5. Tạo admin: `uv run python -m app.cli create-admin --email ... --full-name "..."`.
-6. Chạy: `uv run uvicorn app.main:app --port 8000`.
+6. Nạp 6 mẫu dùng thử: `uv run python -m app.cli seed-sample`.
+   Chạy backend: `uv run uvicorn app.main:app --port 8000`; giao diện:
+   `npm run dev` trong `frontend/`.
 7. Muốn gửi thư và đăng nhập Google thật: điền `SMTP_*`, `GOOGLE_CLIENT_ID`,
    `GOOGLE_CLIENT_SECRET` trong `.env`; redirect URI khai ở Google là
    `http://localhost:8000/auth/google/callback`.
@@ -83,6 +85,7 @@ Nhánh `backend-catalog`.
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
+| Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
 | Frontend | UI khách đợt 2, UI quản trị | Chưa lập |
 
 ## Nhật ký
@@ -120,4 +123,10 @@ Nhánh `backend-catalog`.
     (trang quản trị phải luôn gửi).
   - ảnh chưa được thu nhỏ; FastAPI nhận hết file tải lên trước khi kiểm tra
     quyền, cần giới hạn kích thước ở reverse proxy khi triển khai.
-  - giao diện khách chưa nối API (ghi chú ở cuối plan).
+- 15/12/2026: sửa 4 lỗi từ `/code-review` (sửa mẫu làm hiện lại, tải ảnh song
+  song vượt 8, `/media` phát cả `MEDIA_DIR`, tạo trùng gây lỗi 500) và lỗi in
+  tiếng Việt của lệnh CLI. Nối trang khách vào API sản phẩm; thêm lệnh
+  `seed-sample`; chạy thử trên trình duyệt 1280px và 360px. Còn để lại:
+  - đơn hàng, ngày hết chỗ, giờ giao, phí giao, ngân hàng vẫn là dữ liệu mẫu.
+  - yêu thích chưa đồng bộ lên tài khoản (chưa có màn đăng nhập).
+  - tải file rất lớn khi chưa đăng nhập: chặn ở reverse proxy khi triển khai.
