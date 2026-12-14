@@ -258,7 +258,7 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `DELETE /favorites/{product_id}` → 204 kể cả khi chưa thích.
   - `POST /favorites/merge` `{"product_ids": list[str | int]}` (tối đa 500 phần tử) → 200 `{"product_ids": [...]}` sau khi gộp. Giao diện đang gửi chuỗi: chuỗi toàn chữ số thì đổi sang số; phần tử khác, số ngoài 1..2_147_483_647, mã không có hoặc đang ẩn thì bỏ qua.
 
-- [ ] **Step 1: Viết test thất bại** trong `tests/test_favorites.py`:
+- [x] **Step 1: Viết test thất bại** trong `tests/test_favorites.py`:
   - `test_add_list_remove`, gồm PUT hai lần và DELETE hai lần.
   - `test_favorites_are_per_user`.
   - `test_merge_skips_junk_and_is_idempotent`: gửi `[str(a), str(a), "bo-hong-cu", "99999999999", 0, b]` → 200, `[a, b]`; gửi lại → vẫn `[a, b]`.
@@ -266,15 +266,15 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `test_hidden_product`: thích rồi ẩn → không có trong `GET /favorites`, PUT → 404; bán lại → hiện lại.
   - `test_requires_login`: cả bốn endpoint → 401.
 
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_favorites.py -q` — Expected: FAIL.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_favorites.py -q` — Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt.** Thêm bằng `insert(...).on_conflict_do_nothing()` của PostgreSQL để hai yêu cầu cùng lúc không gây lỗi.
+- [x] **Step 3: Cài đặt.** Thêm bằng `insert(...).on_conflict_do_nothing()` của PostgreSQL để hai yêu cầu cùng lúc không gây lỗi.
 
-- [ ] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass. Khởi động `uv run uvicorn app.main:app --port 8000` và gọi `GET /catalog/products` → `[]`.
+- [x] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass. Khởi động `uv run uvicorn app.main:app --port 8000` và gọi `GET /catalog/products` → `[]`.
 
-- [ ] **Step 5: Cập nhật** `docs/TIEN-DO.md` (bảng Backend sản phẩm xong, bảng "Các plan sắp tới", nhật ký).
+- [x] **Step 5: Cập nhật** `docs/TIEN-DO.md` (bảng Backend sản phẩm xong, bảng "Các plan sắp tới", nhật ký).
 
-- [ ] **Step 6: Commit** `feat: favorites with guest merge`
+- [x] **Step 6: Commit** `feat: favorites with guest merge`
 
 ---
 

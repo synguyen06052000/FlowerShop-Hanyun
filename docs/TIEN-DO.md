@@ -72,13 +72,13 @@ Nhánh `backend-catalog`.
 | 3 | Danh sách và chi tiết cho khách | Xong |
 | 4 | Ảnh sản phẩm | Xong |
 | 5 | Giới hạn mỗi mẫu theo ngày | Xong |
-| 6 | Yêu thích | Chưa |
+| 6 | Yêu thích | Xong |
 
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
 |---|---|---|
-| Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Đang làm ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
+| Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
 | Backend 3 | Đơn hàng, giới hạn nhận đơn, tự hủy, sửa/hủy, tra cứu đơn Guest, sổ người nhận | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
@@ -114,3 +114,10 @@ Nhánh `backend-catalog`.
     phiên hết hạn chưa được dọn.
   - Authlib cảnh báo nên chuyển sang `httpx2`.
   - frontend chưa có trang `/dat-lai-mat-khau` và `/dang-nhap` (UI khách đợt 2).
+- 15/12/2026: xong backend sản phẩm (6 task, 153 test đạt). Tự review, sửa 1 lỗi:
+  `MEDIA_DIR=` để trống làm `/media` phát cả `backend/.env`. Còn để lại:
+  - `PUT /admin/products/{id}` không gửi `is_active` sẽ hiện lại mẫu đang ẩn
+    (trang quản trị phải luôn gửi).
+  - ảnh chưa được thu nhỏ; FastAPI nhận hết file tải lên trước khi kiểm tra
+    quyền, cần giới hạn kích thước ở reverse proxy khi triển khai.
+  - giao diện khách chưa nối API (ghi chú ở cuối plan).
