@@ -195,15 +195,15 @@ expect(await getProduct("khong-co")).toBeNull();
 - Consumes: Task 2 queries, `toggleGuestFavorite`, `getGuestFavorites`, `GUEST_FAVORITES_KEY`
 - Produces: `useFavorites(): { ids: string[]; toggle(id: string): void }` (vẫn đổi trạng thái khi Storage bị chặn); `<FavoriteButton productId={string} />` (`aria-pressed`, nhãn "Lưu vào yêu thích"/"Bỏ yêu thích"); `<ProductCard product={Product} />` (link `/mau-hoa/:slug`, tên, tên danh mục nối bằng " • ", "Từ 480.000đ")
 
-- [ ] **Step 1: Viết test đỏ** (`HomePage.test.tsx`, dùng `renderApp("/")`)
+- [x] **Step 1: Viết test đỏ** (`HomePage.test.tsx`, dùng `renderApp("/")`)
   - heading "Hoa bó thủ công, gửi trọn tâm ý đúng giờ hẹn"; link "Chọn mẫu hoa đặt trước" tới `/mau-hoa`
   - "Được yêu thích nhất": đúng 4 thẻ, thẻ đầu là "Bó Hồng Pastel Ban Mai", có "Từ 480.000đ"
   - "Danh mục nổi bật": 4 ô, ô Sinh nhật ghi số mẫu đếm từ dữ liệu (`3 mẫu hoa`), href `/mau-hoa?danh-muc=sinh-nhat`
   - bấm tim → `aria-pressed="true"` và `getGuestFavorites()` chứa id; render lại vẫn pressed
-- [ ] **Step 2: Chạy** — Expected: FAIL
-- [ ] **Step 3: Code** theo mockup `Trang_chủ_Hanyun` (hero, danh mục, 4 bán chạy, khối liên hệ với `tel:` và nút Zalo `https://zalo.me/0903842168`)
-- [ ] **Step 4: Chạy** test + build — Expected: PASS
-- [ ] **Step 5: Cập nhật tiến độ, commit** — `feat: home page with favorites`
+- [x] **Step 2: Chạy** — Expected: FAIL
+- [x] **Step 3: Code** theo mockup `Trang_chủ_Hanyun` (hero, danh mục, 4 bán chạy, khối liên hệ với `tel:` và nút Zalo `https://zalo.me/0903842168`)
+- [x] **Step 4: Chạy** test + build — Expected: PASS
+- [x] **Step 5: Cập nhật tiến độ, commit** — `feat: home page with favorites`
 
 ### Task 4: Danh sách sản phẩm
 
