@@ -14,7 +14,7 @@
 | UI khách đợt 1: luồng mua hàng | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
 | UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Chưa lập plan | |
 | UI quản trị (`/admin`) | Chưa lập plan | |
-| Nền backend | Đang làm (5/8 task), nhánh `backend-foundation` | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
+| Nền backend | Đang làm (6/8 task), nhánh `backend-foundation` | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
 | Backend: sản phẩm, đơn hàng, thanh toán, thông báo, báo cáo | Chưa lập plan | [spec](superpowers/specs/2026-12-14-backend-design.md) |
 
 ## UI khách đợt 1
@@ -41,7 +41,7 @@
 | 3 | Quy tắc thời gian | 24 giờ, khung giờ giao, hạn thanh toán | Xong |
 | 4 | Tài khoản khách | đăng ký, đăng nhập, đăng xuất, hồ sơ, đổi mật khẩu | Xong |
 | 5 | Admin | phân quyền, lệnh `create-admin` | Xong |
-| 6 | Cấu hình shop | khung giờ, giới hạn đơn theo ngày | Đang làm |
+| 6 | Cấu hình shop | khung giờ, giới hạn đơn theo ngày | Xong |
 | 7 | Khôi phục mật khẩu | link một lần qua email | Chưa |
 | 8 | Đăng nhập Google | `/auth/google/*` | Chưa |
 

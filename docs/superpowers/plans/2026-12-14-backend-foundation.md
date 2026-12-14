@@ -434,7 +434,7 @@ git commit -m "feat: admin role guard and create-admin CLI"
     - `PUT /admin/shop/days/{date}`, `DELETE /admin/shop/days/{date}` → 204.
   - Validation: `open < close`, ngược lại 422; `order_limit >= 0` (0 = ngày đó không nhận đơn), ngược lại 422. Override chỉ có một trong hai giờ `delivery_open`/`delivery_close` thì so với giờ mặc định còn lại.
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 ```python
 # tests/test_shop_settings.py
@@ -467,19 +467,19 @@ def test_settings_require_admin(client, make_user, login_as):
 ```
 Thêm fixture `admin_client` vào `conftest.py`: `client` đã đăng nhập bằng `make_user(is_admin=True)`. Viết thân test có `...`.
 
-- [ ] **Step 2: Chạy để thấy test thất bại**
+- [x] **Step 2: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_shop_settings.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt models, migration (kèm seed), service, router**
+- [x] **Step 3: Cài đặt models, migration (kèm seed), service, router**
 
-- [ ] **Step 4: Chạy test**
+- [x] **Step 4: Chạy test**
 
 Run: `uv run alembic upgrade head && uv run pytest -v`
 Expected: tất cả pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend
