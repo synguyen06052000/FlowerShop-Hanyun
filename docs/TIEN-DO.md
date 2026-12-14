@@ -14,7 +14,7 @@
 | UI khách đợt 1: luồng mua hàng | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
 | UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Chưa lập plan | |
 | UI quản trị (`/admin`) | Chưa lập plan | |
-| Nền backend | Có plan, chưa code | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
+| Nền backend | Đang làm (5/8 task), nhánh `backend-foundation` | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
 | Backend: sản phẩm, đơn hàng, thanh toán, thông báo, báo cáo | Chưa lập plan | [spec](superpowers/specs/2026-12-14-backend-design.md) |
 
 ## UI khách đợt 1
@@ -31,6 +31,41 @@
 | 8 | Bước 3: thanh toán, đặt đơn | `/dat-hang/thanh-toan` | Xong |
 | 9 | Bước 4: chuyển khoản | `/dat-hang/thanh-cong/:maDon` | Xong |
 | 10 | Kiểm tra trên trình duyệt | tất cả | Xong |
+
+## Nền backend
+
+| # | Task | Nội dung | Trạng thái |
+|---|---|---|---|
+| 1 | Dự án, cấu hình | `/health`, CORS | Xong |
+| 2 | Database | SQLAlchemy, Alembic, fixture test | Xong (chưa tạo database trên PostgreSQL của máy, xem "Việc cần người dùng") |
+| 3 | Quy tắc thời gian | 24 giờ, khung giờ giao, hạn thanh toán | Xong |
+| 4 | Tài khoản khách | đăng ký, đăng nhập, đăng xuất, hồ sơ, đổi mật khẩu | Xong |
+| 5 | Admin | phân quyền, lệnh `create-admin` | Xong |
+| 6 | Cấu hình shop | khung giờ, giới hạn đơn theo ngày | Đang làm |
+| 7 | Khôi phục mật khẩu | link một lần qua email | Chưa |
+| 8 | Đăng nhập Google | `/auth/google/*` | Chưa |
+
+### Việc cần người dùng
+
+Test đang chạy trên một cụm PostgreSQL tạm (cổng 5433). Để chạy thật:
+
+1. Mở PowerShell quyền Administrator: `Start-Service postgresql-x64-17`.
+2. Tạo role và hai database theo Task 2, Step 1 của
+   [plan](superpowers/plans/2026-12-14-backend-foundation.md).
+3. Trong `backend/.env`: sửa `DATABASE_URL`, `TEST_DATABASE_URL` sang cổng 5432
+   và mật khẩu vừa đặt.
+4. Trong `backend/`: `uv run alembic upgrade head`.
+
+## Các plan sắp tới
+
+| Thứ tự | Plan | Trạng thái |
+|---|---|---|
+| Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Chưa lập |
+| Backend 3 | Đơn hàng, giới hạn nhận đơn, tự hủy, sửa/hủy, tra cứu đơn Guest, sổ người nhận | Chưa lập |
+| Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
+| Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
+| Backend 6 | Báo cáo và Dashboard | Chưa lập |
+| Frontend | UI khách đợt 2, UI quản trị | Chưa lập |
 
 ## Nhật ký
 
@@ -50,3 +85,4 @@
   bắt đầu từ đầu trang; lỗi lịch và lý do trả đơn không còn đọng lại; menu di
   động tự đóng; cảnh báo vượt giới hạn bó ở giỏ hàng; báo đúng khi giỏ đã
   đầy 99; bỏ ngày giờ nháp sai dạng.
+- 15/12/2026: bắt đầu nền backend; xong task 1–5 (37 test đạt).

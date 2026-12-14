@@ -80,7 +80,7 @@ backend/
   - `def get_settings() -> Settings` (có `lru_cache`).
   - `def create_app() -> FastAPI`; `app = create_app()` trong `app/main.py`.
 
-- [ ] **Step 1: Khởi tạo**
+- [x] **Step 1: Khởi tạo**
 
 Nếu gốc dự án chưa là git repo thì chạy `git init`. Sau đó:
 ```bash
@@ -92,7 +92,7 @@ uv add --dev pytest
 ```
 Xóa `main.py` mẫu do `uv init` tạo. `.env.example` liệt kê đủ biến của `Settings`; `DATABASE_URL=postgresql+psycopg://flowershop:<mật khẩu>@localhost:5432/flowershop`, `TEST_DATABASE_URL` tương tự với `flowershop_test`. Chép ngay thành `.env` (test của Task 1 cần `Settings` đọc được); `SESSION_SECRET` sinh bằng `uv run python -c "import secrets; print(secrets.token_urlsafe(32))"`. Mật khẩu DB điền ở Task 2.
 
-- [ ] **Step 2: Viết test thất bại**
+- [x] **Step 2: Viết test thất bại**
 
 ```python
 # tests/test_health.py
@@ -114,21 +114,21 @@ def test_cors_rejects_other_origin():
     assert "access-control-allow-origin" not in r.headers
 ```
 
-- [ ] **Step 3: Chạy để thấy test thất bại**
+- [x] **Step 3: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_health.py -v`
 Expected: FAIL, `ModuleNotFoundError: app.main`.
 
-- [ ] **Step 4: Cài đặt `config.py` và `main.py`**
+- [x] **Step 4: Cài đặt `config.py` và `main.py`**
 
 `create_app` thêm `CORSMiddleware(allow_origins=[settings.frontend_url], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])` và `SessionMiddleware(secret_key=settings.session_secret)` (Authlib cần middleware này để lưu OAuth state).
 
-- [ ] **Step 5: Chạy test**
+- [x] **Step 5: Chạy test**
 
 Run: `uv run pytest -v`
 Expected: 3 passed.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add .gitignore backend
@@ -160,7 +160,7 @@ Người dùng bật service trước (Global Constraints). Sau đó chạy vớ
 ```
 Chép `.env.example` thành `.env` và điền mật khẩu. Mật khẩu `postgres` do người dùng nhập; executor không đoán.
 
-- [ ] **Step 2: Viết test thất bại**
+- [x] **Step 2: Viết test thất bại**
 
 ```python
 # tests/test_db.py
@@ -169,21 +169,21 @@ def test_db_connects_to_test_database(db):
     assert db.execute(text("select current_database()")).scalar() == "flowershop_test"
 ```
 
-- [ ] **Step 3: Chạy để thấy test thất bại**
+- [x] **Step 3: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_db.py -v`
 Expected: ERROR, fixture `db` not found.
 
-- [ ] **Step 4: Cài đặt**
+- [x] **Step 4: Cài đặt**
 
 Chạy `uv run alembic init alembic`. Trong `env.py`: lấy URL từ `get_settings().database_url`, nhưng cho phép ghi đè bằng `config.attributes["url"]` (fixture test dùng cách này để trỏ tới `test_database_url`); `target_metadata = Base.metadata`; import `app.auth.models` và `app.shop.models` trong `try/except ImportError` để các task sau đăng ký model mà không phải sửa `env.py`.
 
-- [ ] **Step 5: Chạy test**
+- [x] **Step 5: Chạy test**
 
 Run: `uv run pytest -v`
 Expected: tất cả pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add backend
@@ -206,7 +206,7 @@ git commit -m "feat: SQLAlchemy + Alembic setup with transactional test fixtures
   - `def payment_deadline(placed_at: datetime, working: DailyHours, hours: int = 2) -> datetime`
 - Hành vi giống hệt `frontend/src/shared/time/orderRules.ts` (cùng bộ ví dụ test).
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 ```python
 # tests/test_shop_time.py
@@ -242,23 +242,23 @@ def test_payment_deadline(placed, expected):
     assert payment_deadline(vn(placed), H) == vn(expected)
 ```
 
-- [ ] **Step 2: Chạy để thấy test thất bại**
+- [x] **Step 2: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_shop_time.py -v`
 Expected: FAIL, `ModuleNotFoundError`.
 
-- [ ] **Step 3: Cài đặt `shop_time.py`**
+- [x] **Step 3: Cài đặt `shop_time.py`**
 
 Thuật toán của `payment_deadline` giống Task 4 trong plan frontend: con trỏ kéo lên giờ mở cửa nếu đang trước giờ mở; nhảy sang giờ mở cửa ngày hôm sau nếu đang từ giờ đóng cửa trở đi; ngược lại tiêu `min(phần còn lại, đóng cửa − con trỏ)`. Lặp đến khi phần còn lại bằng 0. Mọi phép tính làm trên giờ `SHOP_TZ`.
 
 Ghi chú: Windows không có dữ liệu múi giờ IANA sẵn. Nếu `ZoneInfo("Asia/Ho_Chi_Minh")` báo lỗi thì chạy `uv add tzdata`.
 
-- [ ] **Step 4: Chạy test**
+- [x] **Step 4: Chạy test**
 
 Run: `uv run pytest tests/test_shop_time.py -v`
 Expected: tất cả pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend
@@ -293,7 +293,7 @@ git commit -m "feat: Vietnam-time rules for lead time, delivery window, payment 
   - `PATCH /auth/me` `{full_name?, phone?}` → `UserOut`.
   - `POST /auth/me/password` `{current_password, new_password}` → 204. Mật khẩu hiện tại sai → 400. Đổi thành công thì thu hồi mọi phiên khác, giữ phiên hiện tại.
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 ```python
 # tests/test_auth.py
@@ -343,21 +343,21 @@ def test_change_password_revokes_other_sessions(client, make_user, login_as):
 ```
 Viết đầy đủ phần thân hai test có `...` theo chú thích.
 
-- [ ] **Step 2: Chạy để thấy test thất bại**
+- [x] **Step 2: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_auth.py -v`
 Expected: FAIL (404 hoặc lỗi import).
 
-- [ ] **Step 3: Cài đặt models, migration, security, service, deps, router; thêm fixture**
+- [x] **Step 3: Cài đặt models, migration, security, service, deps, router; thêm fixture**
 
 Token phiên: `secrets.token_urlsafe(32)`; DB chỉ lưu `hashlib.sha256(token).hexdigest()`. Validator Pydantic gọi `normalize_email`/`normalize_phone`; lỗi chuẩn hóa thành 422.
 
-- [ ] **Step 4: Chạy test**
+- [x] **Step 4: Chạy test**
 
 Run: `uv run alembic upgrade head && uv run pytest -v`
 Expected: tất cả pass; migration chạy được trên database `flowershop`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend
@@ -379,7 +379,7 @@ git commit -m "feat: customer accounts with server-side cookie sessions"
   - `def create_admin(db: Session, email: str, password: str, full_name: str) -> User`: nếu email đã tồn tại thì bật `is_admin` và đặt lại mật khẩu cho tài khoản đó.
   - CLI: `uv run python -m app.cli create-admin --email ... --full-name ...`, nhập mật khẩu bằng `getpass`.
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 ```python
 # tests/test_admin.py — dùng một route thử chỉ tồn tại trong test
@@ -394,19 +394,19 @@ def test_create_admin_promotes_existing(db, make_user):
     assert create_admin(db, " Chu@Shop.vn ", "matkhaumoi1", "Chủ shop").is_admin
 ```
 
-- [ ] **Step 2: Chạy để thấy test thất bại**
+- [x] **Step 2: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_admin.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt `require_admin`, `create_admin`, `cli.py`**
+- [x] **Step 3: Cài đặt `require_admin`, `create_admin`, `cli.py`**
 
-- [ ] **Step 4: Chạy test**
+- [x] **Step 4: Chạy test**
 
 Run: `uv run pytest -v`
 Expected: tất cả pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend
