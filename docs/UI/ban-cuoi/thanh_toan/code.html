@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh toán — Hanyun</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="94db0e913bc89463===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FADCE6',
+        'on-primary': '#49363D',
+        'primary-container': '#F4BFD0',
+        'on-primary-container': '#49363D',
+        'secondary': '#B77C91',
+        'on-secondary': '#262626',
+        'secondary-container': '#F0D2DC',
+        'on-secondary-container': '#49363D',
+        'tertiary': '#64836D',
+        'on-tertiary': '#111111',
+        'tertiary-container': '#DCEBDD',
+        'on-tertiary-container': '#2D4735',
+        'accent': '#A64F70',
+        'on-accent': '#FFFFFF',
+        'link': '#A64F70',
+        'success': '#287A50',
+        'on-success': '#FFFFFF',
+        'success-container': '#DDF4E5',
+        'on-success-container': '#1E5C3C',
+        'warning': '#B66A25',
+        'on-warning': '#121212',
+        'warning-container': '#FFF0D9',
+        'on-warning-container': '#49363D',
+        'info': '#426CA8',
+        'on-info': '#FFFFFF',
+        'info-container': '#E4EEFC',
+        'on-info-container': '#1E3A66',
+        'error': '#BA4148',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE4E3',
+        'on-error-container': '#7A1F25',
+        'background': '#FFF8FA',
+        'on-background': '#49363D',
+        'surface': '#FFFBFC',
+        'surface-dim': '#F0D2DC',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFF8FA',
+        'surface-container': '#F8EEF1',
+        'surface-container-high': '#F0D2DC',
+        'surface-container-highest': '#FADCE6',
+        'on-surface': '#49363D',
+        'surface-variant': '#F8EEF1',
+        'on-surface-variant': '#7D6870',
+        'outline': '#D9C2CA',
+        'outline-variant': '#D9A8B9',
+        'inverse-surface': '#49363D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#FADCE6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;1,400&amp;family=Commissioner:wght@400;500;600&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface overflow-x-hidden">
+
+    <!-- Responsive Task Flow Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../giao-hang/GiaoHang.html" class="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-title-md">arrow_back</span>
+            <span>Quay lại giao hàng</span>
+          </a>
+          <h1 class="font-headline text-headline-md text-on-surface">Thanh toán</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md flex-wrap">
+          <span class="font-body text-body-sm lg:text-body-md text-on-surface-variant">3 bó hoa • Chuyển khoản ngân hàng</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-md">
+        <!-- Mobile compact indicator -->
+        <div class="sm:hidden flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-lg text-on-surface">Bước 3/4 · Thanh toán</span>
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-3 h-1.5 rounded-full bg-tertiary"></span>
+            <span class="w-3 h-1.5 rounded-full bg-tertiary"></span>
+            <span class="w-6 h-1.5 rounded-full bg-primary"></span>
+            <span class="w-3 h-1.5 rounded-full bg-outline-variant"></span>
+          </div>
+        </div>
+        <!-- Desktop 4-step progress -->
+        <nav aria-label="Tiến độ đặt hàng" class="hidden sm:flex items-center gap-gutter-sm">
+          <a href="../gio-hang-thanh-toan-desktop/GioHangThanhToanDesktop.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container px-gutter-md py-gutter-xs font-label text-label-md hover:opacity-90 shrink-0">
+            <span class="material-symbols-outlined text-body-lg">check_circle</span>
+            <span>Giỏ hàng</span>
+          </a>
+          <div class="flex-1 h-px bg-tertiary"></div>
+          <a href="../giao-hang/GiaoHang.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container px-gutter-md py-gutter-xs font-label text-label-md hover:opacity-90 shrink-0">
+            <span class="material-symbols-outlined text-body-lg">check_circle</span>
+            <span>Giao hàng</span>
+          </a>
+          <div class="flex-1 h-px bg-tertiary"></div>
+          <span aria-current="step" class="inline-flex items-center gap-gutter-xs rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+            <span class="w-5 h-5 rounded-full bg-surface-container-lowest text-on-surface text-center font-mono text-body-sm leading-5">3</span>
+            <span>Thanh toán</span>
+          </span>
+          <div class="flex-1 h-px bg-outline-variant"></div>
+          <span class="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+            <span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-center font-mono text-body-sm leading-5">4</span>
+            <span>Chuyển khoản</span>
+          </span>
+        </nav>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-xl lg:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 7 cols: Người đặt, Xem lại giao hàng, Hình thức thanh toán -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-xl">
+
+        <!-- 1. Thông tin người đặt -->
+        <section class="rounded-xl bg-surface-container-lowest border border-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-md text-on-surface border-b border-outline-variant pb-gutter-md">Thông tin người đặt</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Họ và tên người đặt</span>
+              <input type="text" value="Trần Thu Hà" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Số điện thoại liên hệ</span>
+              <input type="tel" value="0908 112 233" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+            </label>
+            <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Email <span class="text-error">*</span></span>
+              <input id="orderer-email" type="email" required value="ha.tran@gmail.com" aria-describedby="email-hint email-error" placeholder="tenban@gmail.com" oninput="validateEmail(this)" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-accent focus:ring-1 focus:ring-accent">
+              <span id="email-hint" class="font-body text-body-sm text-on-surface-variant">Dùng để tra cứu đơn và nhận thông báo</span>
+              <span id="email-error" hidden class="font-body text-body-sm text-error">Vui lòng nhập email hợp lệ (không bỏ trống hoặc sai định dạng).</span>
+            </label>
+            <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Ghi chú cho tiệm hoa</span>
+              <input type="text" value="Chụp ảnh bó hoa gửi Zalo trước khi giao giúp mình" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. Xem lại thông tin giao hàng -->
+        <section class="rounded-xl bg-surface-container-lowest border border-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <h2 class="font-title text-title-md text-on-surface">Xem lại thông tin giao hàng</h2>
+            <a href="../giao-hang/GiaoHang.html" class="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-link hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+              <span>Sửa</span>
+            </a>
+          </div>
+          <div class="rounded-lg bg-surface-container-low p-gutter-md flex flex-col gap-gutter-xs text-body-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Thời gian nhận hoa</span>
+              <span class="font-mono text-mono-sm text-link tabular-nums">16/12/2026 • 09:00</span>
+            </div>
+            <p class="text-on-surface">
+              Người nhận: <strong>Nguyễn Minh Anh</strong> (0912 345 678)
+            </p>
+            <p class="text-on-surface-variant">
+              42 Lý Tự Trọng, P. Bến Nghé, Quận 1, TP.HCM
+            </p>
+            <p class="text-on-surface-variant italic">
+              Thiệp: &#34;Chúc mừng sinh nhật tuổi 25 thật rực rỡ và bình an nhé!&#34;
+            </p>
+          </div>
+        </section>
+
+        <!-- 3. Hình thức thanh toán -->
+        <section class="rounded-xl bg-surface-container-lowest border border-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-md text-on-surface">Thanh toán chuyển khoản</h2>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label id="opt-100" class="rounded-lg border border-outline-variant p-gutter-md flex items-center gap-gutter-md cursor-pointer hover:bg-surface-container-low">
+              <input type="radio" name="pay_mode" value="100" onchange="updatePayMode(&#39;100&#39;)" class="text-link focus:ring-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-sm text-on-surface">Thanh toán đủ 100%</span>
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums">2.090.000đ</span>
+                </div>
+                <span class="font-body text-body-sm text-on-surface-variant">Không cần thu tiền mặt khi giao hoa</span>
+              </div>
+            </label>
+
+            <label id="opt-30" class="rounded-lg border-2 border-accent bg-surface-container-low p-gutter-md flex items-center gap-gutter-md cursor-pointer">
+              <input type="radio" name="pay_mode" value="30" checked onchange="updatePayMode(&#39;30&#39;)" class="text-link focus:ring-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-sm text-link">Đặt cọc trước 30%</span>
+                  <span class="font-mono text-mono-sm text-link tabular-nums">627.000đ</span>
+                </div>
+                <span class="font-body text-body-sm text-on-surface-variant">70% còn lại (1.463.000đ) thanh toán khi nhận</span>
+              </div>
+            </label>
+          </div>
+
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Đơn hàng chưa chuyển khoản sẽ tự động hủy sau <strong class="text-on-surface">2 giờ làm việc</strong> kể từ lúc đặt.
+          </p>
+        </section>
+
+      </div>
+
+      <!-- Right 5 cols: Tóm tắt đơn -->
+      <div class="lg:col-span-5 flex flex-col gap-gutter-lg lg:sticky lg:top-24">
+        <section class="rounded-xl bg-gradient-to-br from-surface-container-low to-surface-container border border-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+          <h2 class="font-title text-title-md text-on-surface">Tóm tắt đơn</h2>
+
+          <div class="flex flex-col gap-gutter-sm text-body-md">
+            <div class="flex justify-between">
+              <span class="text-on-surface-variant">Tiền hoa (3 bó hoa)</span>
+              <span class="font-mono tabular-nums">2.060.000đ</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-on-surface-variant">Phí giao hàng</span>
+              <span class="font-mono tabular-nums">30.000đ</span>
+            </div>
+            <div class="flex justify-between pt-gutter-sm border-t border-outline-variant font-title text-title-md">
+              <span>Tổng cộng</span>
+              <span class="font-mono tabular-nums">2.090.000đ</span>
+            </div>
+            <div class="flex justify-between text-link font-title text-title-md">
+              <span id="pay-now-label">Cần chuyển khoản ngay</span>
+              <span id="pay-now-amount" class="font-mono tabular-nums">627.000đ</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-gutter-sm">
+            <a href="../giao-hang/GiaoHang.html" class="sm:flex-1 inline-flex items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface px-gutter-lg py-gutter-md font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+              Quay lại
+            </a>
+            <a href="../dat-hang-thanh-cong/DatHangThanhCong.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="sm:flex-[2] inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-gutter-xl py-gutter-md font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Đặt đơn</span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    function validateEmail(input) {
+      const err = document.getElementById('email-error');
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
+      err.hidden = ok;
+      input.classList.toggle('border-error', !ok);
+      input.classList.toggle('border-outline-variant', ok);
+    }
+
+    function updatePayMode(mode) {
+      const is30 = mode === '30';
+      document.getElementById('pay-now-amount').textContent = is30 ? '627.000đ' : '2.090.000đ';
+      document.getElementById('opt-30').className = is30
+        ? 'rounded-lg border-2 border-accent bg-surface-container-low p-gutter-md flex items-center gap-gutter-md cursor-pointer'
+        : 'rounded-lg border border-outline-variant p-gutter-md flex items-center gap-gutter-md cursor-pointer hover:bg-surface-container-low';
+      document.getElementById('opt-100').className = !is30
+        ? 'rounded-lg border-2 border-accent bg-surface-container-low p-gutter-md flex items-center gap-gutter-md cursor-pointer'
+        : 'rounded-lg border border-outline-variant p-gutter-md flex items-center gap-gutter-md cursor-pointer hover:bg-surface-container-low';
+    }
+  </script>
+
+
+</body></html>

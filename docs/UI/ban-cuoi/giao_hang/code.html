@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giao hàng — Hanyun</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="94db0e913bc89463===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FADCE6',
+        'on-primary': '#49363D',
+        'primary-container': '#F4BFD0',
+        'on-primary-container': '#49363D',
+        'secondary': '#B77C91',
+        'on-secondary': '#262626',
+        'secondary-container': '#F0D2DC',
+        'on-secondary-container': '#49363D',
+        'tertiary': '#64836D',
+        'on-tertiary': '#111111',
+        'tertiary-container': '#DCEBDD',
+        'on-tertiary-container': '#2D4735',
+        'accent': '#A64F70',
+        'on-accent': '#FFFFFF',
+        'link': '#A64F70',
+        'success': '#287A50',
+        'on-success': '#FFFFFF',
+        'success-container': '#DDF4E5',
+        'on-success-container': '#1E5C3C',
+        'warning': '#B66A25',
+        'on-warning': '#121212',
+        'warning-container': '#FFF0D9',
+        'on-warning-container': '#49363D',
+        'info': '#426CA8',
+        'on-info': '#FFFFFF',
+        'info-container': '#E4EEFC',
+        'on-info-container': '#1E3A66',
+        'error': '#BA4148',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE4E3',
+        'on-error-container': '#7A1F25',
+        'background': '#FFF8FA',
+        'on-background': '#49363D',
+        'surface': '#FFFBFC',
+        'surface-dim': '#F0D2DC',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFF8FA',
+        'surface-container': '#F8EEF1',
+        'surface-container-high': '#F0D2DC',
+        'surface-container-highest': '#FADCE6',
+        'on-surface': '#49363D',
+        'surface-variant': '#F8EEF1',
+        'on-surface-variant': '#7D6870',
+        'outline': '#D9C2CA',
+        'outline-variant': '#D9A8B9',
+        'inverse-surface': '#49363D',
+        'inverse-on-surface': '#FFFFFF',
+        'inverse-primary': '#FADCE6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;1,400&amp;family=Commissioner:wght@400;500;600&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface overflow-x-hidden">
+
+    <!-- Responsive Task Flow Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../gio-hang-thanh-toan-desktop/GioHangThanhToanDesktop.html" class="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-title-md">arrow_back</span>
+            <span>Quay lại giỏ hàng</span>
+          </a>
+          <h1 class="font-headline text-headline-md text-on-surface">Giao hàng</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md flex-wrap">
+          <span class="font-body text-body-sm lg:text-body-md text-on-surface-variant">3 bó hoa • Khung giờ giao 07:00 – 21:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-md">
+        <!-- Mobile compact indicator -->
+        <div class="sm:hidden flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-lg text-on-surface">Bước 2/4 · Giao hàng</span>
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-3 h-1.5 rounded-full bg-tertiary"></span>
+            <span class="w-6 h-1.5 rounded-full bg-primary"></span>
+            <span class="w-3 h-1.5 rounded-full bg-outline-variant"></span>
+            <span class="w-3 h-1.5 rounded-full bg-outline-variant"></span>
+          </div>
+        </div>
+        <!-- Desktop 4-step progress -->
+        <nav aria-label="Tiến độ đặt hàng" class="hidden sm:flex items-center gap-gutter-sm">
+          <a href="../gio-hang-thanh-toan-desktop/GioHangThanhToanDesktop.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container px-gutter-md py-gutter-xs font-label text-label-md hover:opacity-90 shrink-0">
+            <span class="material-symbols-outlined text-body-lg">check_circle</span>
+            <span>Giỏ hàng</span>
+          </a>
+          <div class="flex-1 h-px bg-tertiary"></div>
+          <span aria-current="step" class="inline-flex items-center gap-gutter-xs rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+            <span class="w-5 h-5 rounded-full bg-surface-container-lowest text-on-surface text-center font-mono text-body-sm leading-5">2</span>
+            <span>Giao hàng</span>
+          </span>
+          <div class="flex-1 h-px bg-outline-variant"></div>
+          <span class="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+            <span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-center font-mono text-body-sm leading-5">3</span>
+            <span>Thanh toán</span>
+          </span>
+          <div class="flex-1 h-px bg-outline-variant"></div>
+          <span class="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md shrink-0">
+            <span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-center font-mono text-body-sm leading-5">4</span>
+            <span>Chuyển khoản</span>
+          </span>
+        </nav>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-lg lg:px-gutter-xl py-gutter-xl lg:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 7 cols: Form Giao hàng -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-xl">
+        <section class="rounded-xl bg-surface-container-lowest border border-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <h2 class="font-title text-title-md text-on-surface">Thông tin giao hàng</h2>
+            <span class="font-body text-body-sm text-on-surface-variant">Khung giờ 07:00 – 21:00</span>
+          </div>
+
+          <!-- Hai ô Ngày nhận và Giờ nhận chuẩn -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Ngày nhận <span class="text-error">*</span></span>
+              <input id="delivery-date" type="date" value="2026-12-16" aria-describedby="delivery-date-error" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+              <span id="delivery-date-error" hidden class="font-body text-body-sm text-error">Vui lòng chọn ngày nhận hợp lệ.</span>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Giờ nhận <span class="text-error">*</span></span>
+              <input id="delivery-time" type="time" value="09:00" min="07:00" max="21:00" aria-describedby="delivery-time-error" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-accent focus:ring-1 focus:ring-accent tabular-nums">
+              <span id="delivery-time-error" hidden class="font-body text-body-sm text-error">Vui lòng chọn giờ nhận trong khung 07:00 – 21:00.</span>
+            </label>
+          </div>
+
+          <!-- Sổ người nhận -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant">Chọn nhanh từ Sổ người nhận</span>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" onclick="selectRecipient(this, &#39;Nguyễn Minh Anh&#39;, &#39;0912 345 678&#39;, &#39;42 Lý Tự Trọng, P. Bến Nghé, Quận 1, TP.HCM&#39;)" class="recipient-chip inline-flex items-center gap-gutter-xs rounded-full border border-accent bg-surface-container-low px-gutter-md py-gutter-xs font-label text-label-md text-link">
+                <span class="material-symbols-outlined text-body-lg">person_book</span>
+                <span>Minh Anh • Q.1 TP.HCM</span>
+              </button>
+              <button type="button" onclick="selectRecipient(this, &#39;Cô Nguyễn Thị Lan&#39;, &#39;0903 778 990&#39;, &#39;18 Võ Văn Tần, P. Võ Thị Sáu, Quận 3, TP.HCM&#39;)" class="recipient-chip inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-on-surface">
+                <span class="material-symbols-outlined text-body-lg text-on-surface-variant">person_book</span>
+                <span>Mẹ • Q.3 TP.HCM</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Tên người nhận</span>
+              <input id="rec-name" type="text" value="Nguyễn Minh Anh" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Số điện thoại người nhận</span>
+              <input id="rec-phone" type="tel" value="0912 345 678" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+            </label>
+            <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Địa chỉ giao hoa</span>
+              <input id="rec-address" type="text" value="42 Lý Tự Trọng, P. Bến Nghé, Quận 1, TP.HCM" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">
+            </label>
+            <label class="sm:col-span-2 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Lời nhắn trên thiệp</span>
+              <textarea id="rec-note" rows="3" class="rounded-md border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-accent focus:ring-1 focus:ring-accent">Chúc mừng sinh nhật tuổi 25 thật rực rỡ và bình an nhé!</textarea>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right 5 cols: Tóm tắt đơn -->
+      <div class="lg:col-span-5 flex flex-col gap-gutter-lg lg:sticky lg:top-24">
+        <section class="rounded-xl bg-gradient-to-br from-surface-container-low to-surface-container border border-outline-variant p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+          <h2 class="font-title text-title-md text-on-surface">Tóm tắt đơn</h2>
+
+          <div class="flex flex-col gap-gutter-sm text-body-md">
+            <div class="flex justify-between">
+              <span class="text-on-surface-variant">Tiền hoa (3 bó hoa)</span>
+              <span class="font-mono tabular-nums">2.060.000đ</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-on-surface-variant">Phí giao hàng</span>
+              <span class="font-mono tabular-nums">30.000đ</span>
+            </div>
+            <div class="flex justify-between pt-gutter-sm border-t border-outline-variant font-title text-title-md">
+              <span>Tổng cộng</span>
+              <span class="font-mono tabular-nums">2.090.000đ</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-gutter-sm">
+            <a href="../gio-hang-thanh-toan-desktop/GioHangThanhToanDesktop.html" class="sm:flex-1 inline-flex items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface px-gutter-lg py-gutter-md font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+              Quay lại
+            </a>
+            <a href="../thanh-toan/ThanhToan.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="sm:flex-[2] inline-flex items-center justify-center gap-gutter-xs rounded-full bg-primary text-on-primary px-gutter-xl py-gutter-md font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Tiếp tục</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    function selectRecipient(btn, name, phone, address) {
+      document.getElementById('rec-name').value = name;
+      document.getElementById('rec-phone').value = phone;
+      document.getElementById('rec-address').value = address;
+      document.querySelectorAll('.recipient-chip').forEach(el => {
+        el.classList.remove('border-accent', 'bg-surface-container-low', 'text-link');
+        el.classList.add('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface');
+      });
+      btn.classList.remove('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface');
+      btn.classList.add('border-accent', 'bg-surface-container-low', 'text-link');
+    }
+  </script>
+
+
+</body></html>
