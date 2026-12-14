@@ -10,6 +10,7 @@ from app.catalog import admin_router as catalog_admin
 from app.catalog import router as catalog
 from app.catalog import service as catalog_service
 from app.core.config import get_settings
+from app.favorites import router as favorites
 from app.shop import router as shop
 
 
@@ -36,6 +37,7 @@ def create_app() -> FastAPI:
     app.include_router(shop.admin_router)
     app.include_router(catalog.router)
     app.include_router(catalog_admin.router)
+    app.include_router(favorites.router)
 
     @app.exception_handler(catalog_service.NotFound)
     def not_found(request: Request, error: Exception):
