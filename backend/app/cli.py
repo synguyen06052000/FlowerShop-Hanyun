@@ -1,4 +1,4 @@
-"""Lệnh quản trị: python -m app.cli create-admin --email ... --full-name ..."""
+"""Lệnh quản trị: python -m app.cli create-admin --email ... --full-name ... | seed-sample"""
 
 import argparse
 from getpass import getpass
@@ -11,7 +11,9 @@ from app.auth.models import User
 from app.auth.schemas import Email, FullName, Password
 from app.auth.security import hash_password, normalize_email
 from app.auth.service import revoke_all_sessions
+from app.catalog.images import LocalImageStorage
 from app.core.db import SessionLocal
+from app.seed import seed_sample
 
 
 def create_admin(db: Session, email: str, password: str, full_name: str) -> User:
@@ -34,7 +36,14 @@ def main(argv: list[str] | None = None) -> None:
     admin = commands.add_parser("create-admin", help="Tạo hoặc nâng quyền tài khoản admin")
     admin.add_argument("--email", required=True)
     admin.add_argument("--full-name", required=True)
+    commands.add_parser("seed-sample", help="Nạp 6 mẫu hoa dùng thử")
     args = parser.parse_args(argv)
+
+    if args.command == "seed-sample":
+        with SessionLocal() as db:
+            created = seed_sample(db, LocalImageStorage())
+        print(f"Đã nạp {created} mẫu hoa mới")
+        return
 
     password = getpass("Mật khẩu (ít nhất 8 ký tự): ")
     try:
