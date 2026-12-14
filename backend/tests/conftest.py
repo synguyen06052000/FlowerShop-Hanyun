@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
+from app.auth.security import hash_password, normalize_email
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.main import create_app
@@ -45,3 +47,30 @@ def app(db):
 @pytest.fixture
 def client(app):
     return TestClient(app)
+
+
+@pytest.fixture
+def make_user(db):
+    def make(email="an@mail.com", password="matkhau123", is_admin=False, **kw):
+        kw.setdefault("full_name", "An")
+        kw.setdefault("phone", "0901234567")
+        user = User(
+            email=normalize_email(email),
+            password_hash=hash_password(password),
+            is_admin=is_admin,
+            **kw,
+        )
+        db.add(user)
+        db.commit()
+        return user
+
+    return make
+
+
+@pytest.fixture
+def login_as():
+    def login(client, user, password="matkhau123"):
+        response = client.post("/auth/login", json={"email": user.email, "password": password})
+        assert response.status_code == 200, response.text
+
+    return login
