@@ -74,3 +74,9 @@ def login_as():
         assert response.status_code == 200, response.text
 
     return login
+
+
+@pytest.fixture
+def admin_client(client, make_user, login_as):
+    login_as(client, make_user(email="chu@shop.vn", is_admin=True))
+    return client

@@ -4,6 +4,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.auth import router as auth
 from app.core.config import get_settings
+from app.shop import router as shop
 
 
 def create_app() -> FastAPI:
@@ -24,6 +25,8 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(auth.router)
+    app.include_router(shop.router)
+    app.include_router(shop.admin_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
