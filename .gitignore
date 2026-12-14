@@ -3,3 +3,5 @@ dist/
 .env*
 !.env.example
 .playwright-mcp/
+.venv/
+__pycache__/
