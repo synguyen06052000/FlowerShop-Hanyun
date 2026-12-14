@@ -150,20 +150,20 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `GET /catalog/products/{slug}` → `ProductOut`; không có hoặc đang ẩn → 404 `"Không tìm thấy sản phẩm"`.
   - `service.public_product(product: Product) -> ProductOut`.
 
-- [ ] **Step 1: Viết test thất bại** trong `tests/test_catalog_public.py`:
+- [x] **Step 1: Viết test thất bại** trong `tests/test_catalog_public.py`:
   - `test_list_shape_matches_frontend`: so bộ khóa của phần tử đầu với đúng 12 khóa trên; `sold_count == 0`, `images == []`.
   - `test_newest_first`.
   - `test_hidden_product_not_public`: PUT `is_active=False` → không có trong danh sách, chi tiết 404.
   - `test_hidden_category_dropped_from_product`: ẩn danh mục → sản phẩm vẫn hiện, `categories == []`.
   - `test_detail_by_slug_without_login`: đăng xuất rồi gọi vẫn 200.
 
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_catalog_public.py -q` — Expected: FAIL.
+- [x] **Step 2: Chạy** `uv run pytest tests/test_catalog_public.py -q` — Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt.** Nạp `sizes`, `categories` bằng `selectinload` để không truy vấn theo từng sản phẩm.
+- [x] **Step 3: Cài đặt.** Nạp `sizes`, `categories` bằng `selectinload` để không truy vấn theo từng sản phẩm.
 
-- [ ] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 4: Chạy** `uv run pytest -q` — Expected: tất cả pass.
 
-- [ ] **Step 5: Commit** `feat: public product catalog`
+- [x] **Step 5: Commit** `feat: public product catalog`
 
 ---
 

@@ -97,3 +97,17 @@ class AdminProductOut(BaseModel):
     category_ids: list[int]
     sizes: list[SizeOut]
     created_at: datetime
+
+
+class ProductOut(BaseModel):
+    id: int
+    slug: str
+    name: str
+    categories: list[str]
+    flowers: str
+    description: str
+    images: list[str]
+    sizes: list[SizeOut]
+    created_at: datetime
+    sold_count: int
+    daily_limit: int

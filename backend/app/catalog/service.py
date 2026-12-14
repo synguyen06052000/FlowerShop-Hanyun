@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.catalog.models import SIZE_NAMES, Category, Product, ProductSize, product_categories
-from app.catalog.schemas import AdminProductOut, CategoryPatch, ProductIn, SizeOut
+from app.catalog.schemas import AdminProductOut, CategoryPatch, ProductIn, ProductOut, SizeOut
 from app.catalog.slug import slugify, unique_slug
 
 
@@ -149,4 +149,32 @@ def update_product(db: Session, product_id: int, data: ProductIn) -> Product:
     product = get_product(db, product_id)
     _apply(db, product, data)
     db.commit()
+    return product
+
+
+def public_product(product: Product) -> ProductOut:
+    return ProductOut(
+        id=product.id,
+        slug=product.slug,
+        name=product.name,
+        categories=[c.slug for c in product.categories if not c.is_hidden],
+        flowers=product.flowers,
+        description=product.description,
+        images=[],
+        sizes=size_list(product),
+        created_at=product.created_at,
+        sold_count=0,  # plan đơn hàng sẽ tính
+        daily_limit=product.daily_limit,
+    )
+
+
+def get_public_product(db: Session, slug: str) -> Product:
+    # Slug chỉ gồm a-z, 0-9, "-": chuỗi khác chắc chắn không có (và NUL sẽ làm DB lỗi).
+    product = None
+    if "\x00" not in slug:
+        product = db.scalar(
+            select(Product).where(Product.slug == slug, Product.is_active.is_(True))
+        )
+    if product is None:
+        raise NotFound("Không tìm thấy sản phẩm")
     return product
