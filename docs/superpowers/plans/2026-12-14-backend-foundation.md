@@ -564,7 +564,7 @@ git commit -m "feat: password reset via one-time email link"
   - `GET /auth/google/callback` → `token = await oauth.google.authorize_access_token(request)`; đọc `token["userinfo"]` (`email`, `name`, `email_verified`). Nếu `email_verified` không phải true → chuyển về `{frontend_url}/dang-nhap?loi=google`. Ngược lại tạo phiên, đặt cookie, chuyển hướng 302 về `{frontend_url}{return_to}`.
   - Đăng ký Authlib client bằng `server_metadata_url="https://accounts.google.com/.well-known/openid-configuration"`, `client_kwargs={"scope": "openid email profile"}`.
 
-- [ ] **Step 1: Viết test thất bại**
+- [x] **Step 1: Viết test thất bại**
 
 ```python
 # tests/test_google.py
@@ -591,19 +591,19 @@ def test_unverified_email_rejected(client, monkeypatch): ...
 ```
 Viết thân các test có `...`.
 
-- [ ] **Step 2: Chạy để thấy test thất bại**
+- [x] **Step 2: Chạy để thấy test thất bại**
 
 Run: `uv run pytest tests/test_google.py -v`
 Expected: FAIL.
 
-- [ ] **Step 3: Cài đặt `google.py` và đăng ký router**
+- [x] **Step 3: Cài đặt `google.py` và đăng ký router**
 
-- [ ] **Step 4: Chạy toàn bộ test và khởi động thử**
+- [x] **Step 4: Chạy toàn bộ test và khởi động thử**
 
 Run: `uv run pytest -v`, sau đó `uv run uvicorn app.main:app --port 8000` và gọi `GET http://localhost:8000/health`.
 Expected: tất cả test pass; `/health` trả `{"status":"ok"}`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend
