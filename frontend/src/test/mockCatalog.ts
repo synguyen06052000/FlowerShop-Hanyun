@@ -1,6 +1,6 @@
-import type { Category, Product, Size } from "./types";
+import type { Category, Product, Size } from "@/shared/catalog/types";
 
-// Dữ liệu mẫu theo mockup, thay bằng API khi backend có sản phẩm.
+// Dữ liệu mẫu cho test; API giả trong fakeApi.ts trả về bộ này.
 export const CATEGORIES: Category[] = [
   { slug: "sinh-nhat", name: "Sinh nhật" },
   { slug: "ky-niem", name: "Kỷ niệm" },

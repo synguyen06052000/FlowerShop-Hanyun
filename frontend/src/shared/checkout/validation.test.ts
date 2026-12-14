@@ -1,17 +1,11 @@
 import { resolveCart } from "@/shared/cart/cart";
-import { listProducts } from "@/shared/catalog/api";
-import type { Product } from "@/shared/catalog/types";
+import { PRODUCTS as products } from "@/test/mockCatalog";
 import { shopTime } from "@/shared/time/shopTime";
 import { checkSchedule, dateKey, deliverySchema, isDateSelectable, ordererSchema } from "./validation";
 
 const hours = { open: "07:00", close: "21:00" };
 const now = shopTime("2026-12-14 14:05");
 const fullDates = ["2026-12-17"];
-
-let products: Product[];
-beforeAll(async () => {
-  products = await listProducts();
-});
 
 const ok = () => ({
   lines: resolveCart([{ productId: "hong-pastel-ban-mai", sizeId: "vua", qty: 1 }], products),

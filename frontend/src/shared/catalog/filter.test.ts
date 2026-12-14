@@ -1,5 +1,5 @@
 import { applyFilter, minPrice, parseFilter, type CatalogFilter } from "./filter";
-import { PRODUCTS } from "./mockCatalog";
+import { PRODUCTS } from "@/test/mockCatalog";
 
 const base: CatalogFilter = { q: "", category: null, price: "all", sort: "bestseller" };
 const slugs = (change: Partial<CatalogFilter>) => applyFilter(PRODUCTS, { ...base, ...change }).map((p) => p.slug);

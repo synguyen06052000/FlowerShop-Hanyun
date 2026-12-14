@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="Chưa có ảnh">
+  <rect width="300" height="400" fill="#fdeef3"/>
+  <g transform="translate(150 185)" fill="none" stroke="#a64f70" stroke-width="4" stroke-linecap="round">
+    <circle r="14"/>
+    <path d="M0-14c-12-30 36-34 22-6M13-4c32-10 38 36 8 22M8 12c22 24-16 52-12 18M-8 12c-14 30-52 4-22-8M-13-4c-32-4-22-48 2-24"/>
+    <path d="M0 48v52M0 76c-18 0-28-10-30-20 18 0 28 6 30 20"/>
+  </g>
+</svg>

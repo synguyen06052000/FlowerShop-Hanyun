@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { PRODUCTS } from "@/shared/catalog/mockCatalog";
+import { PRODUCTS } from "@/test/mockCatalog";
 import { addToCart, cartCount, clearCart, removeFromCart, resolveCart, setQty, useCart } from "./cart";
 
 const A = "hong-pastel-ban-mai";
