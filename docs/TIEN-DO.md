@@ -61,11 +61,24 @@ Backend mới được test trên một cụm PostgreSQL tạm, nay đã tắt. 
    `GOOGLE_CLIENT_SECRET` trong `.env`; redirect URI khai ở Google là
    `http://localhost:8000/auth/google/callback`.
 
+## Backend sản phẩm
+
+Nhánh `backend-catalog`.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Danh mục | Xong |
+| 2 | Sản phẩm, 3 kích thước (quản trị) | Chưa |
+| 3 | Danh sách và chi tiết cho khách | Chưa |
+| 4 | Ảnh sản phẩm | Chưa |
+| 5 | Giới hạn mỗi mẫu theo ngày | Chưa |
+| 6 | Yêu thích | Chưa |
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
 |---|---|---|
-| Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Có plan, chờ duyệt ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
+| Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Đang làm ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
 | Backend 3 | Đơn hàng, giới hạn nhận đơn, tự hủy, sửa/hủy, tra cứu đơn Guest, sổ người nhận | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |

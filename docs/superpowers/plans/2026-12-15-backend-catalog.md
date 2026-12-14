@@ -74,7 +74,7 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `POST /admin/categories` `{name}` → 201. `PATCH /admin/categories/{id}` `{name?, is_hidden?}`. `DELETE /admin/categories/{id}` → 204.
   - Tên trùng (không phân biệt hoa thường) → 409 `"Tên danh mục đã tồn tại"`; id không có → 404.
 
-- [ ] **Step 1: Viết test thất bại** trong `tests/test_categories.py`:
+- [x] **Step 1: Viết test thất bại** trong `tests/test_categories.py`:
   - `test_slugify`: `slugify("Hoa Đám Cưới 20/10") == "hoa-dam-cuoi-20-10"`, `slugify("!!!") == "muc"`.
   - `test_create_and_list_public`: tạo `"  Sinh nhật "` → 201, `name == "Sinh nhật"`, `slug == "sinh-nhat"`; `GET /catalog/categories` == `[{"slug": "sinh-nhat", "name": "Sinh nhật"}]`.
   - `test_duplicate_name_case_insensitive`: tạo `"Sinh nhật"` rồi `"sinh NHẬT"` → 409.
@@ -84,13 +84,13 @@ Fixture sẵn có trong `tests/conftest.py`: `db`, `app`, `client`, `admin_clien
   - `test_invalid_name`: `""`, `"   "`, `"a\u0000b"`, 81 ký tự → 422.
   - `test_admin_only`: chưa đăng nhập → 401, khách thường → 403.
 
-- [ ] **Step 2: Chạy** `uv run pytest tests/test_categories.py -q` — Expected: FAIL (404 hoặc lỗi import).
+- [x] **Step 2: Chạy** `uv run pytest tests/test_categories.py -q` — Expected: FAIL (404 hoặc lỗi import).
 
-- [ ] **Step 3: Cài đặt** các file trên và migration `0004` (autogenerate với `--rev-id 0004`, đọc lại).
+- [x] **Step 3: Cài đặt** các file trên và migration `0004` (autogenerate với `--rev-id 0004`, đọc lại).
 
-- [ ] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
+- [x] **Step 4: Chạy** `uv run alembic upgrade head && uv run alembic check && uv run pytest -q` — Expected: tất cả pass.
 
-- [ ] **Step 5: Commit** `feat: product categories`
+- [x] **Step 5: Commit** `feat: product categories`
 
 ---
 

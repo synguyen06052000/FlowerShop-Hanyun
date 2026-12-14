@@ -1,9 +1,13 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.auth import google
 from app.auth import router as auth
+from app.catalog import admin_router as catalog_admin
+from app.catalog import router as catalog
+from app.catalog import service as catalog_service
 from app.core.config import get_settings
 from app.shop import router as shop
 
@@ -29,6 +33,16 @@ def create_app() -> FastAPI:
     app.include_router(google.router)
     app.include_router(shop.router)
     app.include_router(shop.admin_router)
+    app.include_router(catalog.router)
+    app.include_router(catalog_admin.router)
+
+    @app.exception_handler(catalog_service.NotFound)
+    def not_found(request: Request, error: Exception):
+        return JSONResponse({"detail": str(error)}, status_code=404)
+
+    @app.exception_handler(catalog_service.Conflict)
+    def conflict(request: Request, error: Exception):
+        return JSONResponse({"detail": str(error)}, status_code=409)
 
     @app.get("/health")
     def health() -> dict[str, str]:
