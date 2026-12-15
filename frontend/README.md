@@ -30,12 +30,9 @@ uv run python -m app.cli seed-sample   # 6 mẫu dùng thử
 uv run uvicorn app.main:app --port 8000
 ```
 
-Phần còn lại vẫn là dữ liệu mẫu:
-
-- Giờ giao và giờ làm việc 07:00 – 21:00, phí giao 30.000đ.
-- Ngày thứ 3 kể từ hôm nay đã hết chỗ.
-- Tài khoản ngân hàng là **giả**, đừng chuyển tiền.
-- Đơn hàng chỉ lưu trong trình duyệt.
+Trước khi nhận đơn, chủ tiệm phải nhập tài khoản ngân hàng bằng
+`PUT /admin/shop/settings` (xem `docs/TIEN-DO.md`); chưa có thì API từ chối mọi đơn.
+Chỉ hotline, email và địa chỉ tiệm còn là hằng số trong `src/shared/shop/api.ts` (`CONTACT`).
 
 Dữ liệu của khách nằm trong trình duyệt:
 
@@ -43,19 +40,17 @@ Dữ liệu của khách nằm trong trình duyệt:
 |---|---|---|
 | `flowershop.cart` | `localStorage` | Giỏ hàng |
 | `flowershop.checkout` | `sessionStorage` | Thông tin đặt hàng đang nhập dở |
-| `flowershop.orders` | `localStorage` | Đơn đã đặt |
 
-## Chỗ thay bằng API thật
+## Nối với API
 
-Đã nối: `src/shared/catalog/api.ts`. Còn lại, khi backend có đơn hàng:
-
-| File | Hàm |
+| File | Gọi |
 |---|---|
-| `src/shared/shop/api.ts` | `getShopConfig`, `getFullDates` |
-| `src/shared/orders/api.ts` | `createOrder`, `getOrder` |
+| `src/shared/catalog/api.ts` | mẫu hoa, danh mục, giới hạn theo ngày |
+| `src/shared/shop/api.ts` | `/shop/config` (giờ, phí giao, ngân hàng), `/shop/full-dates` |
+| `src/shared/orders/api.ts` | `POST /orders` (kèm `request_id`), `GET /orders/by-token/{token}` |
 
-Lưu ý khi nối: `src/shared/shop/api.ts` còn được đọc trực tiếp qua hằng `SHOP`
-(phí giao, khung giờ, ngân hàng) ở các màn đặt hàng; chuyển những chỗ đó sang
-`useShopConfig()`. Kiểm tra ở frontend chỉ để hiển thị, backend quyết định.
+Giỏ, giao hàng và thanh toán chờ `useShopConfig()` rồi mới tính tiền. Kiểm tra ở
+frontend chỉ để báo lỗi sớm; backend quyết định và trả câu lỗi tiếng Việt (409).
+Trang chuyển khoản đi theo `token` của đơn, không theo mã đơn.
 
-Test dùng API giả trong `src/test/fakeApi.ts` với dữ liệu `mockCatalog.ts`.
+Test dùng API giả trong `src/test/fakeApi.ts` (mẫu hoa, cấu hình tiệm, đơn) với dữ liệu `mockCatalog.ts`.

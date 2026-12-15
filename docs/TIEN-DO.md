@@ -104,7 +104,7 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 | 1 | Cấu hình tiệm và ngày hết chỗ từ API | Xong |
 | 2 | Gửi và đọc đơn qua API | Xong |
 | 3 | Trang thanh toán và chuyển khoản dùng đơn thật | Xong |
-| 4 | Chạy thử thật và tài liệu | Chưa |
+| 4 | Chạy thử thật và tài liệu | Xong |
 
 ## Các plan sắp tới
 
@@ -117,7 +117,7 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
-| Frontend | Nối giao diện khách vào API đơn hàng | Đang làm ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
+| Frontend | Nối giao diện khách vào API đơn hàng | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
 | Frontend | UI khách đợt 2, UI quản trị | Chưa lập |
 
 ## Nhật ký
@@ -159,7 +159,7 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
   song vượt 8, `/media` phát cả `MEDIA_DIR`, tạo trùng gây lỗi 500) và lỗi in
   tiếng Việt của lệnh CLI. Nối trang khách vào API sản phẩm; thêm lệnh
   `seed-sample`; chạy thử trên trình duyệt 1280px và 360px. Còn để lại:
-  - đơn hàng, ngày hết chỗ, giờ giao, phí giao, ngân hàng vẫn là dữ liệu mẫu.
+  - (đã nối ở đợt sau) đơn hàng, ngày hết chỗ, giờ giao, phí giao, ngân hàng.
   - yêu thích chưa đồng bộ lên tài khoản (chưa có màn đăng nhập).
   - tải file rất lớn khi chưa đăng nhập: chặn ở reverse proxy khi triển khai.
 - 15/12/2026: xong backend đơn hàng phần A (6 task, 246 test đạt; chạy thử server
@@ -171,3 +171,10 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
   - đơn quá hạn còn hiện "Chờ xác nhận" tối đa 1 phút, tới lần quét kế tiếp.
   - admin ẩn mẫu đúng lúc khách đang đặt mẫu đó có thể gây lỗi 500.
   - `/me/orders` chưa phân trang.
+- 15/12/2026: nối giao diện khách vào API đơn hàng (4 task, 155 test, `check:split`
+  đạt). Chạy thử thật với backend và PostgreSQL tạm: đặt một đơn, bấm đúp vẫn ra
+  một đơn, trang chuyển khoản hiển thị ngân hàng thật ở 1280px và 360px. Còn để lại:
+  - khách rời trang chuyển khoản thì chưa có chỗ xem lại đơn (cần UI khách đợt 2:
+    tra cứu, chi tiết đơn, hủy đơn); nút "Xem chi tiết" còn dẫn tới trang "sắp có".
+  - hotline, email, địa chỉ tiệm vẫn là hằng số trong giao diện.
+  - lịch chỉ chặn ngày hết chỗ trong 1 năm tới; backend vẫn là nơi quyết định.
