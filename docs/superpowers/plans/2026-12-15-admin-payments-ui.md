@@ -60,13 +60,13 @@
 - Consumes: `getLedger`, `PAYMENT_LABEL` (Task 1); `describeError`.
 - Produces: `<PaymentSection order={AdminOrder} onOrderChange={(order: AdminOrder) => void} />`; query key `["admin", "payments", orderId]`.
 
-- [ ] **Step 1: Test `payments.test.tsx`** (mở đơn qua `/admin/don-hang` như `orders.test.tsx`; route giả `GET /admin/orders/:id/payments`):
+- [x] **Step 1: Test `payments.test.tsx`** (mở đơn qua `/admin/don-hang` như `orders.test.tsx`; route giả `GET /admin/orders/:id/payments`):
   - hiện 4 số "Tổng", "Đã thu", "Đã hoàn", "Còn phải thu" đúng giá trị và nhãn trạng thái;
   - sổ có 2 dòng (thu chuyển khoản 399.000đ ghi chú "VCB", thu tiền mặt) hiển thị loại, số tiền, hình thức, ghi chú;
   - sổ trống → "Chưa có khoản nào";
   - đơn `da_huy` có `refund_due=399000` → cảnh báo chứa "Đơn đã hủy, cần hoàn 399.000đ cho khách";
   - tải sổ lỗi (500) → thông báo lỗi và nút "Thử lại" gọi lại API; phần "Giao hàng" của ngăn vẫn hiện.
-- [ ] **Step 2: FAIL** → **Step 3: cài đặt** → **Step 4: PASS**, `npx tsc -b`. TIEN-DO, commit `feat: admin payment ledger view`.
+- [x] **Step 2: FAIL** → **Step 3: cài đặt** → **Step 4: PASS**, `npx tsc -b`. TIEN-DO, commit `feat: admin payment ledger view`.
 
 ### Task 3: Form ghi thu/hoàn
 

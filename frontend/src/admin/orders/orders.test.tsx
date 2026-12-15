@@ -1,30 +1,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { installFakeAdminApi, renderAdmin, reply, signedIn } from "@/test/fakeAdminApi";
 
-const order = (over: Record<string, unknown> = {}) => ({
-  id: 1,
-  user_id: null,
-  code: "HY990210AB2K",
-  status: "cho_xac_nhan",
-  placed_at: "2099-02-10T10:00:00+07:00",
-  payment_deadline: "2099-02-10T12:00:00+07:00",
-  delivery: { date: "2099-02-12", time: "09:00", name: "Minh Anh", phone: "0912345678", address: "42 Lý Tự Trọng", card: "Chúc mừng!" },
-  orderer: { name: "Thu Hà", phone: "0908112233", email: "ha@example.com", note: "Gọi trước khi giao" },
-  lines: [{ product_name: "Bó Hồng Pastel", size_name: "Size Vừa", unit_price: 650000, qty: 2 }],
-  totals: { items_total: 1300000, shipping_fee: 30000, total: 1330000, deposit_amount: 399000 },
-  pay_mode: "deposit",
-  pay_now: 399000,
-  bank: { name: "NH", account_number: "1", account_holder: "T" },
-  token: "secret-token",
-  timeline: [],
-  can_cancel: true,
-  payment: { total: 1330000, paid: 0, refunded: 0, outstanding: 1330000, refund_due: 0, status: "chua_thanh_toan" },
-  history: [{ old_status: null, new_status: "cho_xac_nhan", changed_at: "2099-02-10T10:00:00+07:00", actor: "khach", actor_id: null }],
-  ...over,
-});
+import { ledger, order } from "./orderFixture";
 
 const setup = (orders = [order()], extra: Parameters<typeof installFakeAdminApi>[0] = {}) =>
-  installFakeAdminApi({ ...signedIn(), "GET /admin/orders": () => orders, ...extra });
+  installFakeAdminApi({ ...signedIn(), "GET /admin/orders": () => orders, "GET /admin/orders/:id/payments": () => ledger(), ...extra });
 
 test("lists orders with what the shop needs at a glance", async () => {
   setup();

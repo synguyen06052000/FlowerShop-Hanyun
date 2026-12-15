@@ -5,6 +5,7 @@ import { formatVnd } from "@/shared/format";
 import { describeError } from "../api/errors";
 import { getOrder, setShippingFee, setStatus, STATUS_LABEL, type AdminOrder } from "../api/orders";
 import { dmy, stamp } from "../format";
+import PaymentSection from "./PaymentSection";
 
 const STEPS = ["da_xac_nhan", "dang_chuan_bi", "dang_giao", "hoan_thanh"];
 const ACTOR: Record<string, string> = { khach: "Khách đặt", admin: "Chủ tiệm", he_thong: "Hệ thống" };
@@ -129,6 +130,8 @@ export default function OrderDrawer({ order, onClose, onChange }: Props) {
           </Descriptions.Item>
           <Descriptions.Item label="Khách cần chuyển ngay">{formatVnd(order.payNow)}</Descriptions.Item>
         </Descriptions>
+
+        <PaymentSection order={order} onOrderChange={onChange} />
 
         <section aria-label="Sửa phí giao">
           <label htmlFor="order-fee">Phí giao</label>
