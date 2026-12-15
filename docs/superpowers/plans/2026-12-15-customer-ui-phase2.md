@@ -66,9 +66,9 @@
 - Produces: `lookupOrder(code: string, contact: string): Promise<Order>` (ném `OrderNotFoundError` khi 404); `normalizeOrderCode(raw: string): string` (bỏ `#`, trim, viết hoa).
 - Mockup: `docs/UI/ban-cuoi/tra_c_u_n_h_ng_hanyun`. Bỏ khối "đơn gần đây" mẫu và chuông thông báo.
 
-- [ ] **Step 1: Test `normalizeOrderCode`** — `" #hy-261214-08 "` → `"HY-261214-08"`.
-- [ ] **Step 2: Test trang** — nhập mã + SĐT, submit → `POST /orders/lookup` body `{code: "HY-…", contact}` rồi điều hướng `/don-hang/{token}`; 404 → thông báo "Không tìm thấy đơn. Kiểm tra lại mã đơn và số điện thoại/email đặt hàng." (cùng một câu cho mọi nguyên nhân); ô trống → báo lỗi tại ô, không gọi API; nút bị khóa khi đang gửi (bấm hai lần chỉ một request).
-- [ ] **Step 3: FAIL** → **Step 4: cài đặt** `LookupPage`, hàm API, thay route `tra-cuu` → **Step 5: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: order lookup page`.
+- [x] **Step 1: Test `normalizeOrderCode`** — `" #hy-261214-08 "` → `"HY-261214-08"`.
+- [x] **Step 2: Test trang** — nhập mã + SĐT, submit → `POST /orders/lookup` body `{code: "HY-…", contact}` rồi điều hướng `/don-hang/{token}`; 404 → thông báo "Không tìm thấy đơn. Kiểm tra lại mã đơn và số điện thoại/email đặt hàng." (cùng một câu cho mọi nguyên nhân); ô trống → báo lỗi tại ô, không gọi API; nút bị khóa khi đang gửi (bấm hai lần chỉ một request).
+- [x] **Step 3: FAIL** → **Step 4: cài đặt** `LookupPage`, hàm API, thay route `tra-cuu` → **Step 5: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: order lookup page`.
 
 ### Task 3: Chi tiết và hủy đơn `/don-hang/:token`
 

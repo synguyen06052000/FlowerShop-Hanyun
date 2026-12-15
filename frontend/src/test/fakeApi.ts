@@ -63,6 +63,8 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
       pay_mode: body.pay_mode,
       pay_now: body.pay_mode === "full" ? total : deposit,
       bank: { name: "Ngân hàng thử", account_number: "0123 4567 89", account_holder: "TIEM HOA THU" },
+      can_cancel: true,
+      timeline: [{ status: "cho_xac_nhan", at: now.format() }],
     };
     orders.push(order);
     return json(order, 201);
@@ -89,6 +91,16 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
       const body = JSON.parse(String(init.body));
       requests.push(body);
       return rejectOrder ? json({ detail: rejectOrder }, 409) : placeOrder(body);
+    }
+    if (path === "/orders/lookup" && init?.method === "POST") {
+      const body = JSON.parse(String(init.body));
+      requests.push(body);
+      const found = orders.find((order) => {
+        const orderer = order.orderer as { phone: string; email: string };
+        const contact = String(body.contact).replace(/\s/g, "");
+        return order.code === body.code && (contact === orderer.phone || contact === orderer.email);
+      });
+      return found ? json(found) : json({ detail: "Không tìm thấy đơn hàng" }, 404);
     }
     const byToken = /^\/orders\/by-token\/(.+)$/.exec(path);
     if (byToken) {

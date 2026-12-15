@@ -27,6 +27,10 @@ export type Order = {
   /** số tiền cần chuyển khoản ngay */
   payNow: number;
   bank: { name: string; accountNumber: string; accountHolder: string };
+  /** server cho phép khách hủy lúc này */
+  canCancel: boolean;
+  /** các mốc trạng thái, cũ trước */
+  timeline: { status: string; at: string }[];
 };
 
 /** Server từ chối đơn vì lý do nghiệp vụ; `message` là câu để hiện cho khách. */
@@ -45,6 +49,8 @@ type ApiOrder = {
   pay_mode: OrdererDraft["payMode"];
   pay_now: number;
   bank: { name: string; account_number: string; account_holder: string };
+  can_cancel: boolean;
+  timeline: { status: string; at: string }[];
 };
 
 function toOrder(order: ApiOrder): Order {
@@ -77,6 +83,8 @@ function toOrder(order: ApiOrder): Order {
       accountNumber: order.bank.account_number,
       accountHolder: order.bank.account_holder,
     },
+    canCancel: order.can_cancel,
+    timeline: order.timeline,
   };
 }
 
@@ -116,6 +124,24 @@ export async function getOrderByToken(token: string): Promise<Order | null> {
     return toOrder(await apiFetch<ApiOrder>(`/orders/by-token/${encodeURIComponent(token)}`));
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/** Không có đơn nào khớp mã và thông tin liên hệ (backend không nói sai ở đâu). */
+export class OrderNotFoundError extends Error {}
+
+/** Khách hay gõ `#hy…` hoặc thừa khoảng trắng; backend chỉ so khớp đúng mã viết hoa. */
+export function normalizeOrderCode(raw: string): string {
+  return raw.replace(/[#\s]/g, "").toUpperCase();
+}
+
+export async function lookupOrder(code: string, contact: string): Promise<Order> {
+  try {
+    const body = { code: normalizeOrderCode(code), contact: contact.trim() };
+    return toOrder(await apiFetch<ApiOrder>("/orders/lookup", { method: "POST", body: JSON.stringify(body) }));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) throw new OrderNotFoundError();
     throw error;
   }
 }
