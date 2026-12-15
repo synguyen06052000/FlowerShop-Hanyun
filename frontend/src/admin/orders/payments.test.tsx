@@ -227,5 +227,39 @@ test("after the refund is recorded the 'cần hoàn' warning goes away", async (
   await user.click(within(drawer).getByRole("button", { name: "Ghi vào sổ" }));
   await vi.waitFor(() => expect(within(drawer).queryByText(/Đơn đã hủy, cần hoàn/)).not.toBeInTheDocument());
   expect(posts(api)[0].body).toMatchObject({ kind: "hoan", amount: 399000 });
-  expect(within(drawer).getByText("Hoàn toàn bộ")).toBeInTheDocument();
+  expect(within(drawer).getByText("Đã hoàn tiền toàn bộ")).toBeInTheDocument();
+});
+
+test("cancelling a paid order refreshes the ledger so the refund warning appears", async () => {
+  const paid = { total: 1330000, paid: 399000, refunded: 0, outstanding: 931000, refund_due: 0, status: "da_dat_coc" };
+  const state = { cancelled: false };
+  const live = order({ status: "da_xac_nhan", payment: paid });
+  const { drawer, user } = await openOrder([live], {
+    "GET /admin/orders/:id/payments": () =>
+      state.cancelled
+        ? ledger({ ...paid, outstanding: 0, refund_due: 399000 }, [entry()])
+        : ledger({ ...paid }, [entry()]),
+    "POST /admin/orders/:id/status": () => {
+      state.cancelled = true;
+      return order({ status: "da_huy", payment: { ...paid, outstanding: 0, refund_due: 399000 } });
+    },
+  });
+  await within(drawer).findByText("Còn phải thu");
+  expect(within(drawer).queryByText(/cần hoàn/)).not.toBeInTheDocument();
+  await user.click(within(drawer).getByRole("button", { name: "Hủy đơn" }));
+  await user.click(await screen.findByRole("button", { name: "Xác nhận hủy" }));
+  expect(await within(drawer).findByText(/Đơn đã hủy, cần hoàn 399\.000đ/)).toBeInTheDocument();
+});
+
+test("each ledger line says who recorded it", async () => {
+  const { drawer } = await openOrder([order()], {
+    "GET /admin/orders/:id/payments": () =>
+      ledger({ paid: 798000 }, [entry({ id: 1, actor_id: 1, note: "của tôi" }), entry({ id: 2, actor_id: 5, note: "của người khác" }), entry({ id: 3, actor_id: null, note: "không rõ" })]),
+  });
+  const section = await within(drawer).findByRole("region", { name: "Sổ thanh toán" });
+  const row = (note: string) => within(section).getByText(note).closest("tr")!;
+  expect(await within(section).findByRole("columnheader", { name: "Người ghi" })).toBeInTheDocument();
+  expect(row("của tôi")).toHaveTextContent("Bạn");
+  expect(row("của người khác")).toHaveTextContent("Quản trị viên #5");
+  expect(row("không rõ")).toHaveTextContent("—");
 });

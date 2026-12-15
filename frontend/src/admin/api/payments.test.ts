@@ -14,7 +14,7 @@ test("getLedger maps the summary and entries to camelCase", async () => {
   const ledger = await getLedger(7);
   expect(ledger.summary).toEqual({ total: 680000, paid: 204000, refunded: 0, outstanding: 476000, refundDue: 0, status: "da_dat_coc" });
   expect(ledger.entries).toEqual([
-    { id: 3, kind: "thu", amount: 204000, method: "chuyen_khoan", recordedAt: "2099-02-10T10:05:00+07:00", note: "VCB" },
+    { id: 3, kind: "thu", amount: 204000, method: "chuyen_khoan", recordedAt: "2099-02-10T10:05:00+07:00", actorId: 1, note: "VCB" },
   ]);
 });
 

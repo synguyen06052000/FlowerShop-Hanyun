@@ -4,8 +4,8 @@ export const PAYMENT_LABEL: Record<string, string> = {
   chua_thanh_toan: "Chưa thanh toán",
   da_dat_coc: "Đã đặt cọc",
   da_thanh_toan_du: "Đã thanh toán đủ",
-  hoan_mot_phan: "Hoàn một phần",
-  hoan_toan_bo: "Hoàn toàn bộ",
+  hoan_mot_phan: "Đã hoàn tiền một phần",
+  hoan_toan_bo: "Đã hoàn tiền toàn bộ",
 };
 
 export type PaymentSummary = {
@@ -27,6 +27,8 @@ export type PaymentEntry = {
   amount: number;
   method: PaymentMethod;
   recordedAt: string;
+  /** quản trị viên đã ghi; null nếu tài khoản đó đã bị xóa */
+  actorId: number | null;
   note: string;
 };
 
@@ -43,7 +45,7 @@ export type ApiSummary = {
 
 type ApiLedger = {
   summary: ApiSummary;
-  entries: { id: number; kind: PaymentKind; amount: number; method: PaymentMethod; recorded_at: string; note: string }[];
+  entries: { id: number; kind: PaymentKind; amount: number; method: PaymentMethod; recorded_at: string; actor_id: number | null; note: string }[];
 };
 
 export const toSummary = (s: ApiSummary): PaymentSummary => ({
@@ -63,6 +65,7 @@ const toLedger = (l: ApiLedger): Ledger => ({
     amount: e.amount,
     method: e.method,
     recordedAt: e.recorded_at,
+    actorId: e.actor_id,
     note: e.note,
   })),
 });

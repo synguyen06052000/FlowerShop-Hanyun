@@ -3,6 +3,7 @@ import { Alert, Button, Descriptions, Input, InputNumber, Radio, Space, Table, T
 import { useRef, useState } from "react";
 import { newRequestId } from "@/shared/orders/api";
 import { formatVnd } from "@/shared/format";
+import { useAdmin } from "../auth/useAdmin";
 import { describeError } from "../api/errors";
 import { getOrder, type AdminOrder } from "../api/orders";
 import { getLedger, PAYMENT_LABEL, recordPayment, type Ledger, type PaymentEntry, type PaymentKind, type PaymentMethod } from "../api/payments";
@@ -17,6 +18,9 @@ const AMOUNT_MAX = 10_000_000_000;
 
 export default function PaymentSection({ order, onOrderChange }: Props) {
   const ledger = useQuery({ queryKey: ["admin", "payments", order.id], queryFn: () => getLedger(order.id) });
+  const me = useAdmin().data;
+  // Backend chỉ trả mã người ghi; tên thì chưa có nên chỉ phân biệt "bạn" với người khác.
+  const who = (id: number | null) => (id === null ? "—" : id === me?.id ? "Bạn" : `Quản trị viên #${id}`);
 
   return (
     <section aria-label="Sổ thanh toán">
@@ -63,6 +67,7 @@ export default function PaymentSection({ order, onOrderChange }: Props) {
               { title: "Loại", dataIndex: "kind", render: (kind: string) => KIND[kind] ?? kind },
               { title: "Số tiền", dataIndex: "amount", render: formatVnd },
               { title: "Hình thức", dataIndex: "method", render: (m: string) => METHOD[m] ?? m },
+              { title: "Người ghi", dataIndex: "actorId", render: who },
               { title: "Ghi chú", dataIndex: "note" },
             ]}
           />

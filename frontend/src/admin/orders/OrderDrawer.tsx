@@ -23,7 +23,12 @@ export default function OrderDrawer({ order, onClose, onChange }: Props) {
   const changed = (updated: AdminOrder) => {
     setError("");
     onChange(updated);
+    refreshLists();
+  };
+  // Đổi trạng thái hay phí giao làm đổi các số trong sổ (đơn hủy thành "cần hoàn"): đọc lại cả sổ.
+  const refreshLists = () => {
     void client.invalidateQueries({ queryKey: ["admin", "orders"] });
+    void client.invalidateQueries({ queryKey: ["admin", "payments", order.id] });
   };
   const failed = async (e: unknown) => {
     setError(describeError(e));
@@ -33,7 +38,7 @@ export default function OrderDrawer({ order, onClose, onChange }: Props) {
     } catch {
       /* giữ nguyên dữ liệu đang hiện */
     }
-    void client.invalidateQueries({ queryKey: ["admin", "orders"] });
+    refreshLists();
   };
 
   const status = useMutation({ mutationFn: (next: string) => setStatus(order.id, next), onSuccess: changed, onError: failed });

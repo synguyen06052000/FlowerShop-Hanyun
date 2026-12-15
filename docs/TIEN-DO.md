@@ -156,7 +156,9 @@ Spec: [admin-payments-ui-design](superpowers/specs/2026-12-15-admin-payments-ui-
 | 1 | Dữ liệu `payment` và cột "Thanh toán" | Xong |
 | 2 | Phần "Thanh toán" trong ngăn chi tiết | Xong |
 | 3 | Form ghi thu/hoàn | Xong |
-| 4 | Chạy thử thật và tài liệu | Chưa làm |
+| 4 | Chạy thử thật và tài liệu | Xong |
+
+Việc để lại: ghi nhầm vẫn chỉ sửa được bằng dòng hoàn đối ứng; chưa lọc danh sách theo trạng thái thanh toán; chưa có trang "Thanh toán" riêng (chờ Dashboard/báo cáo); khách chưa thấy số đã thu trên giao diện của mình; cột "Người ghi" chỉ phân biệt "Bạn" với "Quản trị viên #mã" vì backend chưa trả tên người ghi; so với mockup còn thiếu bộ lọc "Thanh toán" ở danh sách và dấu +/− trước số tiền trong sổ.
 
 ## Các plan sắp tới
 
@@ -170,6 +172,7 @@ Spec: [admin-payments-ui-design](superpowers/specs/2026-12-15-admin-payments-ui-
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
 | Frontend | Nối giao diện khách vào API đơn hàng | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
+| Frontend | Giao diện admin cho sổ thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-admin-payments-ui.md)) |
 | Frontend | UI quản trị đợt 1 | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-admin-ui.md)) |
 | Frontend | UI khách đợt 2 | Xong, tự review ([plan](superpowers/plans/2026-12-15-customer-ui-phase2.md)) |
 | Frontend | Dashboard và báo cáo (quản trị) | Chưa lập |

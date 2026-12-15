@@ -95,6 +95,6 @@
 
 **Files:** Modify: `docs/TIEN-DO.md`, `frontend/README.md` (mục admin).
 
-- [ ] **Step 1: Chạy thật** (Postgres tạm cổng 5433, backend `uvicorn`, `vite`): đăng nhập admin; khách đặt đơn cọc qua giao diện khách; admin mở đơn → ghi cọc → đơn tự "Đã xác nhận" → thu nốt bằng tiền mặt → "Đã thanh toán đủ"; thử ghi vượt → thấy lỗi nguyên văn; hủy đơn → cảnh báo cần hoàn → ghi hoàn → cảnh báo mất; cột "Thanh toán" trong danh sách đổi theo. Chụp 1280px và 820px.
-- [ ] **Step 2:** `npm test` (chạy hai lần nếu có test chập chờn), `tsc`, lint, `check:split`. Expected: xanh, "admin split OK".
-- [ ] **Step 3:** Cập nhật TIEN-DO (xong, việc để lại), README; dừng mọi tiến trình đã bật; commit `docs: admin payments ui`.
+- [x] **Step 1: Chạy thật** (Postgres tạm cổng 5433, backend `uvicorn`, `vite`): đăng nhập admin; khách đặt đơn cọc qua giao diện khách; admin mở đơn → ghi cọc → đơn tự "Đã xác nhận" → thu nốt bằng tiền mặt → "Đã thanh toán đủ"; thử ghi vượt → thấy lỗi nguyên văn; hủy đơn → cảnh báo cần hoàn → ghi hoàn → cảnh báo mất; cột "Thanh toán" trong danh sách đổi theo. Chụp 1280px và 820px.
+- [x] **Step 2:** `npm test` (chạy hai lần nếu có test chập chờn), `tsc`, lint, `check:split`. Expected: xanh, "admin split OK".
+- [x] **Step 3:** Cập nhật TIEN-DO (xong, việc để lại), README; dừng mọi tiến trình đã bật; commit `docs: admin payments ui`.

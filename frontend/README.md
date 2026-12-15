@@ -81,3 +81,7 @@ Dashboard, báo cáo, khách hàng, thanh toán chưa có backend nên menu ghi 
 | `/tai-khoan` | Hồ sơ, đổi mật khẩu, lịch sử đơn |
 
 Người dùng hiện tại lấy qua `useCurrentUser` (`GET /auth/me`, 401 = khách). Yêu thích vẫn đọc từ máy; sau đăng nhập chỉ được sao lên tài khoản (`pushFavorites`).
+
+## Sổ thanh toán trong quản trị
+
+Ngăn chi tiết đơn (`/admin/don-hang`) có mục "Sổ thanh toán": 4 số (tổng, đã thu, đã hoàn, còn phải thu), trạng thái, từng dòng sổ và form "Ghi khoản thu / hoàn". Mỗi lần ghi mang một `request_id` (giữ khi bấm lại sau lỗi mạng, đổi khi sửa nội dung). Đơn hủy đã thu tiền có cảnh báo "cần hoàn"; danh sách đơn có cột "Thanh toán".
