@@ -6,6 +6,8 @@ import AdminLayout from "./AdminLayout";
 import AuthGate from "./auth/AuthGate";
 import LoginPage from "./auth/LoginPage";
 import OrdersPage from "./orders/OrdersPage";
+import CategoriesPage from "./products/CategoriesPage";
+import ProductsPage from "./products/ProductsPage";
 
 export default function AdminApp() {
   // `layer` đưa CSS của antd vào @layer antd (thứ tự khai báo ở index.css).
@@ -18,6 +20,8 @@ export default function AdminApp() {
             <Route element={<AdminLayout />}>
               <Route index element={<Navigate to="don-hang" replace />} />
               <Route path="don-hang" element={<OrdersPage />} />
+              <Route path="san-pham" element={<ProductsPage />} />
+              <Route path="danh-muc" element={<CategoriesPage />} />
               <Route path="*" element={<Result status="404" title="Không tìm thấy trang quản trị." />} />
             </Route>
           </Route>
