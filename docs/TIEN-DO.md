@@ -95,6 +95,17 @@ Nhánh `backend-orders`.
 | 5 | Admin xử lý đơn | Xong |
 | 6 | Tự hủy đơn quá hạn | Xong |
 
+## Nối giao diện vào đơn hàng
+
+Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders-design.md) · [plan](superpowers/plans/2026-12-15-connect-orders.md)).
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Cấu hình tiệm và ngày hết chỗ từ API | Chưa |
+| 2 | Gửi và đọc đơn qua API | Chưa |
+| 3 | Trang thanh toán và chuyển khoản dùng đơn thật | Chưa |
+| 4 | Chạy thử thật và tài liệu | Chưa |
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
@@ -106,6 +117,7 @@ Nhánh `backend-orders`.
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
+| Frontend | Nối giao diện khách vào API đơn hàng | Đang làm ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
 | Frontend | UI khách đợt 2, UI quản trị | Chưa lập |
 
 ## Nhật ký
