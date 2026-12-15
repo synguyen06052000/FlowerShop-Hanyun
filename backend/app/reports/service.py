@@ -1,13 +1,28 @@
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import DateTime, case, cast, func, select
+from sqlalchemy import DateTime, case, cast, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.core.shop_time import SHOP_TZ, now_vn  # noqa: F401  (test tua đồng hồ qua tên này)
-from app.orders.models import CANCELLED, DONE, Order, OrderLine
+from app.orders.models import CANCELLED, DONE, PENDING, Order, OrderLine
 from app.payments.models import HOAN, THU, Payment
 from app.reports.periods import Granularity, period_key, period_keys
-from app.reports.schemas import ReceivableOut, SummaryOut, SummaryRow, SummaryTotals, TopProductOut, TopProductsOut
+from app.reports.schemas import (
+    CashflowMonth,
+    DashboardOut,
+    DayRevenue,
+    DeliveryToday,
+    ExpiringOrder,
+    Last7Days,
+    OpenByStatus,
+    ReceivableOut,
+    RevenueNow,
+    SummaryOut,
+    SummaryRow,
+    SummaryTotals,
+    TopProductOut,
+    TopProductsOut,
+)
 
 
 def local_day_bounds(start: date, end: date) -> tuple[datetime, datetime]:
@@ -129,4 +144,72 @@ def top_products(db: Session, start: date, end: date, limit: int) -> TopProducts
             )
             for product_id, count, revenue in ranked
         ],
+    )
+
+
+def _count_by_status(db: Session, statuses: tuple[str, ...], *where) -> dict[str, int]:
+    rows = db.execute(select(Order.status, func.count()).where(Order.status.in_(statuses), *where).group_by(Order.status))
+    counts = {status: 0 for status in statuses}
+    counts.update({status: int(count) for status, count in rows})
+    return counts
+
+
+def _expiring(db: Session, now: datetime) -> list[ExpiringOrder]:
+    """Đơn chờ xác nhận chưa có dòng thu nào, sắp hết hạn trước."""
+    orders = db.scalars(
+        select(Order)
+        .where(Order.status == PENDING, ~exists().where(Payment.order_id == Order.id))
+        .order_by(Order.payment_deadline, Order.id)
+        .limit(5)
+    )
+    return [
+        ExpiringOrder(
+            id=o.id,
+            code=o.code,
+            orderer_name=o.orderer_name,
+            amount_due=o.total if o.pay_mode == "full" else o.deposit_amount,
+            payment_deadline=o.payment_deadline.astimezone(SHOP_TZ),
+            seconds_left=max(int((o.payment_deadline - now).total_seconds()), 0),
+        )
+        for o in orders
+    ]
+
+
+def dashboard(db: Session, now: datetime) -> DashboardOut:
+    today = now.astimezone(SHOP_TZ).date()
+    week_start = today - timedelta(days=6)
+    month_start = today.replace(day=1)
+
+    daily = revenue_by_period(db, "day", week_start, today)
+    series = [
+        DayRevenue(date=week_start + timedelta(days=i), revenue=daily.get(period_key("day", week_start + timedelta(days=i)), (0, 0))[1])
+        for i in range(7)
+    ]
+    month_revenue = sum(revenue for _, revenue in revenue_by_period(db, "month", month_start, today).values())
+
+    paid, refunded = (sum(v[i] for v in cashflow_by_period(db, "month", month_start, today).values()) for i in (0, 1))
+    low, high = local_day_bounds(month_start, today)
+    refund_count = db.scalar(
+        select(func.count()).where(Payment.kind == HOAN, Payment.recorded_at >= low, Payment.recorded_at < high)
+    )
+
+    on_delivery_day = (Order.delivery_date == today, Order.status != CANCELLED)
+    total_today, done_today = db.execute(
+        select(func.count(), func.coalesce(func.sum(case((Order.status == DONE, 1), else_=0)), 0)).where(*on_delivery_day)
+    ).one()
+    open_counts = _count_by_status(db, ("cho_xac_nhan", "da_xac_nhan", "dang_chuan_bi", "dang_giao"))
+    recent = _count_by_status(db, (DONE, CANCELLED), Order.delivery_date >= week_start, Order.delivery_date <= today)
+    outstanding, refund_due = receivable(db)
+
+    return DashboardOut(
+        as_of=now.astimezone(SHOP_TZ),
+        delivery_today=DeliveryToday(total=int(total_today), done=int(done_today)),
+        open_by_status=OpenByStatus(**open_counts),
+        last_7_days=Last7Days(hoan_thanh=recent[DONE], da_huy=recent[CANCELLED]),
+        revenue=RevenueNow(today=series[-1].revenue, yesterday=series[-2].revenue, month=month_revenue),
+        cashflow_month=CashflowMonth(paid=paid, refunded=refunded, refund_count=int(refund_count or 0)),
+        receivable=ReceivableOut(outstanding=outstanding, refund_due=refund_due),
+        revenue_7_days=series,
+        expiring=_expiring(db, now),
+        top_products_month=top_products(db, month_start, today, 5).items,
     )

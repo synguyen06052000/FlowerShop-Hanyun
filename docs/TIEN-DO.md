@@ -170,7 +170,7 @@ Nhánh `backend-reports`. Spec: [backend-reports-design](superpowers/specs/2026-
 | 2 | Hàm kỳ, còn phải thu, chỉ mục | Xong |
 | 3 | Báo cáo doanh thu và dòng tiền | Xong |
 | 4 | Sản phẩm bán chạy | Xong |
-| 5 | Dashboard | Chưa làm |
+| 5 | Dashboard | Xong |
 | 6 | Chạy thử thật và tài liệu | Chưa làm |
 
 ## Các plan sắp tới

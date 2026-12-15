@@ -9,7 +9,7 @@ from app.auth.deps import require_admin
 from app.core.db import get_db
 from app.reports import service
 from app.reports.periods import BadRange, Granularity, resolve_range
-from app.reports.schemas import SummaryOut, TopProductsOut
+from app.reports.schemas import DashboardOut, SummaryOut, TopProductsOut
 
 router = APIRouter(prefix="/admin/reports", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -42,3 +42,11 @@ def top_products(
     except BadRange as error:
         raise HTTPException(422, str(error)) from error
     return service.top_products(db, start, end, limit)
+
+
+dashboard_router = APIRouter(prefix="/admin/dashboard", tags=["admin"], dependencies=[Depends(require_admin)])
+
+
+@dashboard_router.get("", response_model=DashboardOut)
+def dashboard(db: Session = Depends(get_db)):
+    return service.dashboard(db, service.now_vn())

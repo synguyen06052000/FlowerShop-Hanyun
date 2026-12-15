@@ -57,6 +57,7 @@ def create_app() -> FastAPI:
     app.include_router(orders_admin.router)
     app.include_router(payments.router)
     app.include_router(reports.router)
+    app.include_router(reports.dashboard_router)
 
     @app.exception_handler(catalog_service.NotFound)
     def not_found(request: Request, error: Exception):
