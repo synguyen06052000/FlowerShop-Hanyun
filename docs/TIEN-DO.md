@@ -13,7 +13,7 @@
 | Nền frontend (6 task) | Xong, đã review (3 điểm nhỏ sửa ở task 1 đợt UI) | [plan](superpowers/plans/2026-12-14-frontend-foundation.md) |
 | UI khách đợt 1: luồng mua hàng | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
 | UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Chưa lập plan | |
-| UI quản trị (`/admin`) đợt 1: đơn hàng, sản phẩm, cấu hình | Đã lập plan, chưa làm | [spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md) |
+| UI quản trị (`/admin`) đợt 1: đơn hàng, sản phẩm, cấu hình | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md) |
 | Nền backend | Xong 8/8 task, đang review, nhánh `backend-foundation` | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
 | Backend: sản phẩm và đơn hàng (phần A) | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-backend-design.md) |
 | Backend: sửa/khôi phục đơn, thanh toán, thông báo, báo cáo | Chưa lập plan | [spec](superpowers/specs/2026-12-14-backend-design.md) |
@@ -67,7 +67,7 @@ Backend mới được test trên một cụm PostgreSQL tạm, nay đã tắt. 
 8. **Trước khi nhận đơn:** nhập tài khoản ngân hàng của tiệm bằng
    `PUT /admin/shop/settings` (đăng nhập admin; thử tại
    `http://localhost:8000/docs`, phải gửi đủ mọi trường). Chưa có tài khoản thì
-   API từ chối mọi đơn.
+   API từ chối mọi đơn. Nay làm được ngay trong `/admin/cau-hinh`.
 
 ## Backend sản phẩm
 
@@ -108,7 +108,7 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 
 ## UI quản trị đợt 1
 
-Đang làm ([spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md)). Nhánh `frontend-admin`.
+Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md)). Nhánh `frontend-admin`.
 
 | # | Task | Trạng thái |
 |---|---|---|
@@ -116,7 +116,7 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 | 2 | Quản lý đơn hàng | Xong |
 | 3 | Sản phẩm, danh mục, ảnh, giới hạn theo ngày | Xong |
 | 4 | Cấu hình tiệm và ngày ghi đè | Xong |
-| 5 | Chạy thử thật và tài liệu | Chưa |
+| 5 | Chạy thử thật và tài liệu | Xong |
 
 ## Các plan sắp tới
 
@@ -130,7 +130,7 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
 | Frontend | Nối giao diện khách vào API đơn hàng | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
-| Frontend | UI quản trị đợt 1 | Đã lập plan ([plan](superpowers/plans/2026-12-15-admin-ui.md)) |
+| Frontend | UI quản trị đợt 1 | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-admin-ui.md)) |
 | Frontend | UI khách đợt 2, Dashboard và báo cáo | Chưa lập |
 
 ## Nhật ký
@@ -191,3 +191,13 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
     tra cứu, chi tiết đơn, hủy đơn); nút "Xem chi tiết" còn dẫn tới trang "sắp có".
   - hotline, email, địa chỉ tiệm vẫn là hằng số trong giao diện.
   - lịch chỉ chặn ngày hết chỗ trong 1 năm tới; backend vẫn là nơi quyết định.
+- 15/12/2026: xong UI quản trị đợt 1 (5 task, 186 test, `check:split` đạt). Chạy thử
+  thật với backend và PostgreSQL tạm: đăng nhập admin, nhập ngân hàng, thêm danh mục,
+  thêm mẫu có ảnh (ảnh hiện đúng), khách đặt đơn, chủ tiệm xác nhận rồi hoàn thành,
+  lịch sử ghi đúng người thực hiện; menu tự thu gọn ở 820px. Còn để lại:
+  - Dashboard, báo cáo, khách hàng, xác nhận thanh toán, thông báo, Calendar giao hàng
+    (cần backend; Calendar cần lọc đơn theo khoảng ngày).
+  - chưa thấy được danh sách ngày đặc biệt đã đặt: backend chỉ trả giá trị của một
+    ngày được hỏi, chưa có danh sách.
+  - ảnh sản phẩm chưa đổi được thứ tự (backend có sẵn `PUT .../images/order`).
+  - chưa có phân biệt "Không gửi thông báo lần này" khi đổi trạng thái (chờ plan thông báo).

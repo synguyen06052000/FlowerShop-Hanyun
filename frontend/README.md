@@ -30,8 +30,7 @@ uv run python -m app.cli seed-sample   # 6 mẫu dùng thử
 uv run uvicorn app.main:app --port 8000
 ```
 
-Trước khi nhận đơn, chủ tiệm phải nhập tài khoản ngân hàng bằng
-`PUT /admin/shop/settings` (xem `docs/TIEN-DO.md`); chưa có thì API từ chối mọi đơn.
+Trước khi nhận đơn, chủ tiệm đăng nhập `/admin`, vào **Cấu hình** và nhập tài khoản ngân hàng; chưa có thì API từ chối mọi đơn.
 Chỉ hotline, email và địa chỉ tiệm còn là hằng số trong `src/shared/shop/api.ts` (`CONTACT`).
 
 Dữ liệu của khách nằm trong trình duyệt:
@@ -54,3 +53,19 @@ frontend chỉ để báo lỗi sớm; backend quyết định và trả câu l�
 Trang chuyển khoản đi theo `token` của đơn, không theo mã đơn.
 
 Test dùng API giả trong `src/test/fakeApi.ts` (mẫu hoa, cấu hình tiệm, đơn) với dữ liệu `mockCatalog.ts`.
+
+## Trang quản trị `/admin`
+
+Tạo tài khoản admin bằng `uv run python -m app.cli create-admin --email ... --full-name "..."` (trong `backend/`),
+rồi đăng nhập ở `/admin/dang-nhap`. Ant Design chỉ nằm trong gói tải riêng của `/admin`
+(`npm run check:split` kiểm tra).
+
+| Menu | Làm được |
+|---|---|
+| Đơn hàng | Lọc theo ngày giao và trạng thái, xem chi tiết và lịch sử, đổi trạng thái, hủy, sửa phí giao của đơn |
+| Sản phẩm | Thêm/sửa/ẩn mẫu, 3 kích thước, ảnh, giới hạn bó theo ngày |
+| Danh mục | Thêm, ẩn/hiện, xóa |
+| Cấu hình | Giờ giao/giờ làm việc, số đơn tối đa, phí giao, ngân hàng, ngày đặc biệt |
+
+Dashboard, báo cáo, khách hàng, thanh toán chưa có backend nên menu ghi "sắp có". Code ở `src/admin/`
+(`api/` gọi server, mỗi menu một thư mục); test dùng `src/test/fakeAdminApi.tsx`.
