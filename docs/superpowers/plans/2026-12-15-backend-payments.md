@@ -117,7 +117,7 @@
 
 **Files:** Modify: `docs/TIEN-DO.md`, `README` backend (nếu có mục API), `scratchpad/smoke.py` (không commit).
 
-- [ ] **Step 1:** Cụm Postgres tạm + `uv run uvicorn app.main:app`; bằng script Python gọi API thật: đăng nhập admin (tạo bằng `app.cli.create_admin`), khách đặt đơn cọc → admin `POST` thu 204000 → đơn `da_xac_nhan` → `POST` cùng `request_id` lần nữa trả 200 và vẫn một dòng → thu 476000 `tien_mat` → `da_thanh_toan_du` → hủy đơn (`/admin/orders/{id}/status`) → `refund_due = 680000` → hoàn 680000 → `hoan_toan_bo`. Expected: mọi bước đúng như liệt kê, không 500.
-- [ ] **Step 2:** Đặt đơn thứ hai, đợi/dời hạn để scheduler tự hủy (hoặc đặt `payment_deadline` quá khứ bằng SQL trên DB tạm), thu 204000 → 201, đơn vẫn `da_huy`, `refund_due = 204000`.
-- [ ] **Step 3:** `uv run pytest -q`, `uv run alembic upgrade head && uv run alembic check`. Expected: toàn bộ xanh, "No new upgrade operations detected".
-- [ ] **Step 4:** Cập nhật TIEN-DO (Backend 4 xong; ghi các việc để lại: UI admin cho sổ, UI khách hiển thị số đã thu, cờ "ghi nhầm", báo cáo dùng sổ), dừng mọi tiến trình đã bật, commit `docs: backend payments`.
+- [x] **Step 1:** Cụm Postgres tạm + `uv run uvicorn app.main:app`; bằng script Python gọi API thật: đăng nhập admin (tạo bằng `app.cli.create_admin`), khách đặt đơn cọc → admin `POST` thu 204000 → đơn `da_xac_nhan` → `POST` cùng `request_id` lần nữa trả 200 và vẫn một dòng → thu 476000 `tien_mat` → `da_thanh_toan_du` → hủy đơn (`/admin/orders/{id}/status`) → `refund_due = 680000` → hoàn 680000 → `hoan_toan_bo`. Expected: mọi bước đúng như liệt kê, không 500.
+- [x] **Step 2:** Đặt đơn thứ hai, đợi/dời hạn để scheduler tự hủy (hoặc đặt `payment_deadline` quá khứ bằng SQL trên DB tạm), thu 204000 → 201, đơn vẫn `da_huy`, `refund_due = 204000`.
+- [x] **Step 3:** `uv run pytest -q`, `uv run alembic upgrade head && uv run alembic check`. Expected: toàn bộ xanh, "No new upgrade operations detected".
+- [x] **Step 4:** Cập nhật TIEN-DO (Backend 4 xong; ghi các việc để lại: UI admin cho sổ, UI khách hiển thị số đã thu, cờ "ghi nhầm", báo cáo dùng sổ), dừng mọi tiến trình đã bật, commit `docs: backend payments`.

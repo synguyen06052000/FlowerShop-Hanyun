@@ -143,7 +143,9 @@ Spec: [backend-payments-design](superpowers/specs/2026-12-15-backend-payments-de
 | 1 | Bảng sổ và hàm tính | Xong |
 | 2 | Ghi thu/hoàn, tự xác nhận | Xong |
 | 3 | Tóm tắt thanh toán trong đơn | Xong |
-| 4 | Chạy thử thật và tài liệu | Chưa làm |
+| 4 | Chạy thử thật và tài liệu | Xong |
+
+Việc để lại: giao diện admin cho sổ (ghi thu/hoàn, xem sổ), giao diện khách hiển thị đã thu/còn lại, cờ "ghi nhầm" cho dòng sổ, báo cáo dùng sổ (Backend 6), danh sách đơn lọc theo trạng thái thanh toán, đơn cũ trước khi có sổ (xác nhận thủ công) vẫn hiện "chưa thanh toán".
 
 ## Các plan sắp tới
 
@@ -152,7 +154,7 @@ Spec: [backend-payments-design](superpowers/specs/2026-12-15-backend-payments-de
 | Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
 | Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
 | Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
-| Backend 4 | Sổ thanh toán, trạng thái thanh toán | Đã lập plan, chưa làm ([plan](superpowers/plans/2026-12-15-backend-payments.md)) |
+| Backend 4 | Sổ thanh toán, trạng thái thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-backend-payments.md)) |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
