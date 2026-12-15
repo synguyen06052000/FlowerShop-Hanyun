@@ -1,14 +1,27 @@
 import { StyleProvider } from "@ant-design/cssinjs";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, Result } from "antd";
 import viVN from "antd/locale/vi_VN";
+import { Navigate, Route, Routes } from "react-router";
 import AdminLayout from "./AdminLayout";
+import AuthGate from "./auth/AuthGate";
+import LoginPage from "./auth/LoginPage";
+import OrdersPage from "./orders/OrdersPage";
 
 export default function AdminApp() {
   // `layer` đưa CSS của antd vào @layer antd (thứ tự khai báo ở index.css).
   return (
     <StyleProvider layer>
       <ConfigProvider locale={viVN}>
-        <AdminLayout />
+        <Routes>
+          <Route path="dang-nhap" element={<LoginPage />} />
+          <Route element={<AuthGate />}>
+            <Route element={<AdminLayout />}>
+              <Route index element={<Navigate to="don-hang" replace />} />
+              <Route path="don-hang" element={<OrdersPage />} />
+              <Route path="*" element={<Result status="404" title="Không tìm thấy trang quản trị." />} />
+            </Route>
+          </Route>
+        </Routes>
       </ConfigProvider>
     </StyleProvider>
   );

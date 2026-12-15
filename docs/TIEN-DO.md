@@ -108,11 +108,11 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 
 ## UI quản trị đợt 1
 
-Chưa bắt đầu ([spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md)). Nhánh dự kiến `frontend-admin`.
+Đang làm ([spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md)). Nhánh `frontend-admin`.
 
 | # | Task | Trạng thái |
 |---|---|---|
-| 1 | Nền quản trị và đăng nhập | Chưa |
+| 1 | Nền quản trị và đăng nhập | Xong |
 | 2 | Quản lý đơn hàng | Chưa |
 | 3 | Sản phẩm, danh mục, ảnh, giới hạn theo ngày | Chưa |
 | 4 | Cấu hình tiệm và ngày ghi đè | Chưa |

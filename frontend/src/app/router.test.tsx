@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import { installFakeAdminApi, reply } from "@/test/fakeAdminApi";
 import { renderApp } from "@/test/renderApp";
 
 // Nạp sẵn: lần import Ant Design đầu tiên trong jsdom mất vài giây, lâu hơn timeout của findBy.
@@ -35,12 +36,14 @@ test("unknown address shows the not found page", async () => {
   expect(await screen.findByRole("heading", { name: "Không tìm thấy trang" })).toBeInTheDocument();
 });
 
-test("admin at /admin", async () => {
+test("admin at /admin asks for sign-in", async () => {
+  installFakeAdminApi({ "GET /auth/me": () => reply(401, { detail: "Chưa đăng nhập" }) });
   renderApp("/admin");
-  expect(await screen.findByRole("heading", { name: "Quản trị" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Đăng nhập quản trị" })).toBeInTheDocument();
 });
 
 test("deep admin path still renders admin", async () => {
-  renderApp("/admin/orders");
-  expect(await screen.findByRole("heading", { name: "Quản trị" })).toBeInTheDocument();
+  installFakeAdminApi({ "GET /auth/me": () => reply(401, { detail: "Chưa đăng nhập" }) });
+  renderApp("/admin/don-hang");
+  expect(await screen.findByRole("heading", { name: "Đăng nhập quản trị" })).toBeInTheDocument();
 });
