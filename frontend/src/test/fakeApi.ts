@@ -13,7 +13,11 @@ type Options = {
   fullDates?: string[];
   /** POST /orders trả 409 với câu này */
   rejectOrder?: string;
+  /** người đang đăng nhập; không có thì là khách */
+  user?: FakeUser | null;
 };
+
+export type FakeUser = { id: number; email: string; fullName: string; phone: string | null };
 
 type FakeOrder = Record<string, unknown> & { request_id: string; token: string };
 
@@ -27,7 +31,8 @@ const toApi = ({ createdAt, soldCount, dailyLimit, ...product }: Product) => ({
 });
 
 /** Thay fetch bằng một API giả cùng dạng với backend (sản phẩm, cấu hình tiệm, đơn hàng). */
-export function installFakeApi({ products = PRODUCTS, limits = {}, failing, fullDates, rejectOrder }: Options = {}) {
+export function installFakeApi({ products = PRODUCTS, limits = {}, failing, fullDates, rejectOrder, user = null }: Options = {}) {
+  const auth: { user: FakeUser | null } = { user };
   const orders: FakeOrder[] = [];
   const requests: unknown[] = [];
 
@@ -63,9 +68,23 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
     return json(order, 201);
   }
 
+  const apiUser = (u: FakeUser) => ({ id: u.id, email: u.email, full_name: u.fullName, phone: u.phone, is_admin: false });
+
+  function authApi(path: string, init?: RequestInit) {
+    if (path === "/auth/me" && !init?.method) {
+      return auth.user ? json(apiUser(auth.user)) : json({ detail: "Chưa đăng nhập" }, 401);
+    }
+    if (path === "/auth/logout") {
+      auth.user = null;
+      return new Response(null, { status: 204 });
+    }
+    return json({ detail: "Không có route giả" }, 404);
+  }
+
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = new URL(String(input)).pathname;
     if (failing && path.includes(failing)) return json({ detail: "lỗi giả" }, 500);
+    if (path.startsWith("/auth/")) return authApi(path, init);
     if (path === "/orders" && init?.method === "POST") {
       const body = JSON.parse(String(init.body));
       requests.push(body);
@@ -102,5 +121,5 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
     const found = slug && products.find((p) => p.slug === decodeURIComponent(slug[1]));
     return found ? json(toApi(found)) : json({ detail: "Không tìm thấy" }, 404);
   });
-  return { orders, requests };
+  return { orders, requests, auth };
 }

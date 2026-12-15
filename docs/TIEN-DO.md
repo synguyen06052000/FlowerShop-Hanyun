@@ -124,7 +124,7 @@ Tra cứu và hủy đơn, đăng nhập, tài khoản. Backend đã đủ API; 
 
 | # | Task | Màn | Trạng thái |
 |---|---|---|---|
-| 1 | Nền xác thực dùng chung, header | header | Chưa làm |
+| 1 | Nền xác thực dùng chung, header | header | Xong |
 | 2 | Tra cứu đơn | `/tra-cuu` | Chưa làm |
 | 3 | Chi tiết và hủy đơn | `/don-hang/:token` | Chưa làm |
 | 4 | Đăng nhập, đăng ký, quên mật khẩu | `/dang-nhap` | Chưa làm |

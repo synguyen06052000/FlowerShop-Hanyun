@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { container } from "@/customer/styles";
 import { cn } from "@/lib/utils";
+import { useCurrentUser, useLogout } from "@/shared/auth/useCurrentUser";
 
 const NAV = [
   { to: "/", label: "Trang chủ" },
@@ -32,6 +33,9 @@ export default function SiteHeader({ cartCount }: { cartCount: number }) {
     setSeenKey(key);
     setMenuOpen(false);
   }
+
+  const me = useCurrentUser().data;
+  const signOut = useLogout();
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background">
@@ -65,6 +69,19 @@ export default function SiteHeader({ cartCount }: { cartCount: number }) {
             </NavLink>
           ))}
         </nav>
+        <div className="flex items-center gap-2">
+        {me ? (
+          <span className="hidden items-center gap-2 text-xs sm:flex">
+            <span className="max-w-32 truncate font-medium">{me.fullName}</span>
+            <button type="button" onClick={() => void signOut()} className="rounded-full border border-border px-3 py-1.5 font-medium hover:bg-muted">
+              Đăng xuất
+            </button>
+          </span>
+        ) : (
+          <Link to="/dang-nhap" className="hidden rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted sm:inline-flex">
+            Đăng nhập
+          </Link>
+        )}
         <Link
           to="/gio-hang"
           aria-label={`Giỏ hàng có ${cartCount} sản phẩm`}
@@ -76,6 +93,7 @@ export default function SiteHeader({ cartCount }: { cartCount: number }) {
             {cartCount}
           </span>
         </Link>
+        </div>
       </div>
       {menuOpen && (
         <nav aria-label="Menu di động" className="flex flex-col gap-2 border-t border-border bg-muted px-4 py-3 lg:hidden">
@@ -90,6 +108,15 @@ export default function SiteHeader({ cartCount }: { cartCount: number }) {
               {item.label}
             </NavLink>
           ))}
+          {me ? (
+            <button type="button" onClick={() => void signOut()} className="py-1 text-left text-sm font-medium">
+              Đăng xuất ({me.fullName})
+            </button>
+          ) : (
+            <NavLink to="/dang-nhap" onClick={() => setMenuOpen(false)} className="py-1 text-sm font-medium">
+              Đăng nhập
+            </NavLink>
+          )}
         </nav>
       )}
     </header>

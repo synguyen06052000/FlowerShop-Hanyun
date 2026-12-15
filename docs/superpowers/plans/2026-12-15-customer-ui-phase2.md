@@ -49,12 +49,12 @@
   - `useLogout(): () => Promise<void>` — gọi `logout()`, rồi `removeQueries` cho `["me"]`, `["my-orders"]`, `["favorites"]`
   - `safeReturnTo(raw: string | null | undefined, fallback = "/tai-khoan"): string`
 
-- [ ] **Step 1: Test `safeReturnTo`** — `"/tai-khoan"` → giữ; `"//evil.com"`, `"https://x.com"`, `"javascript:1"`, `""`, `null` → `"/tai-khoan"`; `"/mau-hoa?x=1"` → giữ.
-- [ ] **Step 2: Test `api.test.ts`** — `getMe` 401 → `null`; 200 → map `full_name`→`fullName`; `login` sai (400/401) ném `ApiError` giữ nguyên `detail`.
-- [ ] **Step 3: Test header** — chưa đăng nhập: có liên kết "Đăng nhập" tới `/dang-nhap`; đã đăng nhập (`/auth/me` trả user): hiện tên, nút "Đăng xuất" gọi `POST /auth/logout` rồi trở lại "Đăng nhập". Liên kết "Tài khoản" luôn có.
-- [ ] **Step 4: Chạy, thấy FAIL** — `npx vitest run src/shared/auth src/customer/layout`. Expected: FAIL (thiếu module).
-- [ ] **Step 5: Cài đặt** theo Interfaces; header dùng `useCurrentUser`, nút đăng xuất dùng `useLogout`. Mở rộng `fakeApi` thêm route cho `/auth/*` và `/me/orders` (cấu hình được: người dùng hiện tại, danh sách đơn).
-- [ ] **Step 6: Chạy lại, PASS**, rồi bộ kiểm tra cuối task. Cập nhật TIEN-DO, commit `feat: customer auth foundation and header`.
+- [x] **Step 1: Test `safeReturnTo`** — `"/tai-khoan"` → giữ; `"//evil.com"`, `"https://x.com"`, `"javascript:1"`, `""`, `null` → `"/tai-khoan"`; `"/mau-hoa?x=1"` → giữ.
+- [x] **Step 2: Test `api.test.ts`** — `getMe` 401 → `null`; 200 → map `full_name`→`fullName`; `login` sai (400/401) ném `ApiError` giữ nguyên `detail`.
+- [x] **Step 3: Test header** — chưa đăng nhập: có liên kết "Đăng nhập" tới `/dang-nhap`; đã đăng nhập (`/auth/me` trả user): hiện tên, nút "Đăng xuất" gọi `POST /auth/logout` rồi trở lại "Đăng nhập". Liên kết "Tài khoản" luôn có.
+- [x] **Step 4: Chạy, thấy FAIL** — `npx vitest run src/shared/auth src/customer/layout`. Expected: FAIL (thiếu module).
+- [x] **Step 5: Cài đặt** theo Interfaces; header dùng `useCurrentUser`, nút đăng xuất dùng `useLogout`. Mở rộng `fakeApi` thêm route cho `/auth/*` và `/me/orders` (cấu hình được: người dùng hiện tại, danh sách đơn).
+- [x] **Step 6: Chạy lại, PASS**, rồi bộ kiểm tra cuối task. Cập nhật TIEN-DO, commit `feat: customer auth foundation and header`.
 
 ### Task 2: Tra cứu đơn `/tra-cuu`
 
