@@ -45,7 +45,7 @@ export default function OrderDetail({ order, onCancel, cancelling, cancelError }
             {order.lines.map((line, index) => (
               <li key={index} className="flex justify-between gap-3">
                 <span>
-                  {line.name} (Size {line.sizeName} × {line.qty})
+                  {line.name} ({line.sizeName} × {line.qty})
                 </span>
                 <span className="shrink-0 tabular-nums">{formatVnd(line.price * line.qty)}</span>
               </li>

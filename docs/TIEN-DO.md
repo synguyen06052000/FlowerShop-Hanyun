@@ -12,7 +12,7 @@
 | Mockup UI (18 màn) | Xong | [UI/ban-cuoi](UI/ban-cuoi/) |
 | Nền frontend (6 task) | Xong, đã review (3 điểm nhỏ sửa ở task 1 đợt UI) | [plan](superpowers/plans/2026-12-14-frontend-foundation.md) |
 | UI khách đợt 1: luồng mua hàng | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-customer-ui-phase1-design.md) · [plan](superpowers/plans/2026-12-14-customer-ui-phase1.md) |
-| UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Đã lập plan, chưa làm | [spec](superpowers/specs/2026-12-15-customer-ui-phase2-design.md), [plan](superpowers/plans/2026-12-15-customer-ui-phase2.md) |
+| UI khách đợt 2: đăng nhập, tài khoản, tra cứu và chi tiết đơn | Xong, tự review (đã chạy thử thật, chưa push) | [spec](superpowers/specs/2026-12-15-customer-ui-phase2-design.md), [plan](superpowers/plans/2026-12-15-customer-ui-phase2.md) |
 | UI quản trị (`/admin`) đợt 1: đơn hàng, sản phẩm, cấu hình | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md) |
 | Nền backend | Xong 8/8 task, đang review, nhánh `backend-foundation` | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
 | Backend: sản phẩm và đơn hàng (phần A) | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-backend-design.md) |
@@ -130,7 +130,9 @@ Tra cứu và hủy đơn, đăng nhập, tài khoản. Backend đã đủ API; 
 | 4 | Đăng nhập, đăng ký, quên mật khẩu | `/dang-nhap` | Xong |
 | 5 | Đặt lại mật khẩu | `/dat-lai-mat-khau` | Xong |
 | 6 | Tài khoản | `/tai-khoan` | Xong |
-| 7 | Chạy thử thật và tài liệu | tất cả | Chưa làm |
+| 7 | Chạy thử thật và tài liệu | tất cả | Xong |
+
+Việc để lại sau đợt 2: yêu thích chưa đồng bộ hai chiều với tài khoản (đăng nhập chỉ sao lên server, giao diện vẫn đọc từ máy); chưa có sổ người nhận, sửa đơn; chưa thử đăng nhập Google thật (không có khóa trên máy); email đặt lại mật khẩu chưa thử gửi thật (chạy thử bằng token tạo trực tiếp).
 
 ## Các plan sắp tới
 
@@ -145,7 +147,7 @@ Tra cứu và hủy đơn, đăng nhập, tài khoản. Backend đã đủ API; 
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
 | Frontend | Nối giao diện khách vào API đơn hàng | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
 | Frontend | UI quản trị đợt 1 | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-admin-ui.md)) |
-| Frontend | UI khách đợt 2 | Đã lập plan, chưa làm ([plan](superpowers/plans/2026-12-15-customer-ui-phase2.md)) |
+| Frontend | UI khách đợt 2 | Xong, tự review ([plan](superpowers/plans/2026-12-15-customer-ui-phase2.md)) |
 | Frontend | Dashboard và báo cáo (quản trị) | Chưa lập |
 
 ## Nhật ký

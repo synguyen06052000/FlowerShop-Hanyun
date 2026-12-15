@@ -69,3 +69,15 @@ rồi đăng nhập ở `/admin/dang-nhap`. Ant Design chỉ nằm trong gói t�
 
 Dashboard, báo cáo, khách hàng, thanh toán chưa có backend nên menu ghi "sắp có". Code ở `src/admin/`
 (`api/` gọi server, mỗi menu một thư mục); test dùng `src/test/fakeAdminApi.tsx`.
+
+## Trang khách đợt 2
+
+| Đường dẫn | Việc |
+|---|---|
+| `/tra-cuu` | Tra cứu đơn bằng mã đơn + SĐT/email |
+| `/don-hang/:token` | Chi tiết, tiến độ, chuyển khoản (đơn chờ), hủy đơn |
+| `/dang-nhap` | Đăng nhập, tạo tài khoản, quên mật khẩu, Google (`?returnTo=`, `?loi=google`) |
+| `/dat-lai-mat-khau?token=` | Đặt mật khẩu mới (link trong email) |
+| `/tai-khoan` | Hồ sơ, đổi mật khẩu, lịch sử đơn |
+
+Người dùng hiện tại lấy qua `useCurrentUser` (`GET /auth/me`, 401 = khách). Yêu thích vẫn đọc từ máy; sau đăng nhập chỉ được sao lên tài khoản (`pushFavorites`).

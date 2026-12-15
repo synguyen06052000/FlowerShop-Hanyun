@@ -20,6 +20,7 @@ test("shows the order, its lines, totals and timeline", async () => {
   expect(screen.getByText(/Thu Hà/)).toBeInTheDocument();
   const lines = screen.getByRole("region", { name: "Sản phẩm" });
   expect(within(lines).getAllByRole("listitem")).toHaveLength(3);
+  expect(within(lines).queryByText(/Size Size/)).not.toBeInTheDocument();
   expect(within(screen.getByRole("region", { name: "Tiến độ đơn hàng" })).getByText("Chờ xác nhận")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Quay lại tra cứu/ })).toHaveAttribute("href", "/tra-cuu");
 });

@@ -11,7 +11,7 @@ export default mergeConfig(
       setupFiles: ["./src/test/setup.ts"],
       globals: true,
       // Test điền cả form mất vài giây khi các file chạy song song; 5s mặc định quá sát.
-      testTimeout: 30_000, // Ant Design dựng chậm trong jsdom khi nhiều file chạy song song
+      testTimeout: 60_000, // Ant Design dựng chậm trong jsdom khi nhiều file chạy song song
     },
   }),
 );
