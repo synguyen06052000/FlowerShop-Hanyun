@@ -97,11 +97,11 @@
 - Produces: `mergeFavorites(productIds: string[]): Promise<string[]>` trong `shared/favorites`; sau khi đăng nhập/đăng ký `useFavorites` dùng danh sách server (guest storage được dọn sau merge thành công).
 - Mockup: `docs/UI/ban-cuoi/ng_nh_p_hanyun` (chỉ phần Khách hàng; bỏ tab quản trị, bỏ "Ghi nhớ đăng nhập").
 
-- [ ] **Step 1: Test đăng nhập** — đúng → `POST /auth/login`, rồi `POST /favorites/merge` với yêu thích của khách, rồi điều hướng tới `returnTo` hợp lệ hoặc `/tai-khoan`; `returnTo=//evil.com` → `/tai-khoan`; sai mật khẩu → hiện lỗi backend, nút dùng lại được; `?loi=google` → thông báo lỗi Google.
-- [ ] **Step 2: Test đăng ký** — thiếu họ tên/SĐT, mật khẩu < 8 ký tự → lỗi tại ô, không gọi API; email đã tồn tại (409/400) → hiện lỗi; thành công → đã đăng nhập (me cache cập nhật), merge yêu thích, điều hướng.
-- [ ] **Step 3: Test quên mật khẩu** — gửi email → luôn hiện "Nếu email này đã đăng ký, liên kết đặt lại mật khẩu đã được gửi." kể cả khi API trả 404/lỗi mạng không phải 5xx; nút "Tiếp tục với Google" gọi `startGoogleLogin` với `returnTo` đã lọc (stub `location`).
-- [ ] **Step 4: Test merge yêu thích** — mock server trả danh sách gộp; sau merge, khóa guest được xóa; merge lỗi → giữ yêu thích guest (không mất dữ liệu) và vẫn đăng nhập.
-- [ ] **Step 5: FAIL** → **Step 6: cài đặt** → **Step 7: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: customer sign-in, sign-up and password reset request`.
+- [x] **Step 1: Test đăng nhập** — đúng → `POST /auth/login`, rồi `POST /favorites/merge` với yêu thích của khách, rồi điều hướng tới `returnTo` hợp lệ hoặc `/tai-khoan`; `returnTo=//evil.com` → `/tai-khoan`; sai mật khẩu → hiện lỗi backend, nút dùng lại được; `?loi=google` → thông báo lỗi Google.
+- [x] **Step 2: Test đăng ký** — thiếu họ tên/SĐT, mật khẩu < 8 ký tự → lỗi tại ô, không gọi API; email đã tồn tại (409/400) → hiện lỗi; thành công → đã đăng nhập (me cache cập nhật), merge yêu thích, điều hướng.
+- [x] **Step 3: Test quên mật khẩu** — gửi email → luôn hiện "Nếu email này đã đăng ký, liên kết đặt lại mật khẩu đã được gửi." kể cả khi API trả 404/lỗi mạng không phải 5xx; nút "Tiếp tục với Google" gọi `startGoogleLogin` với `returnTo` đã lọc (stub `location`).
+- [x] **Step 4: Test merge yêu thích** — mock server trả danh sách gộp; sau merge, khóa guest được xóa; merge lỗi → giữ yêu thích guest (không mất dữ liệu) và vẫn đăng nhập.
+- [x] **Step 5: FAIL** → **Step 6: cài đặt** → **Step 7: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: customer sign-in, sign-up and password reset request`.
 
 ### Task 5: Đặt lại mật khẩu `/dat-lai-mat-khau`
 

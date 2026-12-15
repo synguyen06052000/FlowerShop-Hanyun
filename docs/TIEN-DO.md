@@ -127,7 +127,7 @@ Tra cứu và hủy đơn, đăng nhập, tài khoản. Backend đã đủ API; 
 | 1 | Nền xác thực dùng chung, header | header | Xong |
 | 2 | Tra cứu đơn | `/tra-cuu` | Xong |
 | 3 | Chi tiết và hủy đơn | `/don-hang/:token` | Xong |
-| 4 | Đăng nhập, đăng ký, quên mật khẩu | `/dang-nhap` | Chưa làm |
+| 4 | Đăng nhập, đăng ký, quên mật khẩu | `/dang-nhap` | Xong |
 | 5 | Đặt lại mật khẩu | `/dat-lai-mat-khau` | Chưa làm |
 | 6 | Tài khoản | `/tai-khoan` | Chưa làm |
 | 7 | Chạy thử thật và tài liệu | tất cả | Chưa làm |

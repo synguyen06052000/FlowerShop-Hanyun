@@ -8,6 +8,7 @@ import ComingSoonPage from "@/customer/pages/ComingSoonPage";
 import DeliveryPage from "@/customer/pages/DeliveryPage";
 import LookupPage from "@/customer/pages/LookupPage";
 import OrderPage from "@/customer/pages/OrderPage";
+import LoginPage from "@/customer/pages/LoginPage";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
 import PaymentPage from "@/customer/pages/PaymentPage";
 import OrderSuccessPage from "@/customer/pages/OrderSuccessPage";
@@ -55,6 +56,7 @@ export const pages: RouteObject[] = [
     // Các bước đặt hàng dùng khung riêng (CheckoutLayout), không có header chính.
     errorElement: <RouteError />,
     children: [
+      { path: "/dang-nhap", element: <LoginPage /> },
       { path: "/gio-hang", element: <CartPage /> },
       { path: "/dat-hang/giao-hang", element: <DeliveryPage /> },
       { path: "/dat-hang/thanh-toan", element: <PaymentPage /> },

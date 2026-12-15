@@ -38,6 +38,8 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
   const orders: FakeOrder[] = [];
   const requests: unknown[] = [];
   const cancels: string[] = [];
+  const favoriteMerges: string[][] = [];
+  const resets: unknown[] = [];
 
   function placeOrder(body: Record<string, any>) {
     const existing = orders.find((order) => order.request_id === body.request_id);
@@ -79,6 +81,28 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
     if (path === "/auth/me" && !init?.method) {
       return auth.user ? json(apiUser(auth.user)) : json({ detail: "Chưa đăng nhập" }, 401);
     }
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    if (path === "/auth/login") {
+      if (body.email === "ha@example.com" && body.password === "matkhau123") {
+        auth.user = { id: 1, email: "ha@example.com", fullName: "Thu Hà", phone: "0908112233" };
+        return json(apiUser(auth.user));
+      }
+      return json({ detail: "Email hoặc mật khẩu không đúng" }, 401);
+    }
+    if (path === "/auth/register") {
+      if (body.email === "ha@example.com") return json({ detail: "Email đã được đăng ký" }, 409);
+      auth.user = { id: 2, email: body.email, fullName: body.full_name, phone: body.phone };
+      requests.push(body);
+      return json(apiUser(auth.user), 201);
+    }
+    if (path === "/auth/password-reset/request") {
+      resets.push(body);
+      return new Response(null, { status: 204 });
+    }
+    if (path === "/auth/password-reset/confirm") {
+      resets.push(body);
+      return body.token === "good" ? new Response(null, { status: 204 }) : json({ detail: "Link đặt lại mật khẩu không hợp lệ hoặc đã hết hạn" }, 400);
+    }
     if (path === "/auth/logout") {
       auth.user = null;
       return new Response(null, { status: 204 });
@@ -90,6 +114,11 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
     const path = new URL(String(input)).pathname;
     if (failing && path.includes(failing)) return json({ detail: "lỗi giả" }, 500);
     if (path.startsWith("/auth/")) return authApi(path, init);
+    if (path === "/favorites/merge" && init?.method === "POST") {
+      const ids = JSON.parse(String(init.body)).product_ids as string[];
+      favoriteMerges.push(ids);
+      return json({ product_ids: ids });
+    }
     if (path === "/orders" && init?.method === "POST") {
       const body = JSON.parse(String(init.body));
       requests.push(body);
@@ -148,5 +177,5 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
     const found = slug && products.find((p) => p.slug === decodeURIComponent(slug[1]));
     return found ? json(toApi(found)) : json({ detail: "Không tìm thấy" }, 404);
   });
-  return { orders, requests, auth, cancels };
+  return { orders, requests, auth, cancels, favoriteMerges, resets };
 }
