@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import Field from "@/customer/components/Field";
 import { btnPrimary, card, container, field } from "@/customer/styles";
@@ -14,8 +14,17 @@ export default function LookupPage() {
   const [contact, setContact] = useState("");
   const [errors, setErrors] = useState<{ code?: string; contact?: string }>({});
 
+  // Cờ đồng bộ: hai lần bấm sát nhau có thể đến trước khi nút kịp bị khóa.
+  const sending = useRef(false);
   const search = useMutation({
-    mutationFn: () => lookupOrder(code, contact),
+    mutationFn: async () => {
+      sending.current = true;
+      try {
+        return await lookupOrder(code, contact);
+      } finally {
+        sending.current = false;
+      }
+    },
     onSuccess: (order) => {
       client.setQueryData(["order", order.token], order);
       void navigate(`/don-hang/${order.token}`);
@@ -24,13 +33,16 @@ export default function LookupPage() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (search.isPending) return;
+    if (search.isPending || sending.current) return;
     const next = {
       code: code.trim() ? undefined : "Nhập mã đơn hàng.",
       contact: contact.trim() ? undefined : "Nhập số điện thoại hoặc email đặt hàng.",
     };
     setErrors(next);
-    if (!next.code && !next.contact) search.mutate();
+    if (!next.code && !next.contact) {
+      sending.current = true;
+      search.mutate();
+    }
   }
 
   const failure = search.error

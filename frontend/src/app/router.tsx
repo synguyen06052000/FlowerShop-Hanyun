@@ -7,6 +7,7 @@ import CatalogPage from "@/customer/pages/CatalogPage";
 import ComingSoonPage from "@/customer/pages/ComingSoonPage";
 import DeliveryPage from "@/customer/pages/DeliveryPage";
 import LookupPage from "@/customer/pages/LookupPage";
+import OrderPage from "@/customer/pages/OrderPage";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
 import PaymentPage from "@/customer/pages/PaymentPage";
 import OrderSuccessPage from "@/customer/pages/OrderSuccessPage";
@@ -37,7 +38,7 @@ export const pages: RouteObject[] = [
       { path: "mau-hoa/:slug", element: <ProductDetailPage /> },
       { path: "tra-cuu", element: <LookupPage /> },
       { path: "tai-khoan", element: <ComingSoonPage /> },
-      { path: "don-hang/:maDon", element: <ComingSoonPage /> },
+      { path: "don-hang/:token", element: <OrderPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

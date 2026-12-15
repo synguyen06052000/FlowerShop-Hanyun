@@ -101,3 +101,9 @@ test("a wrong token shows not found, a server failure offers a retry", async () 
   renderApp(PATH);
   expect(await screen.findByRole("button", { name: "Thử lại" })).toBeInTheDocument();
 });
+
+test("links to the order detail page by token", async () => {
+  await place();
+  renderApp(PATH);
+  expect(await screen.findByRole("link", { name: /Xem chi tiết/ })).toHaveAttribute("href", "/don-hang/token-1");
+});

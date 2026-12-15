@@ -145,3 +145,18 @@ export async function lookupOrder(code: string, contact: string): Promise<Order>
     throw error;
   }
 }
+
+/** Khách hủy đơn bị từ chối (quá hạn, đơn đã đổi trạng thái); `message` là câu của backend. */
+export class CancelRejectedError extends Error {}
+
+export async function cancelOrder(token: string): Promise<Order> {
+  try {
+    return toOrder(await apiFetch<ApiOrder>(`/orders/by-token/${encodeURIComponent(token)}/cancel`, { method: "POST" }));
+  } catch (error) {
+    const detail = error instanceof ApiError ? (error.body as { detail?: unknown } | undefined)?.detail : undefined;
+    if (error instanceof ApiError && error.status === 409 && typeof detail === "string") {
+      throw new CancelRejectedError(detail);
+    }
+    throw error;
+  }
+}

@@ -81,10 +81,10 @@
 - Produces: `cancelOrder(token): Promise<Order>`; `CancelRejectedError(message)` khi 409; `<OrderDetail order={Order} onCancel={() => void} cancelling={boolean} cancelError={string|null} />`.
 - Mockup: `docs/UI/ban-cuoi/chi_ti_t_n_h_ng_hanyun`. Bỏ khối "chênh lệch +350.000đ" và nút sửa.
 
-- [ ] **Step 1: Test trang** (dữ liệu đơn từ `fakeApi`): hiện mã, trạng thái, người đặt, từng dòng (tên, size, số lượng, giá), phí giao, tổng, cọc, các mốc `timeline`; đơn `cho_xac_nhan` còn hạn → có khối chuyển khoản (số tiền cọc, nội dung CK = mã đơn); đơn khác → không có khối đó.
-- [ ] **Step 2: Test hủy** — `can_cancel=false` → không có nút; `true` → nút "Hủy đơn" mở hộp xác nhận, "Giữ đơn" đóng không gọi API, "Xác nhận hủy" gửi đúng **một** `POST /orders/by-token/{token}/cancel` dù bấm hai lần, sau đó hiện trạng thái "Đã hủy". 409 "Đã quá hạn hủy đơn…" → hiện nguyên văn và tải lại đơn (nút biến mất nếu `can_cancel` giờ là false). Token lạ (404) → trang "Không tìm thấy đơn" có liên kết `/tra-cuu`.
-- [ ] **Step 3: Test trang thành công** — liên kết "Xem chi tiết & theo dõi đơn" trỏ `/don-hang/{token}`.
-- [ ] **Step 4: FAIL** → **Step 5: cài đặt**; hộp xác nhận dùng thành phần dialog đã có trong shadcn của dự án (nếu chưa có, dùng `<dialog>` có `role="dialog"`) → **Step 6: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: order detail and cancel`.
+- [x] **Step 1: Test trang** (dữ liệu đơn từ `fakeApi`): hiện mã, trạng thái, người đặt, từng dòng (tên, size, số lượng, giá), phí giao, tổng, cọc, các mốc `timeline`; đơn `cho_xac_nhan` còn hạn → có khối chuyển khoản (số tiền cọc, nội dung CK = mã đơn); đơn khác → không có khối đó.
+- [x] **Step 2: Test hủy** — `can_cancel=false` → không có nút; `true` → nút "Hủy đơn" mở hộp xác nhận, "Giữ đơn" đóng không gọi API, "Xác nhận hủy" gửi đúng **một** `POST /orders/by-token/{token}/cancel` dù bấm hai lần, sau đó hiện trạng thái "Đã hủy". 409 "Đã quá hạn hủy đơn…" → hiện nguyên văn và tải lại đơn (nút biến mất nếu `can_cancel` giờ là false). Token lạ (404) → trang "Không tìm thấy đơn" có liên kết `/tra-cuu`.
+- [x] **Step 3: Test trang thành công** — liên kết "Xem chi tiết & theo dõi đơn" trỏ `/don-hang/{token}`.
+- [x] **Step 4: FAIL** → **Step 5: cài đặt**; hộp xác nhận dùng thành phần dialog đã có trong shadcn của dự án (nếu chưa có, dùng `<dialog>` có `role="dialog"`) → **Step 6: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: order detail and cancel`.
 
 ### Task 4: Đăng nhập, đăng ký, quên mật khẩu `/dang-nhap`
 

@@ -53,6 +53,12 @@ test("empty fields are reported without calling the API", async () => {
 test("double clicking sends one request", async () => {
   const api = installFakeApi();
   await placeSampleOrder();
+  // Server chậm: lần bấm thứ hai đến khi lần đầu còn đang chờ.
+  const fast = globalThis.fetch;
+  vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return fast(...args);
+  });
   const { user } = renderApp("/tra-cuu");
   await user.type(screen.getByLabelText(/Mã đơn hàng/), "HY261214AB1K");
   await user.type(screen.getByLabelText(/Số điện thoại hoặc Email/), "0908112233");
