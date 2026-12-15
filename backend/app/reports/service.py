@@ -4,10 +4,10 @@ from sqlalchemy import DateTime, case, cast, func, select
 from sqlalchemy.orm import Session
 
 from app.core.shop_time import SHOP_TZ, now_vn  # noqa: F401  (test tua đồng hồ qua tên này)
-from app.orders.models import CANCELLED, DONE, Order
+from app.orders.models import CANCELLED, DONE, Order, OrderLine
 from app.payments.models import HOAN, THU, Payment
 from app.reports.periods import Granularity, period_key, period_keys
-from app.reports.schemas import ReceivableOut, SummaryOut, SummaryRow, SummaryTotals
+from app.reports.schemas import ReceivableOut, SummaryOut, SummaryRow, SummaryTotals, TopProductOut, TopProductsOut
 
 
 def local_day_bounds(start: date, end: date) -> tuple[datetime, datetime]:
@@ -93,4 +93,40 @@ def summary(db: Session, granularity: Granularity, start: date, end: date) -> Su
             net_cashflow=paid - refunded,
         ),
         receivable=ReceivableOut(outstanding=outstanding, refund_due=refund_due),
+    )
+
+
+def top_products(db: Session, start: date, end: date, limit: int) -> TopProductsOut:
+    """Bán chạy theo số lượng trong đơn chưa hủy, theo ngày giao."""
+    in_range = (Order.status != CANCELLED, Order.delivery_date >= start, Order.delivery_date <= end)
+    qty = func.sum(OrderLine.qty)
+    ranked = db.execute(
+        select(OrderLine.product_id, qty, func.sum(OrderLine.unit_price * OrderLine.qty))
+        .join(Order, Order.id == OrderLine.order_id)
+        .where(*in_range)
+        .group_by(OrderLine.product_id)
+        .order_by(qty.desc(), OrderLine.product_id)
+        .limit(limit)
+    ).all()
+    total_qty = int(
+        db.scalar(select(func.coalesce(func.sum(OrderLine.qty), 0)).join(Order, Order.id == OrderLine.order_id).where(*in_range))
+        or 0
+    )
+    ids = [row[0] for row in ranked]
+    latest = select(func.max(OrderLine.id)).where(OrderLine.product_id.in_(ids)).group_by(OrderLine.product_id)
+    names = dict(db.execute(select(OrderLine.product_id, OrderLine.product_name).where(OrderLine.id.in_(latest))).all())
+    return TopProductsOut(
+        from_=start,
+        to=end,
+        total_qty=total_qty,
+        items=[
+            TopProductOut(
+                product_id=product_id,
+                name=names[product_id],
+                qty=int(count),
+                share=round(int(count) / total_qty, 4),
+                revenue=int(revenue),
+            )
+            for product_id, count, revenue in ranked
+        ],
     )

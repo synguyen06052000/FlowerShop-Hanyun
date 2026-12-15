@@ -35,3 +35,18 @@ class SummaryOut(_Out):
     rows: list[SummaryRow]
     totals: SummaryTotals
     receivable: ReceivableOut
+
+
+class TopProductOut(_Out):
+    product_id: int
+    name: str
+    qty: int
+    share: float
+    revenue: int
+
+
+class TopProductsOut(_Out):
+    from_: date = Field(alias="from")
+    to: date
+    total_qty: int
+    items: list[TopProductOut]
