@@ -78,7 +78,7 @@
 - Consumes: `recordPayment`, `getOrder` (`admin/api/orders.ts`), `newRequestId` (`@/shared/orders/api`).
 - Form (nhãn truy cập được): nhóm nút "Loại" (`Thu`, `Hoàn`), ô "Số tiền", ô "Hình thức" (`Chuyển khoản`, `Tiền mặt`), ô "Ghi chú", nút "Ghi vào sổ".
 
-- [ ] **Step 1: Viết test** (mỗi test một hành vi):
+- [x] **Step 1: Viết test** (mỗi test một hành vi):
   - `gợi ý số tiền`: đơn chưa xác nhận (cọc 399.000đ, còn phải thu 1.330.000đ) → "Số tiền" gợi sẵn 399.000; đơn đã cọc → gợi sẵn phần còn phải thu; đơn hủy có `refund_due` → chọn "Hoàn" gợi sẵn đúng số.
   - `ghi cọc`: bấm "Ghi vào sổ" → `POST` đúng body (`kind:"thu"`, `amount:399000`, `method:"chuyen_khoan"`, `request_id` là UUID), sau đó gọi lại `GET /admin/orders/:id` và ngăn hiện trạng thái "Đã xác nhận" mới, danh sách được tải lại (`GET /admin/orders` gọi thêm).
   - `bấm hai lần`: `dblClick` khi API chậm (150ms) chỉ gửi một `POST`.
@@ -87,9 +87,9 @@
   - `kiểm tra số tiền`: để trống, 0, -5, 1.5 → "Nhập số tiền là số nguyên dương." và không có `POST`.
   - `mặc định hình thức`: đơn `dang_giao` → "Tiền mặt" được chọn sẵn; đơn `cho_xac_nhan` → "Chuyển khoản".
   - `hoàn đủ`: sau khi ghi hoàn bằng `refund_due`, API giả trả `refund_due=0` → cảnh báo "cần hoàn" biến mất.
-- [ ] **Step 2: FAIL** → **Step 3: cài đặt**: `request_id` giữ trong `useRef`, tạo mới khi ghi thành công hoặc khi bất kỳ ô nào đổi; cờ đồng bộ chống bấm đúp (như `LookupPage`); sau thành công `setQueryData` sổ, `onOrderChange(await getOrder(id))`, `invalidateQueries(["admin","orders"])`.
-- [ ] **Step 4: PASS**; mutation: dùng `newRequestId()` mỗi lần bấm → test thử lại phải FAIL; khôi phục. Chạy toàn bộ `npm test`, `npx tsc -b`, `npm run lint`, `npm run check:split`.
-- [ ] **Step 5:** TIEN-DO, commit `feat: record payments in admin`.
+- [x] **Step 2: FAIL** → **Step 3: cài đặt**: `request_id` giữ trong `useRef`, tạo mới khi ghi thành công hoặc khi bất kỳ ô nào đổi; cờ đồng bộ chống bấm đúp (như `LookupPage`); sau thành công `setQueryData` sổ, `onOrderChange(await getOrder(id))`, `invalidateQueries(["admin","orders"])`.
+- [x] **Step 4: PASS**; mutation: dùng `newRequestId()` mỗi lần bấm → test thử lại phải FAIL; khôi phục. Chạy toàn bộ `npm test`, `npx tsc -b`, `npm run lint`, `npm run check:split`.
+- [x] **Step 5:** TIEN-DO, commit `feat: record payments in admin`.
 
 ### Task 4: Chạy thử thật và tài liệu
 

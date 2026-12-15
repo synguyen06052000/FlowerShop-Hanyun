@@ -155,7 +155,7 @@ Spec: [admin-payments-ui-design](superpowers/specs/2026-12-15-admin-payments-ui-
 |---|---|---|
 | 1 | Dữ liệu `payment` và cột "Thanh toán" | Xong |
 | 2 | Phần "Thanh toán" trong ngăn chi tiết | Xong |
-| 3 | Form ghi thu/hoàn | Chưa làm |
+| 3 | Form ghi thu/hoàn | Xong |
 | 4 | Chạy thử thật và tài liệu | Chưa làm |
 
 ## Các plan sắp tới
