@@ -13,7 +13,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Đăng ký model của từng module; module chưa được tạo thì bỏ qua.
-for module in ("app.auth.models", "app.shop.models", "app.catalog.models", "app.favorites.models", "app.orders.models"):
+for module in ("app.auth.models", "app.shop.models", "app.catalog.models", "app.favorites.models", "app.orders.models", "app.payments.models"):
     try:
         import_module(module)
     except ModuleNotFoundError as error:

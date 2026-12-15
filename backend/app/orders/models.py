@@ -6,6 +6,7 @@ from sqlalchemy import DateTime, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.payments.models import Payment
 
 # Thứ tự khai báo là thứ tự tiến trình; "da_huy" đứng ngoài tiến trình.
 PROGRESS = ("cho_xac_nhan", "da_xac_nhan", "dang_chuan_bi", "dang_giao", "hoan_thanh")
@@ -47,6 +48,7 @@ class Order(Base):
     history: Mapped[list["OrderStatusHistory"]] = relationship(
         cascade="all, delete-orphan", order_by="OrderStatusHistory.id"
     )
+    payments: Mapped[list["Payment"]] = relationship(cascade="all, delete-orphan", order_by="Payment.id")
 
 
 class OrderLine(Base):

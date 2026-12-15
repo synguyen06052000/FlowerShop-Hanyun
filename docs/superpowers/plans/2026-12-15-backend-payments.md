@@ -47,18 +47,19 @@
   - `@dataclass(frozen=True) class PaymentSummary: total: int; paid: int; refunded: int; outstanding: int; refund_due: int; status: str`.
   - `summarize(*, total: int, deposit: int, cancelled: bool, entries: Iterable[tuple[str, int]]) -> PaymentSummary` (entries là `(kind, amount)`).
 
-- [ ] **Step 1: Viết test `test_payment_rules.py`** (hàm thuần, không DB), mỗi dòng một trường hợp `summarize(total=680000, deposit=204000, …)`:
+- [x] **Step 1: Viết test `test_payment_rules.py`** (hàm thuần, không DB), mỗi dòng một trường hợp `summarize(total=680000, deposit=204000, …)`:
   - không có dòng → `paid=0, outstanding=680000, status="chua_thanh_toan"`;
   - thu 100000 → `status="chua_thanh_toan"`, `outstanding=580000` (dưới 30%);
   - thu 204000 → `da_dat_coc`; thu 204000+476000 → `da_thanh_toan_du, outstanding=0`;
   - thu 680000, hoàn 100000 → `hoan_mot_phan`, `outstanding=100000`;
-  - thu 680000, hoàn 680000 → `hoan_toan_bo`, `outstanding=0`;
+  - thu 680000, hoàn 680000 → `hoan_toan_bo`, `outstanding=680000` (đơn còn sống);
   - `cancelled=True`, thu 204000 → `outstanding=0, refund_due=204000`; cộng hoàn 204000 → `refund_due=0, status="hoan_toan_bo"`;
   - `cancelled=False` thu 204000 → `refund_due=0`.
-- [ ] **Step 2: Chạy, thấy FAIL** — `uv run pytest tests/test_payment_rules.py -q`. Expected: lỗi import `app.payments`.
-- [ ] **Step 3: Cài đặt** `rules.summarize` theo thứ tự xét trong spec; `models.Payment` (cột `request_id` UUID duy nhất, chỉ mục theo `order_id`); migration `0011_payments`; import trong `alembic/env.py`.
-- [ ] **Step 4: Chạy lại, PASS**; `uv run alembic upgrade head && uv run alembic check` → "No new upgrade operations detected"; toàn bộ `uv run pytest -q` xanh (246 test cũ không hỏng).
-- [ ] **Step 5:** Thêm bảng "Backend sổ thanh toán" vào TIEN-DO (task 1 Xong), commit `feat: payment ledger model and rules`.
+  - (Đính chính khi làm: thu 680000 rồi hoàn 680000 trên đơn còn sống → `outstanding=680000`, vì khách lại nợ đủ; chỉ đơn hủy mới `outstanding=0`.)
+- [x] **Step 2: Chạy, thấy FAIL** — `uv run pytest tests/test_payment_rules.py -q`. Expected: lỗi import `app.payments`.
+- [x] **Step 3: Cài đặt** `rules.summarize` theo thứ tự xét trong spec; `models.Payment` (cột `request_id` UUID duy nhất, chỉ mục theo `order_id`); migration `0011_payments`; import trong `alembic/env.py`.
+- [x] **Step 4: Chạy lại, PASS**; `uv run alembic upgrade head && uv run alembic check` → "No new upgrade operations detected"; toàn bộ `uv run pytest -q` xanh (246 test cũ không hỏng).
+- [x] **Step 5:** Thêm bảng "Backend sổ thanh toán" vào TIEN-DO (task 1 Xong), commit `feat: payment ledger model and rules`.
 
 ### Task 2: Ghi thu/hoàn, tự xác nhận
 
