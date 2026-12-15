@@ -169,7 +169,7 @@ Việc để lại: ghi nhầm vẫn chỉ sửa được bằng dòng hoàn đ�
 | Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-backend-payments.md)) |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
-| Backend 6 | Báo cáo và Dashboard | Chưa lập |
+| Backend 6 | Báo cáo và Dashboard (chỉ API) | Đã lập plan, chưa làm ([spec](superpowers/specs/2026-12-15-backend-reports-design.md) · [plan](superpowers/plans/2026-12-15-backend-reports.md)) |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
 | Frontend | Nối giao diện khách vào API đơn hàng | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
 | Frontend | Giao diện admin cho sổ thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-admin-payments-ui.md)) |
