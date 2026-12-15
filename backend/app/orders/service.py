@@ -340,10 +340,22 @@ def expire_unpaid_orders(db: Session, now: datetime) -> int:
 # --- Admin ---
 
 
-def list_orders(db: Session, d: date | None, status: str | None, limit: int, offset: int) -> list[Order]:
+def list_orders(
+    db: Session,
+    d: date | None,
+    status: str | None,
+    limit: int,
+    offset: int,
+    delivery_from: date | None = None,
+    delivery_to: date | None = None,
+) -> list[Order]:
     query = select(Order).options(selectinload(Order.lines), selectinload(Order.history), selectinload(Order.payments))
     if d is not None:
         query = query.where(Order.delivery_date == d)
+    if delivery_from is not None:
+        query = query.where(Order.delivery_date >= delivery_from)
+    if delivery_to is not None:
+        query = query.where(Order.delivery_date <= delivery_to)
     if status is not None:
         query = query.where(Order.status == status)
     query = query.order_by(Order.delivery_date, Order.delivery_time, Order.id)

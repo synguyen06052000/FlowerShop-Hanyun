@@ -160,6 +160,19 @@ Spec: [admin-payments-ui-design](superpowers/specs/2026-12-15-admin-payments-ui-
 
 Việc để lại: ghi nhầm vẫn chỉ sửa được bằng dòng hoàn đối ứng; chưa lọc danh sách theo trạng thái thanh toán; chưa có trang "Thanh toán" riêng (chờ Dashboard/báo cáo); khách chưa thấy số đã thu trên giao diện của mình; cột "Người ghi" chỉ phân biệt "Bạn" với "Quản trị viên #mã" vì backend chưa trả tên người ghi; so với mockup còn thiếu bộ lọc "Thanh toán" ở danh sách và dấu +/− trước số tiền trong sổ.
 
+## Backend báo cáo
+
+Nhánh `backend-reports`. Spec: [backend-reports-design](superpowers/specs/2026-12-15-backend-reports-design.md). Chỉ có API; giao diện làm ở đợt frontend sau.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Lọc đơn theo khoảng ngày giao | Xong |
+| 2 | Hàm kỳ, còn phải thu, chỉ mục | Chưa làm |
+| 3 | Báo cáo doanh thu và dòng tiền | Chưa làm |
+| 4 | Sản phẩm bán chạy | Chưa làm |
+| 5 | Dashboard | Chưa làm |
+| 6 | Chạy thử thật và tài liệu | Chưa làm |
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
