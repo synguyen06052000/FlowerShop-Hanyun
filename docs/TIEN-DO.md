@@ -134,6 +134,17 @@ Tra cứu và hủy đơn, đăng nhập, tài khoản. Backend đã đủ API; 
 
 Việc để lại sau đợt 2: yêu thích chưa đồng bộ hai chiều với tài khoản (đăng nhập chỉ sao lên server, giao diện vẫn đọc từ máy); chưa có sổ người nhận, sửa đơn; chưa thử đăng nhập Google thật (không có khóa trên máy); email đặt lại mật khẩu chưa thử gửi thật (chạy thử bằng token tạo trực tiếp).
 
+## Backend sổ thanh toán
+
+Spec: [backend-payments-design](superpowers/specs/2026-12-15-backend-payments-design.md). Chỉ có API; giao diện làm ở đợt frontend sau.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Bảng sổ và hàm tính | Chưa làm |
+| 2 | Ghi thu/hoàn, tự xác nhận | Chưa làm |
+| 3 | Tóm tắt thanh toán trong đơn | Chưa làm |
+| 4 | Chạy thử thật và tài liệu | Chưa làm |
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
@@ -141,7 +152,7 @@ Việc để lại sau đợt 2: yêu thích chưa đồng bộ hai chiều vớ
 | Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
 | Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
 | Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
-| Backend 4 | Sổ thanh toán, trạng thái thanh toán | Chưa lập |
+| Backend 4 | Sổ thanh toán, trạng thái thanh toán | Đã lập plan, chưa làm ([plan](superpowers/plans/2026-12-15-backend-payments.md)) |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
 | Backend 6 | Báo cáo và Dashboard | Chưa lập |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
