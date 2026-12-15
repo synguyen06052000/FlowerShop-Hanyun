@@ -4,12 +4,12 @@ import RouteError from "@/app/RouteError";
 import MainLayout from "@/customer/layout/MainLayout";
 import CartPage from "@/customer/pages/CartPage";
 import CatalogPage from "@/customer/pages/CatalogPage";
-import ComingSoonPage from "@/customer/pages/ComingSoonPage";
 import DeliveryPage from "@/customer/pages/DeliveryPage";
 import LookupPage from "@/customer/pages/LookupPage";
 import OrderPage from "@/customer/pages/OrderPage";
 import LoginPage from "@/customer/pages/LoginPage";
 import ResetPasswordPage from "@/customer/pages/ResetPasswordPage";
+import AccountPage from "@/customer/pages/AccountPage";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
 import PaymentPage from "@/customer/pages/PaymentPage";
 import OrderSuccessPage from "@/customer/pages/OrderSuccessPage";
@@ -39,7 +39,7 @@ export const pages: RouteObject[] = [
       { path: "mau-hoa", element: <CatalogPage /> },
       { path: "mau-hoa/:slug", element: <ProductDetailPage /> },
       { path: "tra-cuu", element: <LookupPage /> },
-      { path: "tai-khoan", element: <ComingSoonPage /> },
+      { path: "tai-khoan", element: <AccountPage /> },
       { path: "don-hang/:token", element: <OrderPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],

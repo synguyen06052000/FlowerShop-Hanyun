@@ -129,7 +129,7 @@ Tra cứu và hủy đơn, đăng nhập, tài khoản. Backend đã đủ API; 
 | 3 | Chi tiết và hủy đơn | `/don-hang/:token` | Xong |
 | 4 | Đăng nhập, đăng ký, quên mật khẩu | `/dang-nhap` | Xong |
 | 5 | Đặt lại mật khẩu | `/dat-lai-mat-khau` | Xong |
-| 6 | Tài khoản | `/tai-khoan` | Chưa làm |
+| 6 | Tài khoản | `/tai-khoan` | Xong |
 | 7 | Chạy thử thật và tài liệu | tất cả | Chưa làm |
 
 ## Các plan sắp tới

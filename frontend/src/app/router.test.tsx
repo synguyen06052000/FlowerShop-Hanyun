@@ -25,10 +25,9 @@ test("mobile menu opens and closes", async () => {
   expect(screen.queryByRole("navigation", { name: "Menu di động" })).not.toBeInTheDocument();
 });
 
-test.each(["/tai-khoan"])("%s is not built yet", async (path) => {
-  renderApp(path);
-  expect(await screen.findByRole("heading", { name: "Đang phát triển" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Về trang chủ" })).toHaveAttribute("href", "/");
+test("the account page sends a visitor to sign in", async () => {
+  const { router } = renderApp("/tai-khoan");
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/dang-nhap"));
 });
 
 test("unknown address shows the not found page", async () => {

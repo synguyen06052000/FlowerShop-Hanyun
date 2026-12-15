@@ -122,12 +122,12 @@
 
 **Interfaces:** Consumes `useCurrentUser`, `updateProfile`, `changePassword`, `useLogout`. Produces `getMyOrders(): Promise<Order[]>` (query key `["my-orders"]`, mới nhất trước). Mockup: `t_i_kho_n_hanyun` — giữ thẻ hồ sơ, form sửa, đổi mật khẩu, lịch sử đơn; bỏ sổ người nhận và đổi email.
 
-- [ ] **Step 1: Test chuyển hướng** — `/auth/me` 401 → điều hướng `/dang-nhap?returnTo=%2Ftai-khoan`; trong lúc tải không nhấp nháy form.
-- [ ] **Step 2: Test hồ sơ** — hiện tên, email, SĐT, số đơn; sửa tên/SĐT → `PATCH /auth/me` body chỉ gồm trường đổi, thẻ hồ sơ cập nhật; tên rỗng → lỗi tại ô.
-- [ ] **Step 3: Test đổi mật khẩu** — mới ≠ xác nhận → lỗi, không gọi API; thành công → thông báo, ô được xóa; 400 "Mật khẩu hiện tại không đúng" (và tài khoản Google không có mật khẩu) → hiện lỗi, form còn dùng được.
-- [ ] **Step 4: Test lịch sử** — mỗi đơn: mã, trạng thái, ngày giao, tổng, liên kết `/don-hang/{token}`; không có đơn → "Bạn chưa có đơn nào." kèm liên kết `/mau-hoa`.
-- [ ] **Step 5: Test đăng xuất** — "Đăng xuất" → về `/`, rồi vào `/tai-khoan` chuyển đăng nhập và `["my-orders"]` đã bị xóa khỏi cache (user B đăng nhập sau không thấy đơn của A).
-- [ ] **Step 6: FAIL** → **Step 7: cài đặt** → **Step 8: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: customer account page`.
+- [x] **Step 1: Test chuyển hướng** — `/auth/me` 401 → điều hướng `/dang-nhap?returnTo=%2Ftai-khoan`; trong lúc tải không nhấp nháy form.
+- [x] **Step 2: Test hồ sơ** — hiện tên, email, SĐT, số đơn; sửa tên/SĐT → `PATCH /auth/me` body chỉ gồm trường đổi, thẻ hồ sơ cập nhật; tên rỗng → lỗi tại ô.
+- [x] **Step 3: Test đổi mật khẩu** — mới ≠ xác nhận → lỗi, không gọi API; thành công → thông báo, ô được xóa; 400 "Mật khẩu hiện tại không đúng" (và tài khoản Google không có mật khẩu) → hiện lỗi, form còn dùng được.
+- [x] **Step 4: Test lịch sử** — mỗi đơn: mã, trạng thái, ngày giao, tổng, liên kết `/don-hang/{token}`; không có đơn → "Bạn chưa có đơn nào." kèm liên kết `/mau-hoa`.
+- [x] **Step 5: Test đăng xuất** — "Đăng xuất" → về `/`, rồi vào `/tai-khoan` chuyển đăng nhập và `["my-orders"]` đã bị xóa khỏi cache (user B đăng nhập sau không thấy đơn của A).
+- [x] **Step 6: FAIL** → **Step 7: cài đặt** → **Step 8: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: customer account page`.
 
 ### Task 7: Chạy thử thật và tài liệu
 

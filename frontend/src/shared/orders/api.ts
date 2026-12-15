@@ -160,3 +160,8 @@ export async function cancelOrder(token: string): Promise<Order> {
     throw error;
   }
 }
+
+/** Đơn của người đang đăng nhập, mới nhất trước (do backend sắp xếp). */
+export async function getMyOrders(): Promise<Order[]> {
+  return (await apiFetch<ApiOrder[]>("/me/orders")).map(toOrder);
+}
