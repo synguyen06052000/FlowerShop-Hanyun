@@ -115,7 +115,7 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 | 1 | Nền quản trị và đăng nhập | Xong |
 | 2 | Quản lý đơn hàng | Xong |
 | 3 | Sản phẩm, danh mục, ảnh, giới hạn theo ngày | Xong |
-| 4 | Cấu hình tiệm và ngày ghi đè | Chưa |
+| 4 | Cấu hình tiệm và ngày ghi đè | Xong |
 | 5 | Chạy thử thật và tài liệu | Chưa |
 
 ## Các plan sắp tới

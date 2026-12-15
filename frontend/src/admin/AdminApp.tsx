@@ -8,6 +8,7 @@ import LoginPage from "./auth/LoginPage";
 import OrdersPage from "./orders/OrdersPage";
 import CategoriesPage from "./products/CategoriesPage";
 import ProductsPage from "./products/ProductsPage";
+import SettingsPage from "./settings/SettingsPage";
 
 export default function AdminApp() {
   // `layer` đưa CSS của antd vào @layer antd (thứ tự khai báo ở index.css).
@@ -22,6 +23,7 @@ export default function AdminApp() {
               <Route path="don-hang" element={<OrdersPage />} />
               <Route path="san-pham" element={<ProductsPage />} />
               <Route path="danh-muc" element={<CategoriesPage />} />
+              <Route path="cau-hinh" element={<SettingsPage />} />
               <Route path="*" element={<Result status="404" title="Không tìm thấy trang quản trị." />} />
             </Route>
           </Route>
