@@ -75,7 +75,7 @@
   - `service.record_payment(db, order_id: int, data: PaymentIn, actor_id: int) -> tuple[LedgerOut, bool]` (bool = đã tạo mới); `service.ledger(db, order_id) -> LedgerOut`.
   - Route `POST /admin/orders/{order_id}/payments` → 201 / 200 (lặp `request_id`), `GET /admin/orders/{order_id}/payments` → 200.
 
-- [ ] **Step 1: Viết test `test_payment_record.py`** (dùng fixture `shop` kiểu `test_order_admin.py`: admin đã đăng nhập, `clock`, đơn cọc `total=680000`, `deposit=204000`), mỗi test một hành vi:
+- [x] **Step 1: Viết test `test_payment_record.py`** (dùng fixture `shop` kiểu `test_order_admin.py`: admin đã đăng nhập, `clock`, đơn cọc `total=680000`, `deposit=204000`), mỗi test một hành vi:
   - `test_deposit_confirms_the_order`: thu 204000 `chuyen_khoan` → 201, `summary.status == "da_dat_coc"`, đơn sang `da_xac_nhan`, lịch sử có dòng `actor="admin"`.
   - `test_below_deposit_does_not_confirm`: thu 100000 → đơn vẫn `cho_xac_nhan`; thu thêm 104000 → `da_xac_nhan`.
   - `test_full_mode_needs_full_amount`: đơn `pay_mode="full"`, thu 204000 → chưa xác nhận; thu 476000 → xác nhận, `da_thanh_toan_du`.
@@ -87,11 +87,11 @@
   - `test_late_money_after_expiry`: dời đồng hồ qua `payment_deadline`, thu 204000 → 201, đơn `da_huy`, `summary.refund_due == 204000`, `outstanding == 0`.
   - `test_cancelled_refund_flow`: đã thu 204000, admin hủy đơn, `refund_due == 204000`; hoàn 204000 → `refund_due == 0`, `status == "hoan_toan_bo"`.
   - `test_customer_cannot_use_ledger_routes`: khách thường và chưa đăng nhập → 403/401 cho cả GET và POST; đơn không tồn tại → 404.
-- [ ] **Step 2: Test song song** trong `test_concurrency.py`, theo mẫu test khóa ngày hiện có: hai luồng cùng `POST` thu 400000 (khác `request_id`) lên đơn `total=680000`, chờ nhau bằng `threading.Barrier`; Expected: đúng một 201 và một 409, tổng thu 400000.
-- [ ] **Step 3: Chạy, thấy FAIL** — `uv run pytest tests/test_payment_record.py tests/test_concurrency.py -q`. Expected: 404 do chưa có route.
-- [ ] **Step 4: Cài đặt** `record_payment`: tìm theo `request_id` trước (trùng → trả kết quả cũ, `created=False`); lấy đơn, `lock_order`; `_expire_if_due` (đơn hết hạn thành `da_huy`, vẫn cho ghi); kiểm hạn mức `thu`/`hoan` theo spec; thêm `Payment` với `recorded_at = now_vn()`; nếu `thu` và đơn `cho_xac_nhan` và `net >= pay_now` thì `_record_status(order, "da_xac_nhan", now, "admin", actor_id)`; `commit`. Bắt `IntegrityError` trên `request_id` (hai request cùng id đến cùng lúc) → rollback và trả dòng đã có. Router mỏng, `require_admin` ở mức router.
-- [ ] **Step 5: Chạy lại, PASS**, rồi `uv run pytest -q` toàn bộ xanh. Mutation: bỏ `lock_order` → test song song phải FAIL (ghi vào ledger), khôi phục.
-- [ ] **Step 6:** TIEN-DO, commit `feat: record payments and auto-confirm orders`.
+- [x] **Step 2: Test song song** trong `test_concurrency.py`, theo mẫu test khóa ngày hiện có: hai luồng cùng `POST` thu 400000 (khác `request_id`) lên đơn `total=680000`, chờ nhau bằng `threading.Barrier`; Expected: đúng một 201 và một 409, tổng thu 400000.
+- [x] **Step 3: Chạy, thấy FAIL** — `uv run pytest tests/test_payment_record.py tests/test_concurrency.py -q`. Expected: 404 do chưa có route.
+- [x] **Step 4: Cài đặt** `record_payment`: tìm theo `request_id` trước (trùng → trả kết quả cũ, `created=False`); lấy đơn, `lock_order`; `_expire_if_due` (đơn hết hạn thành `da_huy`, vẫn cho ghi); kiểm hạn mức `thu`/`hoan` theo spec; thêm `Payment` với `recorded_at = now_vn()`; nếu `thu` và đơn `cho_xac_nhan` và `net >= pay_now` thì `_record_status(order, "da_xac_nhan", now, "admin", actor_id)`; `commit`. Bắt `IntegrityError` trên `request_id` (hai request cùng id đến cùng lúc) → rollback và trả dòng đã có. Router mỏng, `require_admin` ở mức router.
+- [x] **Step 5: Chạy lại, PASS**, rồi `uv run pytest -q` toàn bộ xanh. Mutation: bỏ `lock_order` → test song song phải FAIL (ghi vào ledger), khôi phục.
+- [x] **Step 6:** TIEN-DO, commit `feat: record payments and auto-confirm orders`.
 
 ### Task 3: Tóm tắt thanh toán trong đơn
 

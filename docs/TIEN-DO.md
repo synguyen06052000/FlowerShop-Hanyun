@@ -141,7 +141,7 @@ Spec: [backend-payments-design](superpowers/specs/2026-12-15-backend-payments-de
 | # | Task | Trạng thái |
 |---|---|---|
 | 1 | Bảng sổ và hàm tính | Xong |
-| 2 | Ghi thu/hoàn, tự xác nhận | Chưa làm |
+| 2 | Ghi thu/hoàn, tự xác nhận | Xong |
 | 3 | Tóm tắt thanh toán trong đơn | Chưa làm |
 | 4 | Chạy thử thật và tài liệu | Chưa làm |
 

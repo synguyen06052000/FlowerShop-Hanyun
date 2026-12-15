@@ -16,6 +16,7 @@ from app.favorites import router as favorites
 from app.orders import admin_router as orders_admin
 from app.orders import router as orders
 from app.orders import scheduler
+from app.payments import router as payments
 from app.shop import router as shop
 
 
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     app.include_router(favorites.router)
     app.include_router(orders.router)
     app.include_router(orders_admin.router)
+    app.include_router(payments.router)
 
     @app.exception_handler(catalog_service.NotFound)
     def not_found(request: Request, error: Exception):

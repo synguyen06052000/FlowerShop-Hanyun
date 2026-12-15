@@ -87,3 +87,66 @@ def test_two_requests_setting_the_same_day_limit(db_engine, committed_product):
                          .where(ProductDayLimit.product_id == committed_product)) == 7
         assert db.scalar(select(func.count()).select_from(ProductDayLimit)
                          .where(ProductDayLimit.product_id == committed_product)) == 1
+
+
+def test_parallel_payments_cannot_collect_more_than_the_total(db_engine, monkeypatch):
+    from datetime import datetime, time, timezone
+    from uuid import uuid4
+
+    from app.orders.models import Order
+    from app.payments.models import Payment
+    from app.payments.schemas import PaymentIn
+    from app.payments import service as payments_service
+    from app.payments.service import record_payment
+
+    with Session(db_engine) as db:
+        order = Order(
+            code="CONCUR0001", access_token="c" * 43, request_id=uuid4(), status="cho_xac_nhan",
+            delivery_date=date(2099, 3, 1), delivery_time=time(9, 0), recipient_name="A",
+            recipient_phone="0912345678", address="x", card_message="", orderer_name="B",
+            orderer_phone="0908112233", orderer_email="b@x.vn", note="", pay_mode="deposit",
+            items_total=650000, shipping_fee=30000, total=680000, deposit_amount=204000,
+            placed_at=datetime(2099, 2, 28, tzinfo=timezone.utc),
+            payment_deadline=datetime(2099, 12, 31, tzinfo=timezone.utc),
+        )
+        db.add(order)
+        db.commit()
+        order_id = order.id
+    both_read = threading.Barrier(2)
+    real_net = payments_service._net
+
+    def slow_net(order):
+        net = real_net(order)
+        try:
+            # Không khóa thì cả hai luồng cùng tới đây với net = 0 trước khi bên nào ghi.
+            both_read.wait(timeout=2)
+        except threading.BrokenBarrierError:
+            pass
+        return net
+
+    monkeypatch.setattr(payments_service, "_net", slow_net)
+    results = []
+
+    def pay():
+        with Session(db_engine) as db:
+            try:
+                data = PaymentIn(request_id=uuid4(), kind="thu", amount=400000, method="tien_mat")
+                record_payment(db, order_id, data, actor_id=None)
+                results.append("ok")
+            except service.Conflict:
+                results.append("rejected")
+
+    try:
+        threads = [threading.Thread(target=pay) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=20)
+        with Session(db_engine) as db:
+            collected = db.scalar(select(func.sum(Payment.amount)).where(Payment.order_id == order_id))
+        assert sorted(results) == ["ok", "rejected"]
+        assert collected == 400000
+    finally:
+        with Session(db_engine) as db:
+            db.execute(delete(Order).where(Order.id == order_id))
+            db.commit()

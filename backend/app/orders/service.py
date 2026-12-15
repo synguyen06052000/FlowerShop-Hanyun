@@ -231,7 +231,7 @@ def can_cancel(order: Order, now: datetime) -> bool:
     return not _is_final(order, now) and has_at_least_24h_before(_delivery_at(order), now)
 
 
-def _record_status(order: Order, status: str, now: datetime, actor: str, actor_id: int | None) -> None:
+def record_status(order: Order, status: str, now: datetime, actor: str, actor_id: int | None) -> None:
     order.history.append(OrderStatusHistory(
         old_status=order.status, new_status=status, changed_at=now, actor=actor, actor_id=actor_id,
     ))
@@ -256,7 +256,7 @@ def cancel_by_customer(db: Session, token: str, user: User | None) -> Order:
         raise Conflict("Đơn này không hủy được nữa.")
     if not has_at_least_24h_before(_delivery_at(order), now):
         raise Conflict("Đã quá hạn hủy đơn (trước giờ giao ít nhất 24 giờ).")
-    _record_status(order, CANCELLED, now, "khach", user.id if user else None)
+    record_status(order, CANCELLED, now, "khach", user.id if user else None)
     db.commit()
     return order
 
@@ -330,7 +330,7 @@ def expire_unpaid_orders(db: Session, now: datetime) -> int:
     )
     orders = list(db.scalars(query))
     for order in orders:
-        _record_status(order, CANCELLED, now, "he_thong", None)
+        record_status(order, CANCELLED, now, "he_thong", None)
     db.commit()
     return len(orders)
 
@@ -355,11 +355,11 @@ def get_order(db: Session, order_id: int) -> Order:
     return order
 
 
-def _expire_if_due(db: Session, order: Order, now: datetime) -> bool:
+def expire_if_due(db: Session, order: Order, now: datetime) -> bool:
     """Ghi đơn quá hạn thành đã hủy, không đợi bộ quét."""
     if order.status != PENDING or order.payment_deadline > now:
         return False
-    _record_status(order, CANCELLED, now, "he_thong", None)
+    record_status(order, CANCELLED, now, "he_thong", None)
     db.commit()
     return True
 
@@ -370,7 +370,7 @@ EXPIRED = "Đơn đã quá hạn thanh toán và được hủy."
 def set_status(db: Session, order_id: int, status: str, actor_id: int) -> Order:
     order = lock_order(db, get_order(db, order_id))
     now = now_vn()
-    if _expire_if_due(db, order, now):
+    if expire_if_due(db, order, now):
         if status == CANCELLED:
             return order
         raise Conflict(EXPIRED)
@@ -380,14 +380,14 @@ def set_status(db: Session, order_id: int, status: str, actor_id: int) -> Order:
         raise Conflict("Đơn đã hủy, không đổi trạng thái được.")
     if status == PENDING:
         raise Conflict("Không chuyển đơn về Chờ xác nhận được.")
-    _record_status(order, status, now, "admin", actor_id)
+    record_status(order, status, now, "admin", actor_id)
     db.commit()
     return order
 
 
 def set_shipping_fee(db: Session, order_id: int, shipping_fee: int) -> Order:
     order = lock_order(db, get_order(db, order_id))
-    if _expire_if_due(db, order, now_vn()):
+    if expire_if_due(db, order, now_vn()):
         raise Conflict(EXPIRED)
     if order.status == CANCELLED:
         raise Conflict("Đơn đã hủy, không sửa được.")
