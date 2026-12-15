@@ -147,6 +147,17 @@ Spec: [backend-payments-design](superpowers/specs/2026-12-15-backend-payments-de
 
 Việc để lại: giao diện admin cho sổ (ghi thu/hoàn, xem sổ), giao diện khách hiển thị đã thu/còn lại, cờ "ghi nhầm" cho dòng sổ, báo cáo dùng sổ (Backend 6), danh sách đơn lọc theo trạng thái thanh toán, đơn cũ trước khi có sổ (xác nhận thủ công) vẫn hiện "chưa thanh toán".
 
+## Giao diện admin cho sổ thanh toán
+
+Spec: [admin-payments-ui-design](superpowers/specs/2026-12-15-admin-payments-ui-design.md).
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Dữ liệu `payment` và cột "Thanh toán" | Chưa làm |
+| 2 | Phần "Thanh toán" trong ngăn chi tiết | Chưa làm |
+| 3 | Form ghi thu/hoàn | Chưa làm |
+| 4 | Chạy thử thật và tài liệu | Chưa làm |
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
