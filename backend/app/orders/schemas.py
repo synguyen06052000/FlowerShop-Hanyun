@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Fie
 from app.auth.schemas import Email
 from app.auth.security import normalize_phone
 from app.catalog.schemas import DbId, SizeCode, text
+from app.payments.schemas import PaymentSummaryOut
 from app.shop.schemas import BankOut, Hour, ShippingFee
 
 
@@ -115,6 +116,7 @@ class OrderOut(BaseModel):
     bank: BankOut
     can_cancel: bool
     timeline: list[TimelineEntry]
+    payment: PaymentSummaryOut
 
 
 class StatusIn(_Body):

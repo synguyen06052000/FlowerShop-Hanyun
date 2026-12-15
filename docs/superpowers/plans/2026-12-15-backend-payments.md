@@ -103,15 +103,15 @@
 - Consumes: `summarize`, `PaymentSummaryOut` (Task 1, 2).
 - Produces: mọi đơn trả về (khách tra cứu, `by-token`, `/me/orders`, đơn admin danh sách và chi tiết) có `payment: {total, paid, refunded, outstanding, refund_due, status}`.
 
-- [ ] **Step 1: Viết test** (`test_order_payment_summary.py`):
+- [x] **Step 1: Viết test** (`test_order_payment_summary.py`):
   - đơn mới đặt: `payment == {total: 680000, paid: 0, refunded: 0, outstanding: 680000, refund_due: 0, status: "chua_thanh_toan"}` ở `by-token`, `lookup`, `/me/orders` và admin chi tiết;
   - sau khi admin thu cọc: khách đọc lại `by-token` thấy `paid=204000`, `status="da_dat_coc"`, nhưng **không** có khóa `entries`/`ledger` trong JSON;
   - đơn đã hủy có thu: `outstanding=0`, `refund_due=204000` ở cả đơn khách và đơn admin;
   - danh sách admin 25 đơn: số câu SQL không tăng theo số đơn (dùng sự kiện `before_cursor_execute` đếm, so sánh 5 đơn với 25 đơn, chênh lệch tối đa 0).
-- [ ] **Step 2: Chạy, thấy FAIL** (thiếu `payment`).
-- [ ] **Step 3: Cài đặt** theo Interfaces; `cancelled` lấy từ `order.status == "da_huy"`.
-- [ ] **Step 4: Chạy lại, PASS**; `uv run pytest -q` toàn bộ xanh (kể cả test đơn cũ: nếu có test so sánh nguyên JSON đơn thì cập nhật thêm khóa `payment`, ghi vào ledger tiến độ).
-- [ ] **Step 5:** TIEN-DO, commit `feat: payment summary on orders`.
+- [x] **Step 2: Chạy, thấy FAIL** (thiếu `payment`).
+- [x] **Step 3: Cài đặt** theo Interfaces; `cancelled` lấy từ `order.status == "da_huy"`.
+- [x] **Step 4: Chạy lại, PASS**; `uv run pytest -q` toàn bộ xanh (kể cả test đơn cũ: nếu có test so sánh nguyên JSON đơn thì cập nhật thêm khóa `payment`, ghi vào ledger tiến độ).
+- [x] **Step 5:** TIEN-DO, commit `feat: payment summary on orders`.
 
 ### Task 4: Chạy thử thật và tài liệu
 

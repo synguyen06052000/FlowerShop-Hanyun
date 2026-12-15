@@ -1,5 +1,3 @@
-from dataclasses import asdict
-
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -7,25 +5,12 @@ from sqlalchemy.orm import Session
 from app.catalog.service import Conflict
 from app.core.shop_time import SHOP_TZ
 from app.orders import service as orders
-from app.orders.models import CANCELLED, PENDING, Order
+from app.orders.models import PENDING, Order
 from app.payments.models import HOAN, THU, Payment
-from app.payments.rules import PaymentSummary, summarize
-from app.payments.schemas import LedgerOut, PaymentEntryOut, PaymentIn, PaymentSummaryOut
+from app.payments.schemas import LedgerOut, PaymentEntryOut, PaymentIn
+from app.payments.summary import summary_out
 
 REUSED = "Mã yêu cầu này đã dùng cho đơn khác."
-
-
-def summary_of(order: Order) -> PaymentSummary:
-    return summarize(
-        total=order.total,
-        deposit=order.deposit_amount,
-        cancelled=order.status == CANCELLED,
-        entries=[(p.kind, p.amount) for p in order.payments],
-    )
-
-
-def summary_out(order: Order) -> PaymentSummaryOut:
-    return PaymentSummaryOut(**asdict(summary_of(order)))
 
 
 def _ledger(order: Order) -> LedgerOut:

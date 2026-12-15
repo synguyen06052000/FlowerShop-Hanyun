@@ -31,6 +31,7 @@ from app.orders.schemas import (
     TimelineEntry,
     TotalsOut,
 )
+from app.payments.summary import summary_out
 from app.shop.schemas import BankOut
 from app.shop.service import get_effective_day, get_settings_row
 
@@ -210,7 +211,7 @@ def lookup(db: Session, code: str, contact: str) -> Order:
 def user_orders(db: Session, user: User) -> list[Order]:
     query = (
         select(Order)
-        .options(selectinload(Order.lines), selectinload(Order.history))
+        .options(selectinload(Order.lines), selectinload(Order.history), selectinload(Order.payments))
         .where(Order.user_id == user.id)
         .order_by(Order.placed_at.desc(), Order.id.desc())
     )
@@ -313,6 +314,7 @@ def order_fields(db: Session, order: Order) -> dict:
         ),
         "can_cancel": can_cancel(order, now_vn()),
         "timeline": _timeline(order),
+        "payment": summary_out(order),
     }
 
 
@@ -339,7 +341,7 @@ def expire_unpaid_orders(db: Session, now: datetime) -> int:
 
 
 def list_orders(db: Session, d: date | None, status: str | None, limit: int, offset: int) -> list[Order]:
-    query = select(Order).options(selectinload(Order.lines), selectinload(Order.history))
+    query = select(Order).options(selectinload(Order.lines), selectinload(Order.history), selectinload(Order.payments))
     if d is not None:
         query = query.where(Order.delivery_date == d)
     if status is not None:
