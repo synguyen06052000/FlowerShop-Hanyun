@@ -43,11 +43,11 @@
   - `getLedger(orderId: number): Promise<Ledger>`; `recordPayment(orderId: number, input: { requestId: string; kind; amount: number; method; note: string }): Promise<Ledger>`.
   - `AdminOrder.payment: PaymentSummary`.
 
-- [ ] **Step 1: Test `payments.test.ts`** (fetch giả): `getLedger` map `refund_due`→`refundDue`, `recorded_at`→`recordedAt`; `recordPayment` gửi `POST` body đúng khóa snake_case (`request_id`, `kind`, `amount`, `method`, `note`).
-- [ ] **Step 2: Test danh sách** (`orders.test.tsx`): dòng đơn có nhãn "Chưa thanh toán"; đơn `status: "da_huy"` với `payment.refund_due = 399000` có nhãn "Cần hoàn 399.000đ"; đơn `payment.status = "da_dat_coc"` có nhãn "Đã đặt cọc" và không có "Cần hoàn".
-- [ ] **Step 3: Chạy, thấy FAIL** — `npx vitest run src/admin`.
-- [ ] **Step 4: Cài đặt** theo Interfaces; `toOrder` map `payment`; thêm cột vào `OrdersPage`.
-- [ ] **Step 5: Chạy lại PASS**, `npx tsc -b`. TIEN-DO, commit `feat: admin payment summary in order list`.
+- [x] **Step 1: Test `payments.test.ts`** (fetch giả): `getLedger` map `refund_due`→`refundDue`, `recorded_at`→`recordedAt`; `recordPayment` gửi `POST` body đúng khóa snake_case (`request_id`, `kind`, `amount`, `method`, `note`).
+- [x] **Step 2: Test danh sách** (`orders.test.tsx`): dòng đơn có nhãn "Chưa thanh toán"; đơn `status: "da_huy"` với `payment.refund_due = 399000` có nhãn "Cần hoàn 399.000đ"; đơn `payment.status = "da_dat_coc"` có nhãn "Đã đặt cọc" và không có "Cần hoàn".
+- [x] **Step 3: Chạy, thấy FAIL** — `npx vitest run src/admin`.
+- [x] **Step 4: Cài đặt** theo Interfaces; `toOrder` map `payment`; thêm cột vào `OrdersPage`.
+- [x] **Step 5: Chạy lại PASS**, `npx tsc -b`. TIEN-DO, commit `feat: admin payment summary in order list`.
 
 ### Task 2: Phần "Thanh toán" trong ngăn chi tiết
 

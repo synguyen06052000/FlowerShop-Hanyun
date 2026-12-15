@@ -1,4 +1,5 @@
 import { apiFetch } from "@/shared/api/client";
+import { toSummary, type ApiSummary, type PaymentSummary } from "./payments";
 
 export const STATUS_LABEL: Record<string, string> = {
   cho_xac_nhan: "Chờ xác nhận",
@@ -22,6 +23,7 @@ export type AdminOrder = {
   totals: { itemsTotal: number; shippingFee: number; total: number; depositAmount: number };
   payMode: "deposit" | "full";
   payNow: number;
+  payment: PaymentSummary;
   history: { oldStatus: string | null; newStatus: string; changedAt: string; actor: string }[];
 };
 
@@ -38,6 +40,7 @@ type ApiOrder = {
   totals: { items_total: number; shipping_fee: number; total: number; deposit_amount: number };
   pay_mode: "deposit" | "full";
   pay_now: number;
+  payment: ApiSummary;
   history: { old_status: string | null; new_status: string; changed_at: string; actor: string }[];
 };
 
@@ -59,6 +62,7 @@ const toOrder = (o: ApiOrder): AdminOrder => ({
   },
   payMode: o.pay_mode,
   payNow: o.pay_now,
+  payment: toSummary(o.payment),
   history: o.history.map((h) => ({ oldStatus: h.old_status, newStatus: h.new_status, changedAt: h.changed_at, actor: h.actor })),
 });
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { formatVnd } from "@/shared/format";
 import { describeError } from "../api/errors";
 import { listOrders, STATUS_LABEL, type AdminOrder } from "../api/orders";
+import { PAYMENT_LABEL } from "../api/payments";
 import { dmy } from "../format";
 import OrderDrawer from "./OrderDrawer";
 
@@ -73,6 +74,15 @@ export default function OrdersPage() {
           { title: "Người nhận", render: (_, o: AdminOrder) => o.delivery.name },
           { title: "Tổng", render: (_, o: AdminOrder) => formatVnd(o.totals.total) },
           { title: "Trạng thái", render: (_, o: AdminOrder) => <Tag>{STATUS_LABEL[o.status]}</Tag> },
+          {
+            title: "Thanh toán",
+            render: (_, o: AdminOrder) => (
+              <Space size={4} wrap>
+                <Tag>{PAYMENT_LABEL[o.payment.status] ?? o.payment.status}</Tag>
+                {o.payment.refundDue > 0 && <Tag color="red">{`Cần hoàn ${formatVnd(o.payment.refundDue)}`}</Tag>}
+              </Space>
+            ),
+          },
         ]}
       />
       <Space>

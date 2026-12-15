@@ -18,6 +18,7 @@ const order = (over: Record<string, unknown> = {}) => ({
   token: "secret-token",
   timeline: [],
   can_cancel: true,
+  payment: { total: 1330000, paid: 0, refunded: 0, outstanding: 1330000, refund_due: 0, status: "chua_thanh_toan" },
   history: [{ old_status: null, new_status: "cho_xac_nhan", changed_at: "2099-02-10T10:00:00+07:00", actor: "khach", actor_id: null }],
   ...over,
 });
@@ -33,6 +34,20 @@ test("lists orders with what the shop needs at a glance", async () => {
   expect(row).toHaveTextContent("Minh Anh");
   expect(row).toHaveTextContent("1.330.000đ");
   expect(row).toHaveTextContent("Chờ xác nhận");
+});
+
+test("the list shows the payment status and flags refunds that are due", async () => {
+  setup([
+    order({ id: 1, code: "HY0001" }),
+    order({ id: 2, code: "HY0002", payment: { total: 1330000, paid: 399000, refunded: 0, outstanding: 931000, refund_due: 0, status: "da_dat_coc" } }),
+    order({ id: 3, code: "HY0003", status: "da_huy", payment: { total: 1330000, paid: 399000, refunded: 0, outstanding: 0, refund_due: 399000, status: "da_dat_coc" } }),
+  ]);
+  renderAdmin("/admin/don-hang");
+  const row = async (code: string) => (await screen.findByRole("button", { name: code })).closest("tr")!;
+  expect(await row("HY0001")).toHaveTextContent("Chưa thanh toán");
+  expect(await row("HY0002")).toHaveTextContent("Đã đặt cọc");
+  expect(await row("HY0002")).not.toHaveTextContent("Cần hoàn");
+  expect(await row("HY0003")).toHaveTextContent("Cần hoàn 399.000đ");
 });
 
 test("shows the Vietnamese empty state (Ant Design locale)", async () => {
