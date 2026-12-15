@@ -81,7 +81,7 @@ const SEEDS: Seed[] = [
 // Thứ tự trong bảng: bán chạy giảm dần, ngày tạo tăng dần.
 export const PRODUCTS: Product[] = SEEDS.map((seed, index) => ({
   ...seed,
-  id: seed.slug,
+  id: String(index + 1),
   createdAt: `2026-0${index + 1}-01`,
   soldCount: (SEEDS.length - index) * 10,
   dailyLimit: seed.dailyLimit ?? 5,

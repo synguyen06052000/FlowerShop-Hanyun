@@ -9,7 +9,7 @@ import { cartCount, removeFromCart, resolveCart, setQty, useCart, type CartLine 
 import { useProducts } from "@/shared/catalog/queries";
 import { overDailyLimit } from "@/shared/checkout/validation";
 import { formatVnd } from "@/shared/format";
-import { SHOP } from "@/shared/shop/api";
+import { useShopConfig } from "@/shared/shop/queries";
 
 export default function CartPage() {
   const items = useCart();
@@ -39,6 +39,15 @@ function Cart({ lines }: { lines: CartLine[] }) {
     );
   }
 
+  return <CartBody lines={lines} />;
+}
+
+function CartBody({ lines }: { lines: CartLine[] }) {
+  const config = useShopConfig();
+  return <QueryState query={config}>{({ shippingFee }) => <CartDetail lines={lines} shippingFee={shippingFee} />}</QueryState>;
+}
+
+function CartDetail({ lines, shippingFee }: { lines: CartLine[]; shippingFee: number }) {
   const over = overDailyLimit(lines);
 
   return (
@@ -88,7 +97,7 @@ function Cart({ lines }: { lines: CartLine[] }) {
         </ul>
       </section>
       <div className="lg:col-span-5">
-        <OrderSummary lines={lines} shippingFee={SHOP.shippingFee}>
+        <OrderSummary lines={lines} shippingFee={shippingFee}>
           <Link to="/dat-hang/giao-hang" className={btnPrimary}>
             Tiếp tục
             <ArrowRight className="size-4" aria-hidden />

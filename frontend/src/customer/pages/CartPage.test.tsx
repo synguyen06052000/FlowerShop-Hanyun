@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { addToCart, clearCart } from "@/shared/cart/cart";
+import { installFakeApi } from "@/test/fakeApi";
 import { renderApp } from "@/test/renderApp";
 
 beforeEach(() => {
@@ -8,8 +9,8 @@ beforeEach(() => {
 });
 
 const fill = () => {
-  addToCart({ productId: "hong-pastel-ban-mai", sizeId: "vua", qty: 1 });
-  addToCart({ productId: "tulip-phan-ha-lan", sizeId: "nho", qty: 1 });
+  addToCart({ productId: "1", sizeId: "vua", qty: 1 });
+  addToCart({ productId: "2", sizeId: "nho", qty: 1 });
 };
 const summary = () => screen.getByRole("region", { name: "Tóm tắt đơn" });
 
@@ -39,4 +40,12 @@ test("step 1 of 4: later steps are not clickable, continue goes to delivery", as
   expect(within(progress).queryByRole("link")).not.toBeInTheDocument();
   expect(screen.getByText("Bước 1/4 · Giỏ hàng")).toBeInTheDocument();
   expect(await screen.findByRole("link", { name: "Tiếp tục" })).toHaveAttribute("href", "/dat-hang/giao-hang");
+});
+
+test("the fee comes from the server: a failed config shows a retry, not a guessed fee", async () => {
+  fill();
+  installFakeApi({ failing: "/shop/config" });
+  renderApp("/gio-hang");
+  expect(await screen.findByRole("button", { name: "Thử lại" })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Tóm tắt đơn" })).not.toBeInTheDocument();
 });

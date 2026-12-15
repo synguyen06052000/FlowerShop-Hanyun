@@ -45,7 +45,7 @@ test("favorite is saved and still pressed after reload", async () => {
   const [heart] = await screen.findAllByRole("button", { name: "Lưu vào yêu thích" });
   await first.user.click(heart);
   expect(screen.getByRole("button", { name: "Bỏ yêu thích" })).toHaveAttribute("aria-pressed", "true");
-  expect(getGuestFavorites()).toEqual(["hong-pastel-ban-mai"]);
+  expect(getGuestFavorites()).toEqual(["1"]);
   first.unmount();
   renderApp("/");
   expect(await screen.findByRole("button", { name: "Bỏ yêu thích" })).toBeInTheDocument();

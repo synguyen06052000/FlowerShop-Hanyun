@@ -9,16 +9,16 @@ import QueryState from "@/customer/components/QueryState";
 import CheckoutLayout from "@/customer/layout/CheckoutLayout";
 import OrderSummary, { SummaryRow } from "@/customer/layout/OrderSummary";
 import { btnOutline, btnPrimary, card, field } from "@/customer/styles";
-import { cartCount, clearCart, resolveCart, useCart, type CartItem, type CartLine } from "@/shared/cart/cart";
+import { cartCount, clearCart, resolveCart, useCart, type CartLine } from "@/shared/cart/cart";
 import { getDailyLimits } from "@/shared/catalog/api";
 import { useProducts } from "@/shared/catalog/queries";
 import { draftStore, type DeliveryDraft, type OrdererDraft } from "@/shared/checkout/draft";
 import { orderTotals } from "@/shared/checkout/pricing";
 import { checkSchedule, deliverySchema, ordererSchema } from "@/shared/checkout/validation";
 import { formatVnd } from "@/shared/format";
-import { createOrder, OrderRejectedError } from "@/shared/orders/api";
-import { SHOP } from "@/shared/shop/api";
-import { useFullDates } from "@/shared/shop/queries";
+import { createOrder, newRequestId, OrderRejectedError } from "@/shared/orders/api";
+import type { ShopConfig } from "@/shared/shop/api";
+import { useFullDates, useShopConfig } from "@/shared/shop/queries";
 import { shopTime } from "@/shared/time/shopTime";
 
 const DELIVERY_PATH = "/dat-hang/giao-hang";
@@ -28,6 +28,7 @@ export default function PaymentPage() {
   const items = useCart();
   const products = useProducts();
   const fullDates = useFullDates();
+  const config = useShopConfig();
   const count = products.data ? cartCount(resolveCart(items, products.data)) : 0;
 
   return (
@@ -39,8 +40,12 @@ export default function PaymentPage() {
     >
       <QueryState query={products}>
         {(list) => (
-          <QueryState query={fullDates}>
-            {(full) => <PaymentForm items={items} lines={resolveCart(items, list)} fullDates={full} />}
+          <QueryState query={config}>
+            {(shop) => (
+              <QueryState query={fullDates}>
+                {(full) => <PaymentForm lines={resolveCart(items, list)} fullDates={full} shop={shop} />}
+              </QueryState>
+            )}
           </QueryState>
         )}
       </QueryState>
@@ -48,14 +53,16 @@ export default function PaymentPage() {
   );
 }
 
-type Props = { items: CartItem[]; lines: CartLine[]; fullDates: string[] };
+type Props = { lines: CartLine[]; fullDates: string[]; shop: ShopConfig };
 
-function PaymentForm({ items, lines, fullDates }: Props) {
+function PaymentForm({ lines, fullDates, shop }: Props) {
   const navigate = useNavigate();
   const draft = useSyncExternalStore(draftStore.subscribe, draftStore.get);
   const delivery = deliverySchema.safeParse(draft.delivery);
   // Đang đặt hoặc đã đặt xong: không đặt lần nữa, không để guard đẩy về bước trước.
   const placing = useRef(false);
+  // Một mã cho cả trang: bấm lại hoặc gửi lại sau lỗi mạng thì server trả đơn cũ thay vì tạo thêm.
+  const requestId = useRef(newRequestId());
 
   const {
     register,
@@ -88,7 +95,7 @@ function PaymentForm({ items, lines, fullDates }: Props) {
     void getDailyLimits(date).then(
       (limits) => {
         if (left || placing.current) return;
-        const context = { lines, hours: SHOP.deliveryHours, fullDates, now: shopTime(), limits };
+        const context = { lines, hours: shop.deliveryHours, fullDates, now: shopTime(), limits };
         const problem = checkSchedule(date, time, context);
         if (problem) sendBack(problem.message);
       },
@@ -103,7 +110,7 @@ function PaymentForm({ items, lines, fullDates }: Props) {
     mutationFn: createOrder,
     onSuccess: async (placed) => {
       // Điều hướng trước rồi mới xóa, để guard giỏ trống không đẩy về bước 1.
-      await navigate(`/dat-hang/thanh-cong/${placed.code}`, { replace: true });
+      await navigate(`/dat-hang/thanh-cong/${placed.token}`, { replace: true });
       clearCart();
       draftStore.set({ delivery: {}, orderer: {} });
     },
@@ -121,7 +128,13 @@ function PaymentForm({ items, lines, fullDates }: Props) {
   const onSubmit = handleSubmit((orderer) => {
     if (placing.current || !delivery.success) return;
     placing.current = true;
-    order.mutate({ items, delivery: delivery.data, orderer });
+    order.mutate({
+      requestId: requestId.current,
+      lines,
+      delivery: delivery.data,
+      orderer,
+      expectedTotal: orderTotals(lines, shop.shippingFee).total,
+    });
   });
 
   const input = (name: keyof OrdererDraft) => ({
@@ -131,7 +144,7 @@ function PaymentForm({ items, lines, fullDates }: Props) {
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
     ...register(name),
   });
-  const totals = orderTotals(lines, SHOP.shippingFee);
+  const totals = orderTotals(lines, shop.shippingFee);
   const payNow = watch("payMode") === "full" ? totals.total : totals.deposit;
 
   return (
@@ -180,7 +193,7 @@ function PaymentForm({ items, lines, fullDates }: Props) {
       <div className="lg:col-span-5">
         <OrderSummary
           lines={lines}
-          shippingFee={SHOP.shippingFee}
+          shippingFee={shop.shippingFee}
           extra={<SummaryRow label="Cần chuyển khoản ngay" value={formatVnd(payNow)} className="font-semibold text-link" />}
         >
           {order.isError && !(order.error instanceof OrderRejectedError) && (

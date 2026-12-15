@@ -14,17 +14,17 @@ import { getDailyLimits } from "@/shared/catalog/api";
 import { useProducts } from "@/shared/catalog/queries";
 import { clearRejection, draftStore, type DeliveryDraft } from "@/shared/checkout/draft";
 import { checkSchedule, deliverySchema } from "@/shared/checkout/validation";
-import { SHOP } from "@/shared/shop/api";
-import { useFullDates } from "@/shared/shop/queries";
+import type { DailyHours } from "@/shared/time/orderRules";
+import { useFullDates, useShopConfig } from "@/shared/shop/queries";
 import { shopTime } from "@/shared/time/shopTime";
 
-const range = `${SHOP.deliveryHours.open} – ${SHOP.deliveryHours.close}`;
 const EMPTY: DeliveryDraft = { date: "", time: "", name: "", phone: "", address: "", card: "" };
 
 export default function DeliveryPage() {
   const items = useCart();
   const products = useProducts();
   const fullDates = useFullDates();
+  const config = useShopConfig();
   const count = products.data ? cartCount(resolveCart(items, products.data)) : undefined;
 
   return (
@@ -32,20 +32,34 @@ export default function DeliveryPage() {
       step={2}
       title="Giao hàng"
       back={{ to: "/gio-hang", label: "Quay lại giỏ hàng" }}
-      subtitle={count ? `${count} bó hoa • Khung giờ giao ${range}` : undefined}
+      subtitle={
+        count && config.data
+          ? `${count} bó hoa • Khung giờ giao ${config.data.deliveryHours.open} – ${config.data.deliveryHours.close}`
+          : undefined
+      }
     >
       <QueryState query={products}>
         {(list) => {
           const lines = resolveCart(items, list);
           if (lines.length === 0) return <Navigate to="/gio-hang" replace />;
-          return <QueryState query={fullDates}>{(full) => <DeliveryForm lines={lines} fullDates={full} />}</QueryState>;
+          return (
+            <QueryState query={config}>
+              {(shop) => (
+                <QueryState query={fullDates}>
+                  {(full) => <DeliveryForm lines={lines} fullDates={full} shippingFee={shop.shippingFee} hours={shop.deliveryHours} />}
+                </QueryState>
+              )}
+            </QueryState>
+          );
         }}
       </QueryState>
     </CheckoutLayout>
   );
 }
 
-function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: string[] }) {
+type FormProps = { lines: CartLine[]; fullDates: string[]; shippingFee: number; hours: DailyHours };
+
+function DeliveryForm({ lines, fullDates, shippingFee, hours }: FormProps) {
   const navigate = useNavigate();
   const { rejection } = useSyncExternalStore(draftStore.subscribe, draftStore.get);
   const {
@@ -81,7 +95,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
     }
     const problem = checkSchedule(values.date, values.time, {
       lines,
-      hours: SHOP.deliveryHours,
+      hours,
       fullDates,
       now: shopTime(),
       limits,
@@ -109,7 +123,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
         <section className={`${card} flex flex-col gap-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <h1 className="text-base font-semibold">Thông tin giao hàng</h1>
-            <span className="text-xs text-muted-foreground">Khung giờ {range}</span>
+            <span className="text-xs text-muted-foreground">Khung giờ {hours.open} – {hours.close}</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field name="date" label="Ngày nhận" error={error("date")} labelOnly>
@@ -117,7 +131,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
                 labelId="date-label"
                 value={watch("date")}
                 onChange={(date) => setValue("date", date, { shouldValidate: isSubmitted })}
-                hours={SHOP.deliveryHours}
+                hours={hours}
                 fullDates={fullDates}
                 now={shopTime()}
                 invalid={Boolean(errors.date)}
@@ -125,7 +139,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
               />
             </Field>
             <Field name="time" label="Giờ nhận" error={error("time")}>
-              <input type="time" min={SHOP.deliveryHours.open} max={SHOP.deliveryHours.close} {...input("time")} />
+              <input type="time" min={hours.open} max={hours.close} {...input("time")} />
             </Field>
             <Field name="name" label="Tên người nhận" error={error("name")}>
               <input type="text" {...input("name")} />
@@ -143,7 +157,7 @@ function DeliveryForm({ lines, fullDates }: { lines: CartLine[]; fullDates: stri
         </section>
       </div>
       <div className="lg:col-span-5">
-        <OrderSummary lines={lines} shippingFee={SHOP.shippingFee}>
+        <OrderSummary lines={lines} shippingFee={shippingFee}>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link to="/gio-hang" className={`${btnOutline} sm:flex-1`}>Quay lại</Link>
             <button type="submit" className={`${btnPrimary} sm:flex-[2]`}>

@@ -1,9 +1,5 @@
-import { getFullDates } from "@/shared/shop/api";
-import { shopTime } from "@/shared/time/shopTime";
 import { installFakeApi } from "@/test/fakeApi";
 import { getDailyLimits, getProduct, listCategories, listProducts, PLACEHOLDER_IMAGE } from "./api";
-
-afterEach(() => vi.useRealTimers());
 
 const row = {
   id: 7,
@@ -20,12 +16,6 @@ const row = {
 };
 const respond = (body: unknown, status = 200) =>
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
-
-test("the third day from today (Vietnam time) is full", async () => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(shopTime("2026-12-14 14:05").toDate());
-  expect(await getFullDates()).toEqual(["2026-12-17"]);
-});
 
 test("maps the API product to the shape the screens use", async () => {
   respond([row]);
@@ -63,9 +53,9 @@ test("unknown product is null, other failures are errors", async () => {
 });
 
 test("reads categories and the limits of one day", async () => {
-  installFakeApi({ limits: { "tulip-phan-ha-lan": 1 } });
+  installFakeApi({ limits: { "2": 1 } });
   expect((await listCategories())[0]).toEqual({ slug: "sinh-nhat", name: "Sinh nhật" });
   const limits = await getDailyLimits("2026-12-20");
-  expect(limits["tulip-phan-ha-lan"]).toBe(1);
-  expect(limits["mau-don-hong-ecuador"]).toBe(2);
+  expect(limits["2"]).toBe(1);
+  expect(limits["6"]).toBe(2);
 });

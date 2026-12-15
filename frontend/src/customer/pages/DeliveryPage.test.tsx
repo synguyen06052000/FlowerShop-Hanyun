@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const fillCart = () => addToCart({ productId: "hong-pastel-ban-mai", sizeId: "vua", qty: 1 });
+const fillCart = () => addToCart({ productId: "1", sizeId: "vua", qty: 1 });
 const dateButton = () => screen.findByRole("button", { name: /Ngày nhận/ });
 const day = (n: number) => screen.getByRole("button", { name: new RegExp(`\\b${n} tháng 12`, "i") });
 

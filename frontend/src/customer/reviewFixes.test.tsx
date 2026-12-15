@@ -20,8 +20,8 @@ afterEach(() => {
 });
 
 const delivery = { date: "2026-12-19", time: "09:00", name: "Minh Anh", phone: "0912345678", address: "42 Lý Tự Trọng", card: "" };
-const rose = (qty: number) => addToCart({ productId: "hong-pastel-ban-mai", sizeId: "vua", qty });
-const ecuador = (qty: number) => addToCart({ productId: "mau-don-hong-ecuador", sizeId: "vua", qty });
+const rose = (qty: number) => addToCart({ productId: "1", sizeId: "vua", qty });
+const ecuador = (qty: number) => addToCart({ productId: "6", sizeId: "vua", qty });
 const day = (n: number) => screen.getByRole("button", { name: new RegExp(`\\b${n} tháng 12`, "i") });
 const tooSoon = "Cần đặt trước ít nhất 24 giờ so với giờ nhận.";
 
@@ -94,7 +94,7 @@ test("the rejection reason is dropped once the schedule passes", async () => {
 test("the rejection reason is dropped when the cart changes, the typed data stays", () => {
   rose(2);
   draftStore.set({ delivery, orderer: {}, rejection: "x" });
-  setQty("hong-pastel-ban-mai", "vua", 1);
+  setQty("1", "vua", 1);
   expect(draftStore.get().rejection).toBeUndefined();
   expect(draftStore.get().delivery).toEqual(delivery);
 });

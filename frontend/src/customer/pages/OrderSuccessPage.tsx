@@ -8,15 +8,15 @@ import { SummaryRow } from "@/customer/layout/OrderSummary";
 import NotFoundPage from "@/customer/pages/NotFoundPage";
 import { btnOutline, btnPrimary, card } from "@/customer/styles";
 import { formatVnd } from "@/shared/format";
-import { getOrder, type Order } from "@/shared/orders/api";
-import { SHOP } from "@/shared/shop/api";
+import { getOrderByToken, type Order } from "@/shared/orders/api";
+import { CONTACT } from "@/shared/shop/api";
 import { shopTime } from "@/shared/time/shopTime";
 
 const stamp = (at: string) => shopTime(at).format("HH:mm [ngày] DD/MM/YYYY");
 
 export default function OrderSuccessPage() {
-  const { maDon = "" } = useParams();
-  const order = useQuery({ queryKey: ["order", maDon], queryFn: () => getOrder(maDon) });
+  const { token = "" } = useParams();
+  const order = useQuery({ queryKey: ["order", token], queryFn: () => getOrderByToken(token) });
 
   if (order.data === null) return <NotFoundPage />;
 
@@ -52,7 +52,7 @@ function Success({ order }: { order: Order }) {
   const remaining = useRemaining(order.paymentDeadline);
   const expired = remaining === 0;
   const { delivery, orderer, totals } = order;
-  const deposit = orderer.payMode === "deposit";
+  const deposit = order.payMode === "deposit";
   const quantity = order.lines.reduce((sum, line) => sum + line.qty, 0);
 
   return (
@@ -86,7 +86,7 @@ function Success({ order }: { order: Order }) {
             <h2 className="text-base font-semibold text-destructive">Đơn đã hết hạn thanh toán</h2>
             <p className="text-sm text-muted-foreground">
               Hạn thanh toán là {stamp(order.paymentDeadline)}. Vui lòng đặt lại đơn mới hoặc liên hệ tiệm qua{" "}
-              {SHOP.hotline}.
+              {CONTACT.hotline}.
             </p>
             <Link to="/mau-hoa" className={btnPrimary}>Chọn mẫu hoa</Link>
           </section>
@@ -119,7 +119,7 @@ function Success({ order }: { order: Order }) {
             </span>
           </div>
           <div className="flex flex-col gap-2">
-            <Link to={`/don-hang/${order.code}`} className={btnPrimary}>Xem chi tiết & theo dõi đơn</Link>
+            <Link to={`/don-hang/${order.token}`} className={btnPrimary}>Xem chi tiết & theo dõi đơn</Link>
             <Link to="/" className={btnOutline}>Quay về trang chủ Hanyun</Link>
           </div>
         </section>
@@ -130,7 +130,7 @@ function Success({ order }: { order: Order }) {
 
 function Transfer({ order }: { order: Order }) {
   const [copied, setCopied] = useState("");
-  const { bank } = SHOP;
+  const { bank } = order;
 
   // Trình duyệt có thể không cho ghi clipboard (http, bị chặn): khách vẫn tự chép được.
   async function copy(key: string, text: string) {
@@ -148,7 +148,7 @@ function Transfer({ order }: { order: Order }) {
     { key: "holder", label: "Chủ tài khoản", value: bank.accountHolder },
     {
       key: "amount",
-      label: order.orderer.payMode === "deposit" ? "Số tiền cần chuyển (Cọc 30%)" : "Số tiền cần chuyển (đủ 100%)",
+      label: order.payMode === "deposit" ? "Số tiền cần chuyển (Cọc 30%)" : "Số tiền cần chuyển (đủ 100%)",
       value: formatVnd(order.payNow),
       copy: String(order.payNow),
       name: "số tiền",
@@ -162,9 +162,6 @@ function Transfer({ order }: { order: Order }) {
         <h2 className="text-base font-semibold">Thông tin chuyển khoản ngân hàng</h2>
         <span className="rounded-full bg-warning-container px-3 py-1 text-xs font-medium">Chờ thanh toán</span>
       </div>
-      <p className="rounded-lg border border-destructive px-3 py-2 text-sm font-medium text-destructive">
-        Dữ liệu mẫu — đừng chuyển tiền
-      </p>
       {rows.map((row) => (
         <div key={row.key} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2">
           <div className="flex min-w-0 flex-col">

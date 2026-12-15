@@ -17,6 +17,12 @@ test("deposit is rounded to whole dong", () => {
   expect(orderTotals([line(333_335)], 0).deposit).toBe(100_001);
 });
 
+test("deposit matches the server: integer rounding, half rounds up", () => {
+  expect(orderTotals([line(25)], 0).deposit).toBe(8); // 7,5
+  expect(orderTotals([line(15)], 0).deposit).toBe(5); // 4,5
+  expect(orderTotals([line(14)], 0).deposit).toBe(4); // 4,2
+});
+
 test("empty cart costs nothing, not even shipping", () => {
   expect(orderTotals([], 30_000).total).toBe(0);
 });

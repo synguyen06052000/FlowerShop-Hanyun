@@ -52,5 +52,5 @@
 
 ### Task 4: Chạy thử thật và tài liệu
 
-- [x] **Step 1:** Chạy backend (database tạm) + `npm run dev`, nạp mẫu, nhập tài khoản ngân hàng, đặt một đơn trên trình duyệt 1280px và 360px, kiểm tra đơn trong database và trang chuyển khoản.
-- [x] **Step 2:** `npm run check:split`, cập nhật `frontend/README.md`, `docs/TIEN-DO.md`. Commit `docs: customer UI places real orders`.
+- [ ] **Step 1:** Chạy backend (database tạm) + `npm run dev`, nạp mẫu, nhập tài khoản ngân hàng, đặt một đơn trên trình duyệt 1280px và 360px, kiểm tra đơn trong database và trang chuyển khoản.
+- [ ] **Step 2:** `npm run check:split`, cập nhật `frontend/README.md`, `docs/TIEN-DO.md`. Commit `docs: customer UI places real orders`.

@@ -10,7 +10,7 @@ import { addToCart, MAX_QTY } from "@/shared/cart/cart";
 import { useCategories, useProduct } from "@/shared/catalog/queries";
 import type { Product, Size } from "@/shared/catalog/types";
 import { formatVnd } from "@/shared/format";
-import { SHOP } from "@/shared/shop/api";
+import { useShop } from "@/shared/shop/queries";
 import NotFoundPage from "./NotFoundPage";
 
 export default function ProductDetailPage() {
@@ -32,7 +32,7 @@ function Detail({ product }: { product: Product }) {
   // số bó vừa thêm được; null khi chưa bấm
   const [added, setAdded] = useState<number | null>(null);
   const size = product.sizes.find((s) => s.id === sizeId) ?? product.sizes[0];
-  const { open, close } = SHOP.deliveryHours;
+  const { open, close } = useShop().deliveryHours;
 
   return (
     <div className={cn(container, "flex flex-col gap-4 py-4")}>

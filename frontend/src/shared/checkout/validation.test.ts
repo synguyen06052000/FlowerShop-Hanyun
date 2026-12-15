@@ -8,7 +8,7 @@ const now = shopTime("2026-12-14 14:05");
 const fullDates = ["2026-12-17"];
 
 const ok = () => ({
-  lines: resolveCart([{ productId: "hong-pastel-ban-mai", sizeId: "vua", qty: 1 }], products),
+  lines: resolveCart([{ productId: "1", sizeId: "vua", qty: 1 }], products),
   hours,
   fullDates,
   now,
@@ -31,8 +31,8 @@ test("checks delivery hours first, then the 24h lead time, then shop capacity", 
 test("adds up every size of one product against its daily limit", () => {
   const lines = resolveCart(
     [
-      { productId: "mau-don-hong-ecuador", sizeId: "vua", qty: 2 },
-      { productId: "mau-don-hong-ecuador", sizeId: "lon", qty: 1 },
+      { productId: "6", sizeId: "vua", qty: 2 },
+      { productId: "6", sizeId: "lon", qty: 1 },
     ],
     products,
   );
@@ -78,11 +78,11 @@ test("orderer needs a valid email; the note is optional", () => {
 });
 
 test("the limit set for that day replaces the usual one", () => {
-  const lines = resolveCart([{ productId: "mau-don-hong-ecuador", sizeId: "vua", qty: 3 }], products);
+  const lines = resolveCart([{ productId: "6", sizeId: "vua", qty: 3 }], products);
   const check = (limits: Record<string, number>) =>
     checkSchedule("2026-12-16", "09:00", { ...ok(), lines, limits });
-  expect(check({ "mau-don-hong-ecuador": 10 })).toBeNull();
-  expect(check({ "mau-don-hong-ecuador": 0 })).toEqual({
+  expect(check({ "6": 10 })).toBeNull();
+  expect(check({ "6": 0 })).toEqual({
     field: "date",
     message: "Bó Mẫu Đơn & Hồng Ecuador không nhận đặt trong ngày này, vui lòng chọn ngày khác.",
   });

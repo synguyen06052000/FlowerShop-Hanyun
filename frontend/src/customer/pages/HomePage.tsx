@@ -6,7 +6,7 @@ import { btnAccent, btnOutline, btnPrimary, container } from "@/customer/styles"
 import { cn } from "@/lib/utils";
 import { applyFilter } from "@/shared/catalog/filter";
 import { useProducts } from "@/shared/catalog/queries";
-import { SHOP } from "@/shared/shop/api";
+import { useShop } from "@/shared/shop/queries";
 
 const FEATURED = [
   { slug: "sinh-nhat", name: "Sinh nhật", Icon: Cake },
@@ -19,8 +19,9 @@ const sectionTitle = "font-heading text-2xl font-semibold lg:text-3xl";
 
 export default function HomePage() {
   const products = useProducts();
-  const { open, close } = SHOP.deliveryHours;
-  const phone = SHOP.hotline.replace(/\s/g, "");
+  const shop = useShop();
+  const { open, close } = shop.deliveryHours;
+  const phone = shop.hotline.replace(/\s/g, "");
 
   return (
     <div className="flex flex-col gap-8 pb-8">
@@ -102,18 +103,18 @@ export default function HomePage() {
           <div className="flex max-w-prose flex-col gap-2 text-sm text-muted-foreground">
             <h2 className="font-heading text-xl font-semibold text-foreground">Tiệm hoa Hanyun — Đặt trước &amp; Tư vấn</h2>
             <p>
-              <strong className="text-foreground">Địa chỉ cửa hàng:</strong> {SHOP.address}
+              <strong className="text-foreground">Địa chỉ cửa hàng:</strong> {shop.address}
             </p>
             <p>
               <strong className="text-foreground">Giờ làm việc &amp; giao hoa:</strong>{" "}
               <span className="tabular-nums">{open} – {close}</span> mỗi ngày (giờ Việt Nam) • Email:{" "}
-              <span className="font-mono text-xs">{SHOP.email}</span>
+              <span className="font-mono text-xs">{shop.email}</span>
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <a href={`tel:${phone}`} className={btnOutline}>
               <Phone className="size-4 text-link" aria-hidden />
-              <span className="tabular-nums">{SHOP.hotline}</span>
+              <span className="tabular-nums">{shop.hotline}</span>
             </a>
             <a href={`https://zalo.me/${phone}`} target="_blank" rel="noreferrer" className={btnPrimary}>
               <MessageCircle className="size-4" aria-hidden />

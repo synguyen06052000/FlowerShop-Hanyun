@@ -56,7 +56,7 @@ export const pages: RouteObject[] = [
       { path: "/gio-hang", element: <CartPage /> },
       { path: "/dat-hang/giao-hang", element: <DeliveryPage /> },
       { path: "/dat-hang/thanh-toan", element: <PaymentPage /> },
-      { path: "/dat-hang/thanh-cong/:maDon", element: <OrderSuccessPage /> },
+      { path: "/dat-hang/thanh-cong/:token", element: <OrderSuccessPage /> },
     ],
   },
 ];

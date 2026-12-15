@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { PRODUCTS } from "@/test/mockCatalog";
 import { addToCart, cartCount, clearCart, removeFromCart, resolveCart, setQty, useCart } from "./cart";
 
-const A = "hong-pastel-ban-mai";
+const A = "1";
 const KEY = "flowershop.cart";
 
 beforeEach(() => localStorage.clear());

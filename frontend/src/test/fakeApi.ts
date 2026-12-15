@@ -1,4 +1,6 @@
 import type { Product } from "@/shared/catalog/types";
+import { paymentDeadline } from "@/shared/time/orderRules";
+import { shopTime } from "@/shared/time/shopTime";
 import { CATEGORIES, PRODUCTS } from "./mockCatalog";
 
 type Options = {
@@ -7,7 +9,13 @@ type Options = {
   limits?: Record<string, number>;
   /** đường dẫn chứa chuỗi này trả 500 */
   failing?: string;
+  /** ngày đã đủ đơn; mặc định là ngày thứ 3 kể từ hôm nay */
+  fullDates?: string[];
+  /** POST /orders trả 409 với câu này */
+  rejectOrder?: string;
 };
+
+type FakeOrder = Record<string, unknown> & { request_id: string; token: string };
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -18,11 +26,69 @@ const toApi = ({ createdAt, soldCount, dailyLimit, ...product }: Product) => ({
   daily_limit: dailyLimit,
 });
 
-/** Thay fetch bằng một API sản phẩm giả, cùng dạng với backend. */
-export function installFakeApi({ products = PRODUCTS, limits = {}, failing }: Options = {}) {
-  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+/** Thay fetch bằng một API giả cùng dạng với backend (sản phẩm, cấu hình tiệm, đơn hàng). */
+export function installFakeApi({ products = PRODUCTS, limits = {}, failing, fullDates, rejectOrder }: Options = {}) {
+  const orders: FakeOrder[] = [];
+  const requests: unknown[] = [];
+
+  function placeOrder(body: Record<string, any>) {
+    const existing = orders.find((order) => order.request_id === body.request_id);
+    if (existing) return json(existing, 200);
+    const lines = body.items.map((item: { product_id: number; size: string; qty: number }) => {
+      const product = products.find((p) => p.id === String(item.product_id))!;
+      const size = product.sizes.find((s) => s.id === item.size)!;
+      return { product_name: product.name, size_name: size.name, unit_price: size.price, qty: item.qty };
+    });
+    const items = lines.reduce((sum: number, l: { unit_price: number; qty: number }) => sum + l.unit_price * l.qty, 0);
+    const total = items + 30000;
+    const deposit = Math.floor((total * 3 + 5) / 10);
+    const now = shopTime();
+    const n = orders.length + 1;
+    const order: FakeOrder = {
+      request_id: body.request_id,
+      code: `HY${now.format("YYMMDD")}AB${n}K`,
+      token: `token-${n}`,
+      status: "cho_xac_nhan",
+      placed_at: now.format(),
+      payment_deadline: paymentDeadline(now, { open: "07:00", close: "21:00" }).format(),
+      delivery: body.delivery,
+      orderer: body.orderer,
+      lines,
+      totals: { items_total: items, shipping_fee: 30000, total, deposit_amount: deposit },
+      pay_mode: body.pay_mode,
+      pay_now: body.pay_mode === "full" ? total : deposit,
+      bank: { name: "Ngân hàng thử", account_number: "0123 4567 89", account_holder: "TIEM HOA THU" },
+    };
+    orders.push(order);
+    return json(order, 201);
+  }
+
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = new URL(String(input)).pathname;
     if (failing && path.includes(failing)) return json({ detail: "lỗi giả" }, 500);
+    if (path === "/orders" && init?.method === "POST") {
+      const body = JSON.parse(String(init.body));
+      requests.push(body);
+      return rejectOrder ? json({ detail: rejectOrder }, 409) : placeOrder(body);
+    }
+    const byToken = /^\/orders\/by-token\/(.+)$/.exec(path);
+    if (byToken) {
+      const found = orders.find((order) => order.token === decodeURIComponent(byToken[1]));
+      return found ? json(found) : json({ detail: "Không tìm thấy đơn hàng" }, 404);
+    }
+    if (path === "/shop/config") {
+      return json({
+        delivery_open: "07:00",
+        delivery_close: "21:00",
+        working_open: "07:00",
+        working_close: "21:00",
+        shipping_fee: 30000,
+        bank: { name: "Ngân hàng thử", account_number: "0123 4567 89", account_holder: "TIEM HOA THU" },
+      });
+    }
+    if (path === "/shop/full-dates") {
+      return json({ dates: fullDates ?? [shopTime().add(3, "day").format("YYYY-MM-DD")] });
+    }
     if (path === "/catalog/categories") return json(CATEGORIES);
     if (path === "/catalog/products") return json(products.map(toApi));
 
@@ -36,4 +102,5 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing }: Op
     const found = slug && products.find((p) => p.slug === decodeURIComponent(slug[1]));
     return found ? json(toApi(found)) : json({ detail: "Không tìm thấy" }, 404);
   });
+  return { orders, requests };
 }

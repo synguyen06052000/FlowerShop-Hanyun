@@ -101,9 +101,9 @@ Nhánh `frontend-orders-api` ([spec](superpowers/specs/2026-12-15-connect-orders
 
 | # | Task | Trạng thái |
 |---|---|---|
-| 1 | Cấu hình tiệm và ngày hết chỗ từ API | Chưa |
-| 2 | Gửi và đọc đơn qua API | Chưa |
-| 3 | Trang thanh toán và chuyển khoản dùng đơn thật | Chưa |
+| 1 | Cấu hình tiệm và ngày hết chỗ từ API | Xong |
+| 2 | Gửi và đọc đơn qua API | Xong |
+| 3 | Trang thanh toán và chuyển khoản dùng đơn thật | Xong |
 | 4 | Chạy thử thật và tài liệu | Chưa |
 
 ## Các plan sắp tới

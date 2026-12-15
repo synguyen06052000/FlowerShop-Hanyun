@@ -1,57 +1,84 @@
-import { draftStore } from "@/shared/checkout/draft";
-import { shopTime } from "@/shared/time/shopTime";
-import { createOrder, getOrder, OrderRejectedError, type OrderInput } from "./api";
+import type { CartLine } from "@/shared/cart/cart";
+import { ApiError } from "@/shared/api/client";
+import { PRODUCTS } from "@/test/mockCatalog";
+import { installFakeApi } from "@/test/fakeApi";
+import { createOrder, getOrderByToken, newRequestId, OrderRejectedError, type OrderInput } from "./api";
 
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(shopTime("2026-12-14 14:05").toDate());
-  localStorage.clear();
-});
-afterEach(() => {
-  vi.useRealTimers();
-  vi.restoreAllMocks();
-});
+const line = (productId: string, sizeId: "nho" | "vua" | "lon", qty = 1): CartLine => {
+  const product = PRODUCTS.find((p) => p.id === productId)!;
+  const size = product.sizes.find((s) => s.id === sizeId)!;
+  return { product, size, qty, lineTotal: size.price * qty };
+};
 
-const input = (over: Partial<OrderInput> = {}, date = "2026-12-16"): OrderInput => ({
-  items: [
-    { productId: "hong-pastel-ban-mai", sizeId: "vua", qty: 1 },
-    { productId: "tulip-phan-ha-lan", sizeId: "nho", qty: 1 },
-    { productId: "cam-tu-cau-suong-mai", sizeId: "lon", qty: 1 },
-  ],
-  delivery: { date, time: "09:00", name: "Minh Anh", phone: "0912345678", address: "42 Lý Tự Trọng", card: "" },
+const input = (over: Partial<OrderInput> = {}): OrderInput => ({
+  requestId: "11111111-1111-4111-8111-111111111111",
+  lines: [line("1", "vua")],
+  delivery: { date: "2026-12-16", time: "09:00", name: "Minh Anh", phone: "0912345678", address: "42 Lý Tự Trọng", card: "" },
   orderer: { name: "Thu Hà", phone: "0908112233", email: "ha@example.com", note: "", payMode: "deposit" },
+  expectedTotal: 680_000,
   ...over,
 });
 
-test("creates a numbered order with deposit and a 2 working hour deadline", async () => {
-  const first = await createOrder(input());
-  expect(first.code).toBe("HY26121401");
-  expect(first.payNow).toBe(627000);
-  expect(first.totals.total).toBe(2090000);
-  expect(shopTime(first.paymentDeadline).format("DD/MM HH:mm")).toBe("14/12 16:05");
-  expect(first.lines[0]).toEqual({ name: "Bó Hồng Pastel Ban Mai", sizeName: "Size Vừa", qty: 1, price: 650000 });
-
-  const second = await createOrder(input({ orderer: { ...input().orderer, payMode: "full" } }));
-  expect(second.code).toBe("HY26121402");
-  expect(second.payNow).toBe(2090000);
-  expect(await getOrder("HY26121401")).toEqual(first);
-  expect(await getOrder("HY00000000")).toBeNull();
-});
-
-test("rejects an empty cart or a day that is full, and stores nothing", async () => {
-  await expect(createOrder(input({ items: [] }))).rejects.toThrow(OrderRejectedError);
-  await expect(createOrder(input({}, "2026-12-17"))).rejects.toThrow("đã nhận đủ đơn");
-  expect(await getOrder("HY26121401")).toBeNull();
-});
-
-test("still works when storage is blocked", async () => {
-  const blocked = () => {
-    throw new Error("SecurityError");
-  };
-  vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
-  vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
+test("sends the order the way the server expects and maps the answer", async () => {
+  const api = installFakeApi();
   const order = await createOrder(input());
-  expect(await getOrder(order.code)).toEqual(order);
-  draftStore.set({ delivery: { name: "A" }, orderer: {} });
-  expect(draftStore.get().delivery.name).toBe("A");
+  expect(api.requests).toEqual([
+    {
+      request_id: "11111111-1111-4111-8111-111111111111",
+      items: [{ product_id: 1, size: "vua", qty: 1 }],
+      delivery: { date: "2026-12-16", time: "09:00", name: "Minh Anh", phone: "0912345678", address: "42 Lý Tự Trọng", card: "" },
+      orderer: { name: "Thu Hà", phone: "0908112233", email: "ha@example.com", note: "" },
+      pay_mode: "deposit",
+      expected_total: 680_000,
+    },
+  ]);
+  expect(order).toMatchObject({
+    payMode: "deposit",
+    payNow: 204_000,
+    totals: { flowers: 650_000, shipping: 30_000, total: 680_000, deposit: 204_000, remaining: 476_000 },
+    lines: [{ name: "Bó Hồng Pastel Ban Mai", sizeName: "Size Vừa", qty: 1, price: 650_000 }],
+    orderer: { name: "Thu Hà", email: "ha@example.com" },
+    bank: { name: "Ngân hàng thử", accountNumber: "0123 4567 89", accountHolder: "TIEM HOA THU" },
+  });
+  expect(await getOrderByToken(order.token)).toEqual(order);
+});
+
+test("paying in full asks for the whole amount", async () => {
+  installFakeApi();
+  const order = await createOrder(input({ orderer: { ...input().orderer, payMode: "full" } }));
+  expect(order.payNow).toBe(680_000);
+});
+
+test("sending the same request twice gives the same order", async () => {
+  const api = installFakeApi();
+  const first = await createOrder(input());
+  const again = await createOrder(input());
+  expect(again.code).toBe(first.code);
+  expect(api.orders).toHaveLength(1);
+});
+
+test("a refusal from the server becomes a rejection with its own words", async () => {
+  installFakeApi({ rejectOrder: "Ngày này tiệm đã nhận đủ đơn, vui lòng chọn ngày khác." });
+  await expect(createOrder(input())).rejects.toThrow(OrderRejectedError);
+  await expect(createOrder(input())).rejects.toThrow("Ngày này tiệm đã nhận đủ đơn");
+});
+
+test("other failures stay API errors so the caller can retry", async () => {
+  installFakeApi({ failing: "/orders" });
+  await expect(createOrder(input())).rejects.toBeInstanceOf(ApiError);
+});
+
+test("an unknown token is null, a server failure is an error", async () => {
+  installFakeApi();
+  expect(await getOrderByToken("khong-co")).toBeNull();
+  installFakeApi({ failing: "/orders/by-token" });
+  await expect(getOrderByToken("x")).rejects.toBeInstanceOf(ApiError);
+});
+
+test("request ids are UUIDs even without crypto.randomUUID", () => {
+  const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  expect(newRequestId()).toMatch(pattern);
+  vi.stubGlobal("crypto", { getRandomValues: (a: Uint8Array) => a.fill(7) });
+  expect(newRequestId()).toMatch(pattern);
+  vi.unstubAllGlobals();
 });

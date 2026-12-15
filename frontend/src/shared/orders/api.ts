@@ -1,73 +1,121 @@
-import { resolveCart, type CartItem } from "@/shared/cart/cart";
-import { getDailyLimits, listProducts } from "@/shared/catalog/api";
+import { ApiError, apiFetch } from "@/shared/api/client";
+import type { CartLine } from "@/shared/cart/cart";
 import type { DeliveryDraft, OrdererDraft } from "@/shared/checkout/draft";
-import { orderTotals } from "@/shared/checkout/pricing";
-import { checkSchedule, deliverySchema, ordererSchema } from "@/shared/checkout/validation";
-import { getFullDates, SHOP } from "@/shared/shop/api";
-import { createStore } from "@/shared/storage";
-import { paymentDeadline } from "@/shared/time/orderRules";
-import { shopTime } from "@/shared/time/shopTime";
 
-export type OrderInput = { items: CartItem[]; delivery: DeliveryDraft; orderer: OrdererDraft };
+export type OrderInput = {
+  /** Một mã cho mỗi lần đặt; gửi lại cùng mã thì server trả lại đơn cũ. */
+  requestId: string;
+  lines: CartLine[];
+  delivery: DeliveryDraft;
+  orderer: OrdererDraft;
+  /** Tổng khách đã thấy; lệch với server thì server từ chối. */
+  expectedTotal: number;
+};
 
 export type Order = {
   code: string;
+  /** Bí mật dùng trên đường dẫn xem đơn. */
+  token: string;
+  status: string;
   placedAt: string;
   paymentDeadline: string;
   delivery: DeliveryDraft;
-  orderer: OrdererDraft;
+  orderer: Omit<OrdererDraft, "payMode">;
+  payMode: OrdererDraft["payMode"];
   lines: { name: string; sizeName: string; qty: number; price: number }[];
-  totals: ReturnType<typeof orderTotals>;
+  totals: { flowers: number; shipping: number; total: number; deposit: number; remaining: number };
   /** số tiền cần chuyển khoản ngay */
   payNow: number;
+  bank: { name: string; accountNumber: string; accountHolder: string };
 };
 
+/** Server từ chối đơn vì lý do nghiệp vụ; `message` là câu để hiện cho khách. */
 export class OrderRejectedError extends Error {}
 
-// Dữ liệu mẫu: đơn nằm trong trình duyệt cho đến khi có backend.
-const orders = createStore("flowershop.orders", () => localStorage, (raw) =>
-  Array.isArray(raw) ? (raw.filter((order) => typeof order?.code === "string") as Order[]) : [],
-);
+type ApiOrder = {
+  code: string;
+  token: string;
+  status: string;
+  placed_at: string;
+  payment_deadline: string;
+  delivery: DeliveryDraft;
+  orderer: Omit<OrdererDraft, "payMode">;
+  lines: { product_name: string; size_name: string; unit_price: number; qty: number }[];
+  totals: { items_total: number; shipping_fee: number; total: number; deposit_amount: number };
+  pay_mode: OrdererDraft["payMode"];
+  pay_now: number;
+  bank: { name: string; account_number: string; account_holder: string };
+};
 
-export async function createOrder(input: OrderInput): Promise<Order> {
-  const [products, fullDates] = await Promise.all([listProducts(), getFullDates()]);
-  const lines = resolveCart(input.items, products);
-  if (lines.length === 0) throw new OrderRejectedError("Giỏ hàng đang trống.");
-
-  const delivery = deliverySchema.safeParse(input.delivery);
-  if (!delivery.success) throw new OrderRejectedError(delivery.error.issues[0].message);
-  const orderer = ordererSchema.safeParse(input.orderer);
-  if (!orderer.success) throw new OrderRejectedError(orderer.error.issues[0].message);
-
-  const limits = await getDailyLimits(delivery.data.date);
-  const now = shopTime();
-  const problem = checkSchedule(delivery.data.date, delivery.data.time, {
-    lines,
-    hours: SHOP.deliveryHours,
-    fullDates,
-    now,
-    limits,
-  });
-  if (problem) throw new OrderRejectedError(problem.message);
-
-  const placed = orders.get();
-  const prefix = `HY${now.format("YYMMDD")}`;
-  const sequence = placed.filter((order) => order.code.startsWith(prefix)).length + 1;
-  const totals = orderTotals(lines, SHOP.shippingFee);
-  const order: Order = {
-    code: `${prefix}${String(sequence).padStart(2, "0")}`,
-    placedAt: now.toISOString(),
-    paymentDeadline: paymentDeadline(now, SHOP.workingHours).toISOString(),
-    delivery: delivery.data,
-    orderer: orderer.data,
-    lines: lines.map(({ product, size, qty }) => ({ name: product.name, sizeName: size.name, qty, price: size.price })),
-    totals,
-    payNow: orderer.data.payMode === "full" ? totals.total : totals.deposit,
+function toOrder(order: ApiOrder): Order {
+  const { totals } = order;
+  return {
+    code: order.code,
+    token: order.token,
+    status: order.status,
+    placedAt: order.placed_at,
+    paymentDeadline: order.payment_deadline,
+    delivery: order.delivery,
+    orderer: order.orderer,
+    payMode: order.pay_mode,
+    lines: order.lines.map((line) => ({
+      name: line.product_name,
+      sizeName: line.size_name,
+      qty: line.qty,
+      price: line.unit_price,
+    })),
+    totals: {
+      flowers: totals.items_total,
+      shipping: totals.shipping_fee,
+      total: totals.total,
+      deposit: totals.deposit_amount,
+      remaining: totals.total - totals.deposit_amount,
+    },
+    payNow: order.pay_now,
+    bank: {
+      name: order.bank.name,
+      accountNumber: order.bank.account_number,
+      accountHolder: order.bank.account_holder,
+    },
   };
-  orders.set([...placed, order]);
-  return order;
 }
 
-export async function getOrder(code: string): Promise<Order | null> {
-  return orders.get().find((order) => order.code === code) ?? null;
+/** UUID v4; trình duyệt không có `crypto.randomUUID` (trang http) thì tự ghép từ số ngẫu nhiên. */
+export function newRequestId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export async function createOrder(input: OrderInput): Promise<Order> {
+  const { payMode, ...orderer } = input.orderer;
+  const body = {
+    request_id: input.requestId,
+    items: input.lines.map(({ product, size, qty }) => ({ product_id: Number(product.id), size: size.id, qty })),
+    delivery: input.delivery,
+    orderer,
+    pay_mode: payMode,
+    expected_total: input.expectedTotal,
+  };
+  try {
+    return toOrder(await apiFetch<ApiOrder>("/orders", { method: "POST", body: JSON.stringify(body) }));
+  } catch (error) {
+    const detail = error instanceof ApiError ? (error.body as { detail?: unknown } | undefined)?.detail : undefined;
+    if (error instanceof ApiError && error.status === 409 && typeof detail === "string") {
+      throw new OrderRejectedError(detail);
+    }
+    throw error;
+  }
+}
+
+export async function getOrderByToken(token: string): Promise<Order | null> {
+  try {
+    return toOrder(await apiFetch<ApiOrder>(`/orders/by-token/${encodeURIComponent(token)}`));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 }

@@ -1,16 +1,14 @@
 import { screen, waitFor } from "@testing-library/react";
 import { addToCart, clearCart } from "@/shared/cart/cart";
 import { draftStore } from "@/shared/checkout/draft";
-import { createOrder } from "@/shared/orders/api";
 import { shopTime } from "@/shared/time/shopTime";
 import { installFakeApi } from "@/test/fakeApi";
 import { renderApp } from "@/test/renderApp";
 
 const DELIVERY = "/dat-hang/giao-hang";
-const PEONY = "mau-don-hong-ecuador"; // ngày thường nhận 2 bó
-const HONG = "hong-pastel-ban-mai";
+const PEONY = "6"; // ngày thường nhận 2 bó
+const HONG = "1";
 const delivery = { date: "2026-12-16", time: "09:00", name: "Minh Anh", phone: "0912345678", address: "42 Lý Tự Trọng", card: "" };
-const orderer = { name: "Thu Hà", phone: "0908112233", email: "ha@example.com", note: "", payMode: "deposit" as const };
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -34,8 +32,6 @@ test("a tighter limit on that day stops the delivery step and the order", async 
   const { router } = await pressContinue();
   expect(await screen.findByText(/chỉ nhận tối đa 1 bó trong một ngày/)).toBeInTheDocument();
   expect(router.state.location.pathname).toBe(DELIVERY);
-  const items = [{ productId: HONG, sizeId: "vua" as const, qty: 2 }];
-  await expect(createOrder({ items, delivery, orderer })).rejects.toThrow("tối đa 1 bó");
 });
 
 test("a looser limit lets the customer through and the payment step keeps them", async () => {
