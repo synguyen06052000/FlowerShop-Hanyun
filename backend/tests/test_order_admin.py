@@ -122,3 +122,28 @@ def test_customers_are_refused(client, shop_ready, make_user, login_as):
     login_as(client, make_user())
     assert client.get("/admin/orders").status_code == 403
     assert _set(client, 1, "da_huy").status_code == 403
+
+
+def _days(client, **params):
+    r = client.get("/admin/orders", params=params)
+    assert r.status_code == 200, r.text
+    return [o["delivery"]["date"][-2:] for o in r.json()]
+
+
+def test_filter_by_delivery_range(admin_client, shop):
+    product, _ = shop  # đơn giao 12/02
+    place(admin_client, product, delivery={"date": "2099-02-14"})
+    assert _days(admin_client, delivery_from="2099-02-12", delivery_to="2099-02-13") == ["12"]
+    assert _days(admin_client, delivery_from="2099-02-12", delivery_to="2099-02-14") == ["12", "14"]
+    assert _days(admin_client, delivery_from="2099-02-13") == ["14"]
+    assert _days(admin_client, delivery_to="2099-02-12") == ["12"]
+
+
+def test_range_conflicts_with_date(admin_client, shop):
+    r = admin_client.get("/admin/orders", params={"date": "2099-02-12", "delivery_from": "2099-02-12"})
+    assert r.status_code == 422
+
+
+def test_range_backwards_is_rejected(admin_client, shop):
+    r = admin_client.get("/admin/orders", params={"delivery_from": "2099-02-14", "delivery_to": "2099-02-12"})
+    assert r.status_code == 422

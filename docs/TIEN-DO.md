@@ -160,6 +160,21 @@ Spec: [admin-payments-ui-design](superpowers/specs/2026-12-15-admin-payments-ui-
 
 Việc để lại: ghi nhầm vẫn chỉ sửa được bằng dòng hoàn đối ứng; chưa lọc danh sách theo trạng thái thanh toán; chưa có trang "Thanh toán" riêng (chờ Dashboard/báo cáo); khách chưa thấy số đã thu trên giao diện của mình; cột "Người ghi" chỉ phân biệt "Bạn" với "Quản trị viên #mã" vì backend chưa trả tên người ghi; so với mockup còn thiếu bộ lọc "Thanh toán" ở danh sách và dấu +/− trước số tiền trong sổ.
 
+## Backend báo cáo
+
+Nhánh `backend-reports`. Spec: [backend-reports-design](superpowers/specs/2026-12-15-backend-reports-design.md). Chỉ có API; giao diện làm ở đợt frontend sau.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Lọc đơn theo khoảng ngày giao | Xong |
+| 2 | Hàm kỳ, còn phải thu, chỉ mục | Xong |
+| 3 | Báo cáo doanh thu và dòng tiền | Xong |
+| 4 | Sản phẩm bán chạy | Xong |
+| 5 | Dashboard | Xong |
+| 6 | Chạy thử thật và tài liệu | Xong |
+
+Việc để lại: giao diện Dashboard và Báo cáo; "% đúng giờ" của mockup (chưa lưu giờ giao thực tế); báo cáo theo khách hàng; xuất file; trang Khách hàng.
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
@@ -169,7 +184,7 @@ Việc để lại: ghi nhầm vẫn chỉ sửa được bằng dòng hoàn đ�
 | Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-backend-payments.md)) |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
-| Backend 6 | Báo cáo và Dashboard (chỉ API) | Đã lập plan, chưa làm ([spec](superpowers/specs/2026-12-15-backend-reports-design.md) · [plan](superpowers/plans/2026-12-15-backend-reports.md)) |
+| Backend 6 | Báo cáo và Dashboard (chỉ API) | Xong, tự review, đã chạy thử thật ([spec](superpowers/specs/2026-12-15-backend-reports-design.md) · [plan](superpowers/plans/2026-12-15-backend-reports.md)) |
 | Frontend | Nối giao diện khách vào API sản phẩm | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-catalog.md)) |
 | Frontend | Nối giao diện khách vào API đơn hàng | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-connect-orders.md)) |
 | Frontend | Giao diện admin cho sổ thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-admin-payments-ui.md)) |
@@ -235,6 +250,12 @@ Việc để lại: ghi nhầm vẫn chỉ sửa được bằng dòng hoàn đ�
     tra cứu, chi tiết đơn, hủy đơn); nút "Xem chi tiết" còn dẫn tới trang "sắp có".
   - hotline, email, địa chỉ tiệm vẫn là hằng số trong giao diện.
   - lịch chỉ chặn ngày hết chỗ trong 1 năm tới; backend vẫn là nơi quyết định.
+- 15/12/2026: xong backend báo cáo và Dashboard (6 task, 321 test đạt). Chạy thử thật với
+  server và PostgreSQL tạm: 5 đơn mẫu (thu cọc, thu đủ, hoàn thành, hủy có hoàn một phần), mọi
+  con số của `/admin/dashboard`, `/admin/reports/summary`, `/admin/reports/top-products` khớp tính
+  tay (tự review sửa 1 lỗi: ngày `9999-12-31` làm lỗi 500, nay chỉ nhận năm 2000–2999); truy vấn dòng tiền dùng chỉ mục `recorded_at` với 30.000 dòng sổ. Còn để lại:
+  - doanh thu tính theo `delivery_date` nên đơn đã hoàn thành rồi bị đổi ngày giao sẽ chuyển kỳ.
+  - báo cáo theo ngày chỉ tới 366 ngày, theo tháng 60, theo năm 20 (cố ý, tránh truy vấn nặng).
 - 15/12/2026: xong UI quản trị đợt 1 (5 task, 186 test, `check:split` đạt). Chạy thử
   thật với backend và PostgreSQL tạm: đăng nhập admin, nhập ngân hàng, thêm danh mục,
   thêm mẫu có ảnh (ảnh hiện đúng), khách đặt đơn, chủ tiệm xác nhận rồi hoàn thành,

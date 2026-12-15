@@ -1,7 +1,7 @@
 from datetime import date as Date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.orm import Session
 
 from app.auth.deps import require_admin
@@ -19,11 +19,17 @@ Id = Annotated[int, Path(ge=1, le=2**31 - 1)]
 def list_orders(
     date: Date | None = None,
     status: Status | None = None,
+    delivery_from: Date | None = None,
+    delivery_to: Date | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0, le=10**9)] = 0,
     db: Session = Depends(get_db),
 ):
-    orders = service.list_orders(db, date, status, limit, offset)
+    if date is not None and (delivery_from is not None or delivery_to is not None):
+        raise HTTPException(422, "Chỉ dùng một trong hai: một ngày giao hoặc một khoảng ngày giao.")
+    if delivery_from is not None and delivery_to is not None and delivery_from > delivery_to:
+        raise HTTPException(422, "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
+    orders = service.list_orders(db, date, status, limit, offset, delivery_from, delivery_to)
     return [service.admin_order_out(db, order) for order in orders]
 
 
