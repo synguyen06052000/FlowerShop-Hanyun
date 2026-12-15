@@ -137,7 +137,7 @@ def media_dir(tmp_path, monkeypatch):
 def clock(monkeypatch):
     """Đồng hồ của đơn hàng; test đổi `clock.now` để tua thời gian."""
     state = SimpleNamespace(now=NOW)
-    for target in ("app.orders.service.now_vn", "app.shop.router.now_vn"):
+    for target in ("app.orders.service.now_vn", "app.shop.router.now_vn", "app.reports.service.now_vn"):
         monkeypatch.setattr(target, lambda: state.now)
     return state
 

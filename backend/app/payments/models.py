@@ -22,6 +22,6 @@ class Payment(Base):
     kind: Mapped[str] = mapped_column(String(4))  # thu | hoan
     amount: Mapped[int]
     method: Mapped[str] = mapped_column(String(12))  # chuyen_khoan | tien_mat
-    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     note: Mapped[str] = mapped_column(String(300), default="")
