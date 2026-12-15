@@ -111,8 +111,8 @@
 
 **Interfaces:** Consumes `confirmPasswordReset(token, newPassword)`. Token đọc từ `?token=`. Mockup: khối "Đặt mật khẩu mới" trong `ng_nh_p_hanyun`.
 
-- [ ] **Step 1: Test** — thiếu `token` → thông báo "Liên kết không hợp lệ" + liên kết xin lại ở `/dang-nhap`; hai ô không khớp → "Hai mật khẩu chưa trùng khớp." không gọi API; < 8 ký tự → lỗi; thành công → gửi `{token, new_password}` rồi hiện thông báo thành công + liên kết đăng nhập; backend 400 (hết hạn) → hiện lỗi và liên kết xin lại.
-- [ ] **Step 2: FAIL** → **Step 3: cài đặt** → **Step 4: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: password reset page`.
+- [x] **Step 1: Test** — thiếu `token` → thông báo "Liên kết không hợp lệ" + liên kết xin lại ở `/dang-nhap`; hai ô không khớp → "Hai mật khẩu chưa trùng khớp." không gọi API; < 8 ký tự → lỗi; thành công → gửi `{token, new_password}` rồi hiện thông báo thành công + liên kết đăng nhập; backend 400 (hết hạn) → hiện lỗi và liên kết xin lại.
+- [x] **Step 2: FAIL** → **Step 3: cài đặt** → **Step 4: PASS** + kiểm tra cuối. TIEN-DO, commit `feat: password reset page`.
 
 ### Task 6: Tài khoản `/tai-khoan`
 
