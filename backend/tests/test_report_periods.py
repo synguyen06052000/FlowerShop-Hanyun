@@ -49,3 +49,10 @@ def test_period_keys():
 def test_period_key():
     d = date(2026, 3, 9)
     assert (period_key("day", d), period_key("month", d), period_key("year", d)) == ("2026-03-09", "2026-03", "2026")
+
+
+def test_years_outside_supported_window_are_rejected():
+    with pytest.raises(BadRange):
+        resolve_range("day", date(9999, 12, 1), date(9999, 12, 31), TODAY)
+    with pytest.raises(BadRange):
+        resolve_range("day", date(1, 1, 1), date(1, 1, 5), TODAY)

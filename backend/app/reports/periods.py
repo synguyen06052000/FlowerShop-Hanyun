@@ -8,6 +8,8 @@ Granularity = Literal["day", "month", "year"]
 MAX_DAYS = 366
 MAX_MONTHS = 60
 MAX_YEARS = 20
+MIN_YEAR = 2000  # ngoài khoảng này phép cộng ngày hoặc đổi múi giờ có thể tràn số
+MAX_YEAR = 2999
 
 
 class BadRange(ValueError):
@@ -25,6 +27,8 @@ def resolve_range(granularity: Granularity, start: date | None, end: date | None
             start = date(end.year - 4, 1, 1)
     if start > end:
         raise BadRange("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
+    if start.year < MIN_YEAR or end.year > MAX_YEAR:
+        raise BadRange(f"Chỉ hỗ trợ ngày trong các năm {MIN_YEAR}–{MAX_YEAR}.")
     if granularity == "day" and (end - start).days + 1 > MAX_DAYS:
         raise BadRange(f"Báo cáo theo ngày tối đa {MAX_DAYS} ngày.")
     if granularity == "month" and _months(start, end) > MAX_MONTHS:

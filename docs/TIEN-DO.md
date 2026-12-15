@@ -250,10 +250,10 @@ Việc để lại: giao diện Dashboard và Báo cáo; "% đúng giờ" của 
     tra cứu, chi tiết đơn, hủy đơn); nút "Xem chi tiết" còn dẫn tới trang "sắp có".
   - hotline, email, địa chỉ tiệm vẫn là hằng số trong giao diện.
   - lịch chỉ chặn ngày hết chỗ trong 1 năm tới; backend vẫn là nơi quyết định.
-- 15/12/2026: xong backend báo cáo và Dashboard (6 task, 318 test đạt). Chạy thử thật với
+- 15/12/2026: xong backend báo cáo và Dashboard (6 task, 321 test đạt). Chạy thử thật với
   server và PostgreSQL tạm: 5 đơn mẫu (thu cọc, thu đủ, hoàn thành, hủy có hoàn một phần), mọi
   con số của `/admin/dashboard`, `/admin/reports/summary`, `/admin/reports/top-products` khớp tính
-  tay; truy vấn dòng tiền dùng chỉ mục `recorded_at` với 30.000 dòng sổ. Còn để lại:
+  tay (tự review sửa 1 lỗi: ngày `9999-12-31` làm lỗi 500, nay chỉ nhận năm 2000–2999); truy vấn dòng tiền dùng chỉ mục `recorded_at` với 30.000 dòng sổ. Còn để lại:
   - doanh thu tính theo `delivery_date` nên đơn đã hoàn thành rồi bị đổi ngày giao sẽ chuyển kỳ.
   - báo cáo theo ngày chỉ tới 366 ngày, theo tháng 60, theo năm 20 (cố ý, tránh truy vấn nặng).
 - 15/12/2026: xong UI quản trị đợt 1 (5 task, 186 test, `check:split` đạt). Chạy thử

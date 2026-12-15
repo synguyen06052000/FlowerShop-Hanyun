@@ -105,7 +105,8 @@ def test_defaults_and_bad_input(admin_client, orders):
     default = _get(admin_client)  # 1/2 đến 10/02; đơn giao 12 và 13 nằm ngoài
     assert default["items"] == [] and default["from"] == "2099-02-01" and default["to"] == "2099-02-10"
     for params in ({"limit": 0}, {"limit": 51}, {"from": "2099-02-10", "to": "2099-02-01"},
-                   {"from": "2097-01-01", "to": "2099-02-01"}, {"from": "abc"}):
+                   {"from": "2097-01-01", "to": "2099-02-01"}, {"from": "abc"},
+                   {"from": "9999-12-01", "to": "9999-12-31"}, {"from": "0001-01-01", "to": "0001-01-05"}):
         assert admin_client.get(URL, params=params).status_code == 422
 
 

@@ -139,6 +139,8 @@ def test_receivable_is_a_snapshot(admin_client, product, db):
     {"from": "abc"},
     {"from": "2098-01-01", "to": "2099-02-10"},  # hơn 366 ngày
     {"granularity": "year", "from": "2070-01-01", "to": "2099-01-01"},
+    {"from": "9999-12-01", "to": "9999-12-31"},  # ngày cuối cùng của lịch làm phép +1 ngày tràn số
+    {"from": "0001-01-01", "to": "0001-01-05"},
 ])
 def test_bad_ranges_are_422(admin_client, product, params):
     assert admin_client.get(URL, params=params).status_code == 422
