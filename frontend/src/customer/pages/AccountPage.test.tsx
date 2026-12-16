@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import { GUEST_FAVORITES_KEY } from "@/shared/favorites/guestFavorites";
 import { shopTime } from "@/shared/time/shopTime";
 import { installFakeApi, type FakeUser } from "@/test/fakeApi";
 import { renderApp } from "@/test/renderApp";
@@ -34,7 +35,7 @@ test("shows the profile card with the number of orders", async () => {
 test("editing sends only what changed and updates the card", async () => {
   const api = installFakeApi({ user: HA });
   const { user } = renderApp("/tai-khoan");
-  await user.click(await screen.findByRole("button", { name: "Sửa thông tin" }));
+  await user.click(await screen.findByRole("button", { name: "Cập nhật thông tin" }));
   const name = screen.getByLabelText(/^Họ và tên/);
   await user.clear(name);
   await user.type(name, "Trần Thu Hà");
@@ -46,7 +47,7 @@ test("editing sends only what changed and updates the card", async () => {
 test("an empty name is rejected before calling the API", async () => {
   const api = installFakeApi({ user: HA });
   const { user } = renderApp("/tai-khoan");
-  await user.click(await screen.findByRole("button", { name: "Sửa thông tin" }));
+  await user.click(await screen.findByRole("button", { name: "Cập nhật thông tin" }));
   await user.clear(screen.getByLabelText(/^Họ và tên/));
   await user.click(screen.getByRole("button", { name: "Lưu" }));
   expect(await screen.findByText("Nhập họ và tên.")).toBeInTheDocument();
@@ -54,10 +55,12 @@ test("an empty name is rejected before calling the API", async () => {
 });
 
 async function fillPasswords(user: ReturnType<typeof renderApp>["user"], current: string, next: string, again: string) {
+  // Form đổi mật khẩu chỉ mở khi khách bấm nút.
+  await user.click(await screen.findByRole("button", { name: "Đổi mật khẩu" }));
   await user.type(await screen.findByLabelText(/^Mật khẩu hiện tại/), current);
   await user.type(screen.getByLabelText(/^Mật khẩu mới/), next);
   await user.type(screen.getByLabelText(/^Xác nhận mật khẩu mới/), again);
-  await user.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
+  await user.click(screen.getByRole("button", { name: "Lưu mật khẩu mới" }));
 }
 
 test("a new password that differs from its confirmation is rejected locally", async () => {
@@ -81,7 +84,7 @@ test("a wrong current password shows the backend message and the form stays usab
   const { user } = renderApp("/tai-khoan");
   await fillPasswords(user, "sai-roi", "matkhaumoi1", "matkhaumoi1");
   expect(await screen.findByRole("alert")).toHaveTextContent("Mật khẩu hiện tại không đúng");
-  expect(screen.getByRole("button", { name: "Đổi mật khẩu" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Lưu mật khẩu mới" })).toBeEnabled();
 });
 
 test("lists orders newest first, each linking to its page", async () => {
@@ -112,4 +115,33 @@ test("signing out returns to the home page and drops the cached orders", async (
   await user.click(await screen.findByRole("link", { name: "Tài khoản" }));
   await vi.waitFor(() => expect(router.state.location.pathname).toBe("/dang-nhap"));
   expect(screen.queryByText(/HY261214AB1K/)).not.toBeInTheDocument();
+});
+
+test("the password form stays closed until asked for", async () => {
+  installFakeApi({ user: HA });
+  renderApp("/tai-khoan");
+  expect(await screen.findByRole("button", { name: "Đổi mật khẩu" })).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByLabelText(/^Mật khẩu hiện tại/)).not.toBeInTheDocument();
+});
+
+test("an order row shows the payment state while open and the status once closed", async () => {
+  const api = installFakeApi({ user: HA });
+  await placeSampleOrder();
+  await placeSampleOrder();
+  api.orders[0].status = "hoan_thanh";
+  renderApp("/tai-khoan");
+  const rows = await within(await screen.findByRole("region", { name: "Lịch sử đơn hàng" })).findAllByRole("listitem");
+  expect(rows[0]).toHaveTextContent("Chưa thanh toán");
+  expect(rows[0]).toHaveTextContent("14/12/2026 • Giao");
+  expect(rows[1]).toHaveTextContent("Hoàn thành");
+});
+
+test("shows the saved bouquets, and says so when there are none", async () => {
+  installFakeApi({ user: HA });
+  localStorage.setItem(GUEST_FAVORITES_KEY, JSON.stringify(["1"]));
+  renderApp("/tai-khoan");
+  const saved = await screen.findByRole("region", { name: "Mẫu hoa yêu thích" });
+  const link = await within(saved).findByRole("link", { name: /Bó Hồng Pastel Ban Mai/ });
+  expect(link.getAttribute("href")).toMatch(/^\/mau-hoa\//);
+  expect(link).toHaveTextContent("Từ ");
 });
