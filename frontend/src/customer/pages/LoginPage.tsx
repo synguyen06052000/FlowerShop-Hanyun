@@ -1,8 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import Field from "@/customer/components/Field";
-import { btnOutline, btnPrimary, card, field } from "@/customer/styles";
+import SiteFooter from "@/customer/layout/SiteFooter";
+import { btnAccent, btnOutline, container, field } from "@/customer/styles";
 import { ApiError } from "@/shared/api/client";
 import { login, messageOf, register, requestPasswordReset, type CurrentUser } from "@/shared/auth/api";
 import { startGoogleLogin } from "@/shared/auth/googleLogin";
@@ -29,31 +31,50 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
-      <div className="flex flex-col gap-1">
-        <Link to="/" className="text-sm text-link underline">← Quay lại trang chủ Hanyun</Link>
-        <h1 className="font-heading text-3xl font-semibold">Chào mừng đến Hanyun</h1>
-        <p className="text-sm text-muted-foreground">
-          Đăng nhập để xem lịch sử đơn hoa và lưu mẫu yêu thích.{" "}
-          <Link to="/tra-cuu" className="text-link underline">Tra cứu đơn không cần đăng nhập</Link>
-        </p>
+    <div className="flex min-h-screen flex-col">
+      <div className={`${container} flex flex-wrap justify-between gap-2 py-6 text-xs font-medium`}>
+        <Link to="/" className="text-link">← Quay lại trang chủ Hanyun</Link>
+        <Link to="/tra-cuu" className="text-muted-foreground hover:text-link">Tra cứu đơn không cần đăng nhập</Link>
       </div>
 
-      <div className={`${card} flex flex-col gap-4`}>
-        <div role="tablist" aria-label="Tài khoản" className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1 text-xs font-medium">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              role="tab"
-              type="button"
-              aria-selected={tab === item.id}
-              onClick={() => switchTab(item.id)}
-              className={`rounded-full px-2 py-2 ${tab === item.id ? "bg-card shadow-sm" : "text-muted-foreground"}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-1 items-center justify-center px-4 py-6">
+        <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-border bg-card md:grid-cols-[5fr_7fr]">
+          <div className="hidden flex-col border-r border-border bg-background md:flex">
+            <img src="/images/hero_pastel_peony.jpg" alt="" className="min-h-0 w-full flex-1 object-cover" />
+            <div className="flex flex-col gap-2 p-6">
+              <div className="flex items-center gap-2">
+                <img src="/images/hanyun_flower_logo.jpg" alt="" className="size-8 rounded-full border border-border object-cover" />
+                <span className="font-heading text-lg font-semibold">Hanyun</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Đặt trước từng bó hoa tươi theo giờ hẹn — lưu mẫu yêu thích, lời nhắn thiệp và theo dõi trạng thái giao hoa dễ dàng.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-center gap-4 p-6">
+            <nav aria-label="Khu đăng nhập" className="flex w-fit gap-1 rounded-full border border-border p-1 text-xs font-medium">
+              <span className="rounded-full bg-primary px-3 py-1">Khách hàng</span>
+              <Link to="/admin/dang-nhap" className="px-3 py-1 text-muted-foreground hover:text-link">Quản trị (/admin)</Link>
+            </nav>
+            <div className="flex flex-col gap-1">
+              <h1 className="font-heading text-3xl font-semibold">Chào mừng trở lại</h1>
+              <p className="text-sm text-muted-foreground">Đăng nhập để xem lịch sử đơn hoa và lưu mẫu yêu thích.</p>
+            </div>
+            <div role="tablist" aria-label="Tài khoản" className="flex gap-4 border-b border-border text-sm font-medium">
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={tab === item.id}
+                  onClick={() => switchTab(item.id)}
+                  className={`-mb-px border-b-2 py-2 ${tab === item.id ? "border-link text-link" : "border-transparent text-muted-foreground"}`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
 
         {notice && (
           <p role="alert" className="text-sm text-destructive">
@@ -77,7 +98,10 @@ export default function LoginPage() {
             </button>
           </>
         )}
+          </div>
+        </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }
@@ -122,6 +146,7 @@ function LoginForm({ returnTo, onForgot }: { returnTo: string; onForgot: () => v
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [shown, setShown] = useState(false);
   const { error, busy, run } = useSubmit(async () => finish(await login(email.trim(), password)), "Chưa đăng nhập được, vui lòng thử lại.");
 
   function submit(event: FormEvent) {
@@ -137,11 +162,16 @@ function LoginForm({ returnTo, onForgot }: { returnTo: string; onForgot: () => v
         <input id="email" type="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
       </Field>
       <Field name="password" label="Mật khẩu" error={errors.password}>
-        <input id="password" type="password" className={field} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        <div className="relative">
+          <input id="password" type={shown ? "text" : "password"} className={`${field} w-full pr-10`} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+          <button type="button" aria-label={shown ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShown(!shown)} className="absolute inset-y-0 right-3 text-muted-foreground">
+            {shown ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+          </button>
+        </div>
       </Field>
       <button type="button" onClick={onForgot} className="w-fit text-xs text-link underline">Quên mật khẩu?</button>
       <FormError message={error} />
-      <button type="submit" disabled={busy} className={btnPrimary}>Đăng nhập</button>
+      <button type="submit" disabled={busy} className={btnAccent}>Đăng nhập</button>
     </form>
   );
 }
@@ -183,7 +213,7 @@ function RegisterForm({ returnTo }: { returnTo: string }) {
         <input id="password" type="password" className={field} value={form.password} onChange={set("password")} autoComplete="new-password" />
       </Field>
       <FormError message={error} />
-      <button type="submit" disabled={busy} className={btnPrimary}>Đăng ký tài khoản</button>
+      <button type="submit" disabled={busy} className={btnAccent}>Đăng ký tài khoản</button>
     </form>
   );
 }
@@ -218,7 +248,7 @@ function ForgotForm() {
         <input id="email" type="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
       </Field>
       <FormError message={error} />
-      <button type="submit" disabled={busy} className={btnPrimary}>Gửi liên kết đặt lại mật khẩu</button>
+      <button type="submit" disabled={busy} className={btnAccent}>Gửi liên kết đặt lại mật khẩu</button>
     </form>
   );
 }

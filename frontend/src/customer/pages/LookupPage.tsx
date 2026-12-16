@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import Field from "@/customer/components/Field";
-import { btnPrimary, card, container, field } from "@/customer/styles";
+import { btnAccent, card, container, field } from "@/customer/styles";
 import { lookupOrder, OrderNotFoundError } from "@/shared/orders/api";
 
 const NOT_FOUND = "Không tìm thấy đơn. Kiểm tra lại mã đơn và số điện thoại/email đặt hàng.";
@@ -52,16 +52,16 @@ export default function LookupPage() {
     : null;
 
   return (
-    <div className={`${container} flex flex-col gap-6 py-8`}>
-      <div className="flex flex-col gap-2">
-        <h1 className="font-heading text-3xl font-semibold">Tra cứu đơn hàng</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
+    <div className={`${container} flex flex-col items-center gap-6 py-16`}>
+      <div className="flex max-w-[39rem] flex-col gap-2 text-center">
+        <h1 className="font-heading text-4xl font-semibold">Tra cứu đơn hàng</h1>
+        <p className="text-muted-foreground">
           Dành cho khách đặt hoa không cần tài khoản. Nhập mã đơn và số điện thoại hoặc email đặt hàng để xem tiến độ
           giao hàng. Có tài khoản? <Link to="/dang-nhap" className="text-link underline">Đăng nhập</Link> để xem tất
           cả đơn.
         </p>
       </div>
-      <form onSubmit={submit} noValidate className={`${card} flex max-w-xl flex-col gap-4`}>
+      <form onSubmit={submit} noValidate className={`${card} flex w-full max-w-[39rem] flex-col gap-4`}>
         <Field name="code" label="Mã đơn hàng" error={errors.code}>
           <input id="code" className={field} value={code} onChange={(e) => setCode(e.target.value)} placeholder="HY261214AB1K" autoComplete="off" />
         </Field>
@@ -73,7 +73,7 @@ export default function LookupPage() {
             {failure}
           </p>
         )}
-        <button type="submit" disabled={search.isPending} className={btnPrimary}>
+        <button type="submit" disabled={search.isPending} className={btnAccent}>
           Tra cứu đơn hàng
         </button>
       </form>

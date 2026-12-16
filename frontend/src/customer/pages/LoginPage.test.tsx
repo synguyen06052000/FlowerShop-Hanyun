@@ -120,3 +120,18 @@ test("forgot password always says the link was sent", async () => {
   expect(await screen.findByText(/Nếu email này đã đăng ký, liên kết đặt lại mật khẩu đã được gửi/)).toBeInTheDocument();
   expect(api.resets).toEqual([{ email: "ai-do@example.com" }]);
 });
+
+test("the sign-in card welcomes back and links out, and the password can be shown", async () => {
+  installFakeApi();
+  const { user } = renderApp("/dang-nhap");
+  expect(await screen.findByRole("heading", { name: "Chào mừng trở lại" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Quay lại trang chủ Hanyun/ })).toHaveAttribute("href", "/");
+  expect(screen.getByRole("link", { name: "Tra cứu đơn không cần đăng nhập" })).toHaveAttribute("href", "/tra-cuu");
+  expect(screen.getByRole("link", { name: "Quản trị (/admin)" })).toHaveAttribute("href", "/admin/dang-nhap");
+  const password = screen.getByLabelText(/^Mật khẩu/);
+  expect(password).toHaveAttribute("type", "password");
+  await user.click(screen.getByRole("button", { name: "Hiện mật khẩu" }));
+  expect(password).toHaveAttribute("type", "text");
+  await user.click(screen.getByRole("button", { name: "Ẩn mật khẩu" }));
+  expect(password).toHaveAttribute("type", "password");
+});

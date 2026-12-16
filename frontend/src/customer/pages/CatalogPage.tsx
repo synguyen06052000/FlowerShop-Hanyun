@@ -23,11 +23,18 @@ export default function CatalogPage() {
 
   return (
     <div className={cn(container, "flex flex-col gap-4 py-6")}>
-      <div>
-        <h1 className="font-heading text-3xl font-semibold">Bộ sưu tập hoa bó đặt trước</h1>
-        <p className="text-sm text-muted-foreground">
-          Chọn mẫu hoa theo dịp, kích thước và đặt trước ít nhất 24 giờ để tiệm chuẩn bị cành tươi nhất.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border pb-4">
+        <div>
+          <h1 className="font-heading text-3xl font-semibold">Bộ sưu tập hoa bó đặt trước</h1>
+          <p className="text-sm text-muted-foreground">
+            Chọn mẫu hoa theo dịp, kích thước và đặt trước ít nhất 24 giờ để tiệm chuẩn bị cành tươi nhất.
+          </p>
+        </div>
+        {products.data && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Hiển thị {applyFilter(products.data, filter).length} mẫu hoa
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -95,9 +102,6 @@ export default function CatalogPage() {
           const visible = applyFilter(list, filter);
           return (
             <>
-              <p role="status" className="text-xs text-muted-foreground">
-                Hiển thị {visible.length} mẫu hoa
-              </p>
               {visible.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-4 py-12 text-center">
                   <Flower2 className="size-8 text-link" aria-hidden />
@@ -110,7 +114,7 @@ export default function CatalogPage() {
                   </button>
                 </div>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {visible.map((product) => (
                     <ProductCard key={product.id} product={product} heading="h2" />
                   ))}
