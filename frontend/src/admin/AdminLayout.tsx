@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button, Layout, Menu } from "antd";
-import { CalendarDays, ChartColumn, LayoutDashboard, ReceiptText, SlidersHorizontal, Flower2 } from "lucide-react";
+import { CalendarDays, ChartColumn, LayoutDashboard, ReceiptText, SlidersHorizontal, Flower2, Users } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router";
 import { getShopConfig } from "@/shared/shop/api";
 import { useAdmin, useLogout } from "./auth/useAdmin";
@@ -11,6 +11,7 @@ const ITEMS = [
   { key: "/admin/lich-giao", label: "Lịch giao hàng", icon: CalendarDays },
   { key: "/admin/san-pham", label: "Sản phẩm & Danh mục", icon: Flower2 },
   { key: "/admin/cau-hinh", label: "Cấu hình", icon: SlidersHorizontal },
+  { key: "/admin/khach-hang", label: "Khách hàng", icon: Users },
   { key: "/admin/bao-cao", label: "Báo cáo", icon: ChartColumn },
 ];
 

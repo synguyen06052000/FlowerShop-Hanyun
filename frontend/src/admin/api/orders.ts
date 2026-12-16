@@ -104,3 +104,8 @@ export async function listDeliveries(from: string, to: string): Promise<AdminOrd
     if (page.length < 200) return all;
   }
 }
+
+export async function listCustomerOrders(email: string): Promise<AdminOrder[]> {
+  const params = new URLSearchParams({ orderer_email: email, limit: "200" });
+  return (await apiFetch<ApiOrder[]>(`/admin/orders?${params}`)).map(toOrder);
+}
