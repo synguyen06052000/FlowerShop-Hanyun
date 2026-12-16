@@ -24,6 +24,7 @@ def list_orders(
     delivery_to: Date | None = None,
     q: Annotated[str, Query(max_length=100)] = "",
     payment_status: PaymentStatus | None = None,
+    orderer_email: Annotated[str, Query(max_length=320)] = "",
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0, le=10**9)] = 0,
     db: Session = Depends(get_db),
@@ -32,7 +33,7 @@ def list_orders(
         raise HTTPException(422, "Chỉ dùng một trong hai: một ngày giao hoặc một khoảng ngày giao.")
     if delivery_from is not None and delivery_to is not None and delivery_from > delivery_to:
         raise HTTPException(422, "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
-    orders = service.list_orders(db, date, status, limit, offset, delivery_from, delivery_to, q, payment_status)
+    orders = service.list_orders(db, date, status, limit, offset, delivery_from, delivery_to, q, payment_status, orderer_email)
     return [service.admin_order_out(db, order) for order in orders]
 
 

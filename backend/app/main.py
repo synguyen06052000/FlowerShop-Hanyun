@@ -14,6 +14,7 @@ from app.catalog import service as catalog_service
 from app.core.config import get_settings
 from app.favorites import router as favorites
 from app.orders import admin_router as orders_admin
+from app.orders import customers
 from app.orders import router as orders
 from app.orders import scheduler
 from app.payments import router as payments
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(favorites.router)
     app.include_router(orders.router)
     app.include_router(orders_admin.router)
+    app.include_router(customers.router)
     app.include_router(payments.router)
     app.include_router(reports.router)
     app.include_router(reports.dashboard_router)

@@ -2,7 +2,7 @@ import secrets
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -350,6 +350,7 @@ def list_orders(
     delivery_to: date | None = None,
     q: str = "",
     payment_status: str | None = None,
+    orderer_email: str = "",
 ) -> list[Order]:
     query = select(Order).options(selectinload(Order.lines), selectinload(Order.history), selectinload(Order.payments))
     if d is not None:
@@ -359,6 +360,8 @@ def list_orders(
     if delivery_to is not None:
         query = query.where(Order.delivery_date <= delivery_to)
     query = search.apply(query, q, payment_status)
+    if orderer_email:
+        query = query.where(func.lower(Order.orderer_email) == orderer_email.strip().lower())
     if status is not None:
         query = query.where(Order.status == status)
     query = query.order_by(Order.delivery_date, Order.delivery_time, Order.id)
