@@ -22,7 +22,7 @@ test("a wrong password shows the server's reason", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Email hoặc mật khẩu không đúng");
 });
 
-test("an admin signs in and lands on the orders page with the menu", async () => {
+test("an admin signs in and lands on the dashboard with the menu", async () => {
   let signedInNow = false;
   installFakeAdminApi({
     "GET /auth/me": () => (signedInNow ? ADMIN_USER : reply(401, { detail: "Chưa đăng nhập" })),
@@ -40,8 +40,8 @@ test("an admin signs in and lands on the orders page with the menu", async () =>
   expect(within(menu).getByRole("link", { name: "Đơn hàng" })).toHaveAttribute("href", "/admin/don-hang");
   expect(within(menu).getByRole("link", { name: "Sản phẩm" })).toBeInTheDocument();
   expect(within(menu).getByRole("link", { name: "Cấu hình" })).toBeInTheDocument();
-  expect(within(menu).getByText(/Dashboard/)).toHaveTextContent("sắp có");
-  expect(await screen.findByRole("heading", { name: "Đơn hàng" })).toBeInTheDocument();
+  expect(within(menu).getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
 });
 
 test("a customer account is refused and never loads admin data", async () => {

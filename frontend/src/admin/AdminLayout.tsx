@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from "react-router";
 import { useAdmin, useLogout } from "./auth/useAdmin";
 
 const ITEMS = [
+  { key: "/admin/dashboard", label: "Dashboard" },
   { key: "/admin/don-hang", label: "Đơn hàng" },
   { key: "/admin/san-pham", label: "Sản phẩm" },
   { key: "/admin/danh-muc", label: "Danh mục" },
@@ -10,7 +11,7 @@ const ITEMS = [
 ];
 
 // Chưa có backend cho các mục này.
-const SOON = ["Dashboard", "Báo cáo", "Khách hàng", "Thanh toán"];
+const SOON = ["Báo cáo", "Khách hàng", "Thanh toán"];
 
 export default function AdminLayout() {
   const { pathname } = useLocation();

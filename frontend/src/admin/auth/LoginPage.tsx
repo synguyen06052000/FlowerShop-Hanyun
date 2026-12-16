@@ -8,7 +8,7 @@ export default function LoginPage() {
   const login = useLogin();
   const navigate = useNavigate();
 
-  if (me.data?.isAdmin) return <Navigate to="/admin/don-hang" replace />;
+  if (me.data?.isAdmin) return <Navigate to="/admin/dashboard" replace />;
 
   return (
     <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 16 }}>
@@ -20,7 +20,7 @@ export default function LoginPage() {
           layout="vertical"
           requiredMark={false}
           onFinish={(values: { email: string; password: string }) =>
-            login.mutate(values, { onSuccess: () => navigate("/admin/don-hang", { replace: true }) })
+            login.mutate(values, { onSuccess: () => navigate("/admin/dashboard", { replace: true }) })
           }
         >
           <Form.Item label="Email" name="email" rules={[{ required: true, message: "Vui lòng nhập email." }]}>
