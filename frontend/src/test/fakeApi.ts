@@ -69,6 +69,7 @@ export function installFakeApi({ products = PRODUCTS, limits = {}, failing, full
       pay_now: body.pay_mode === "full" ? total : deposit,
       bank: { name: "Ngân hàng thử", account_number: "0123 4567 89", account_holder: "TIEM HOA THU" },
       can_cancel: true,
+      payment: { total, paid: 0, refunded: 0, outstanding: total, refund_due: 0, status: "chua_thanh_toan" },
       timeline: [{ status: "cho_xac_nhan", at: now.format() }],
     };
     orders.push(order);

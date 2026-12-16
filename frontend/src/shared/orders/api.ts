@@ -31,6 +31,8 @@ export type Order = {
   canCancel: boolean;
   /** các mốc trạng thái, cũ trước */
   timeline: { status: string; at: string }[];
+  /** tính từ sổ thu chi của tiệm */
+  payment: { paid: number; refunded: number; outstanding: number; refundDue: number; status: string };
 };
 
 /** Server từ chối đơn vì lý do nghiệp vụ; `message` là câu để hiện cho khách. */
@@ -51,6 +53,7 @@ type ApiOrder = {
   bank: { name: string; account_number: string; account_holder: string };
   can_cancel: boolean;
   timeline: { status: string; at: string }[];
+  payment: { paid: number; refunded: number; outstanding: number; refund_due: number; status: string };
 };
 
 function toOrder(order: ApiOrder): Order {
@@ -85,6 +88,13 @@ function toOrder(order: ApiOrder): Order {
     },
     canCancel: order.can_cancel,
     timeline: order.timeline,
+    payment: {
+      paid: order.payment.paid,
+      refunded: order.payment.refunded,
+      outstanding: order.payment.outstanding,
+      refundDue: order.payment.refund_due,
+      status: order.payment.status,
+    },
   };
 }
 

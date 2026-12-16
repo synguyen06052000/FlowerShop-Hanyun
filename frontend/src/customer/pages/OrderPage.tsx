@@ -26,9 +26,6 @@ export default function OrderPage() {
 
   return (
     <div className={`${container} flex flex-col gap-4 py-8`}>
-      <Link to="/tra-cuu" className="w-fit text-sm text-link underline">
-        ← Quay lại tra cứu
-      </Link>
       <QueryState query={order}>
         {(found) =>
           found ? (

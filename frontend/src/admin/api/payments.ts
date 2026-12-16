@@ -1,12 +1,6 @@
 import { apiFetch } from "@/shared/api/client";
 
-export const PAYMENT_LABEL: Record<string, string> = {
-  chua_thanh_toan: "Chưa thanh toán",
-  da_dat_coc: "Đã đặt cọc",
-  da_thanh_toan_du: "Đã thanh toán đủ",
-  hoan_mot_phan: "Đã hoàn tiền một phần",
-  hoan_toan_bo: "Đã hoàn tiền toàn bộ",
-};
+export { PAYMENT_LABEL } from "@/shared/orders/status";
 
 export type PaymentSummary = {
   total: number;

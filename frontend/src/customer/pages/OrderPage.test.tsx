@@ -82,3 +82,50 @@ test("a too-late cancel shows the server message and removes the button", async 
   expect(await screen.findByRole("alert")).toHaveTextContent(late);
   await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Hủy đơn" })).not.toBeInTheDocument());
 });
+
+test("shows the delivery steps with the current one marked, and the money ledger", async () => {
+  const api = installFakeApi();
+  await placeSampleOrder();
+  const total = (api.orders[0].totals as { total: number }).total;
+  api.orders[0].status = "da_xac_nhan";
+  api.orders[0].timeline = [
+    { status: "cho_xac_nhan", at: "2026-12-14T14:05:00+07:00" },
+    { status: "da_xac_nhan", at: "2026-12-14T14:28:00+07:00" },
+  ];
+  api.orders[0].payment = { total, paid: 627000, refunded: 0, outstanding: total - 627000, refund_due: 0, status: "da_dat_coc" };
+  renderApp("/don-hang/token-1");
+  const progress = await screen.findByRole("region", { name: "Tiến độ đơn hàng" });
+  const steps = within(progress).getAllByRole("listitem");
+  expect(steps.map((s) => s.textContent)).toEqual([
+    "Chờ xác nhận14/12 14:05",
+    "Đã xác nhận14/12 14:28",
+    "Đang chuẩn bị",
+    "Đang giao",
+    "Hoàn thành",
+  ]);
+  expect(steps[1]).toHaveAttribute("aria-current", "step");
+  const money = screen.getByRole("region", { name: "Chi tiết thanh toán" });
+  expect(within(money).getByText("Đã đặt cọc")).toBeInTheDocument();
+  expect(money).toHaveTextContent("Đã thu627.000đ");
+  expect(money).toHaveTextContent("Đã hoàn tiền0đ");
+  expect(money).toHaveTextContent(`Còn phải thu khi nhận${(total - 627000).toLocaleString("vi-VN")}đ`);
+  expect(screen.getByText(/Thông tin giao hàng • /)).toBeInTheDocument();
+  expect(screen.getByText(/Có thể hủy đơn trước/)).toBeInTheDocument();
+});
+
+test("a cancelled order that was paid shows what the shop still has to refund", async () => {
+  const api = installFakeApi();
+  await placeSampleOrder();
+  api.orders[0].status = "da_huy";
+  api.orders[0].can_cancel = false;
+  api.orders[0].timeline = [
+    { status: "cho_xac_nhan", at: "2026-12-14T14:05:00+07:00" },
+    { status: "da_huy", at: "2026-12-14T15:00:00+07:00" },
+  ];
+  api.orders[0].payment = { total: 1, paid: 204000, refunded: 0, outstanding: 0, refund_due: 204000, status: "da_dat_coc" };
+  renderApp("/don-hang/token-1");
+  const money = await screen.findByRole("region", { name: "Chi tiết thanh toán" });
+  expect(money).toHaveTextContent("Tiệm sẽ hoàn lại204.000đ");
+  const steps = within(screen.getByRole("region", { name: "Tiến độ đơn hàng" })).getAllByRole("listitem");
+  expect(steps.map((s) => s.textContent)).toEqual(["Chờ xác nhận14/12 14:05", "Đã hủy14/12 15:00"]);
+});
