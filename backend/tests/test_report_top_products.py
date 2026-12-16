@@ -105,7 +105,7 @@ def test_defaults_and_bad_input(admin_client, orders):
     default = _get(admin_client)  # 1/2 đến 10/02; đơn giao 12 và 13 nằm ngoài
     assert default["items"] == [] and default["from"] == "2099-02-01" and default["to"] == "2099-02-10"
     for params in ({"limit": 0}, {"limit": 51}, {"from": "2099-02-10", "to": "2099-02-01"},
-                   {"from": "2097-01-01", "to": "2099-02-01"}, {"from": "abc"},
+                   {"from": "2070-01-01", "to": "2099-01-01"}, {"from": "abc"},
                    {"from": "9999-12-01", "to": "9999-12-31"}, {"from": "0001-01-01", "to": "0001-01-05"}):
         assert admin_client.get(URL, params=params).status_code == 422
 
@@ -114,3 +114,8 @@ def test_requires_admin(client, make_user, login_as):
     assert client.get(URL).status_code == 401
     login_as(client, make_user())
     assert client.get(URL).status_code == 403
+
+
+def test_accepts_the_same_long_ranges_as_the_year_report(admin_client, orders):
+    report = _get(admin_client, **{"from": "2095-01-01", "to": "2099-12-31"})
+    assert report["total_qty"] == 6
