@@ -93,3 +93,14 @@ export async function setShippingFee(id: number, shippingFee: number): Promise<A
     }),
   );
 }
+
+/** Mọi đơn giao trong khoảng ngày (gồm cả hai đầu), tải hết theo trang 200. */
+export async function listDeliveries(from: string, to: string): Promise<AdminOrder[]> {
+  const all: AdminOrder[] = [];
+  for (let offset = 0; ; offset += 200) {
+    const params = new URLSearchParams({ delivery_from: from, delivery_to: to, limit: "200", offset: String(offset) });
+    const page = await apiFetch<ApiOrder[]>(`/admin/orders?${params}`);
+    all.push(...page.map(toOrder));
+    if (page.length < 200) return all;
+  }
+}

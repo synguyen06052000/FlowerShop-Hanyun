@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from "react-router";
 import AdminLayout from "./AdminLayout";
 import AuthGate from "./auth/AuthGate";
 import LoginPage from "./auth/LoginPage";
+import DeliveryPage from "./calendar/DeliveryPage";
 import { adminTheme } from "./theme";
 import OrdersPage from "./orders/OrdersPage";
 import DashboardPage from "./reports/DashboardPage";
@@ -25,6 +26,7 @@ export default function AdminApp() {
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="bao-cao" element={<ReportsPage />} />
               <Route path="don-hang" element={<OrdersPage />} />
+              <Route path="lich-giao" element={<DeliveryPage />} />
               <Route path="san-pham" element={<ProductsPage />} />
               <Route path="danh-muc" element={<ProductsPage />} />
               <Route path="cau-hinh" element={<SettingsPage />} />
