@@ -25,3 +25,5 @@ export const getDay = (date: string) => apiFetch<Day>(`/shop/days/${date}`);
 export const saveDay = (date: string, body: DayOverride) =>
   apiFetch<Day>(`/admin/shop/days/${date}`, { method: "PUT", body: JSON.stringify(body) });
 export const resetDay = (date: string) => apiFetch<void>(`/admin/shop/days/${date}`, { method: "DELETE" });
+/** Các ngày từ hôm nay có cấu hình riêng. */
+export const listSpecialDays = () => apiFetch<Day[]>("/admin/shop/days");
