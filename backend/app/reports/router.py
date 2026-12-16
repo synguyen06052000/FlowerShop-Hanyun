@@ -38,7 +38,8 @@ def top_products(
 ):
     end = to or service.now_vn().date()
     try:
-        start, end = resolve_range("day", from_ or end.replace(day=1), end, end)
+        # Cùng trần với báo cáo năm, để trang Báo cáo hỏi được đúng khoảng đang xem.
+        start, end = resolve_range("year", from_ or end.replace(day=1), end, end)
     except BadRange as error:
         raise HTTPException(422, str(error)) from error
     return service.top_products(db, start, end, limit)

@@ -6,6 +6,8 @@ import AdminLayout from "./AdminLayout";
 import AuthGate from "./auth/AuthGate";
 import LoginPage from "./auth/LoginPage";
 import OrdersPage from "./orders/OrdersPage";
+import DashboardPage from "./reports/DashboardPage";
+import ReportsPage from "./reports/ReportsPage";
 import CategoriesPage from "./products/CategoriesPage";
 import ProductsPage from "./products/ProductsPage";
 import SettingsPage from "./settings/SettingsPage";
@@ -19,7 +21,9 @@ export default function AdminApp() {
           <Route path="dang-nhap" element={<LoginPage />} />
           <Route element={<AuthGate />}>
             <Route element={<AdminLayout />}>
-              <Route index element={<Navigate to="don-hang" replace />} />
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="bao-cao" element={<ReportsPage />} />
               <Route path="don-hang" element={<OrdersPage />} />
               <Route path="san-pham" element={<ProductsPage />} />
               <Route path="danh-muc" element={<CategoriesPage />} />

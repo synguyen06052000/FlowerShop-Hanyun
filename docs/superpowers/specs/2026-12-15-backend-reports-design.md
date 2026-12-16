@@ -67,7 +67,7 @@ Tất cả dùng `require_admin`; sai dạng → 422.
  "items": [{"product_id": 1, "name": "...", "qty": 62, "share": 0.33, "revenue": 40300000}]}
 ```
 
-`limit` 1–50, mặc định 10. Mặc định `from` = đầu tháng này, `to` = hôm nay. `share` = `qty / total_qty` (cả khoảng, không chỉ phần `limit`), làm tròn 4 số lẻ. `name` lấy từ dòng đơn (`product_name`, đã chép lúc đặt) của dòng mới nhất của sản phẩm. Hòa số lượng thì xếp theo `product_id`.
+`limit` 1–50, mặc định 10; khoảng tối đa 20 năm (như báo cáo năm). Mặc định `from` = đầu tháng này, `to` = hôm nay. `share` = `qty / total_qty` (cả khoảng, không chỉ phần `limit`), làm tròn 4 số lẻ. `name` lấy từ dòng đơn (`product_name`, đã chép lúc đặt) của dòng mới nhất của sản phẩm. Hòa số lượng thì xếp theo `product_id`.
 
 ### `GET /admin/orders` — thêm `delivery_from`, `delivery_to`
 

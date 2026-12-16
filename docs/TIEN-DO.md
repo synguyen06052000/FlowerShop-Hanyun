@@ -1,6 +1,6 @@
 # Tiến độ dự án Flower Shop (Hanyun)
 
-> Cập nhật: 15/12/2026. Sửa file này sau mỗi task; chi tiết từng bước nằm
+> Cập nhật: 16/12/2026. Sửa file này sau mỗi task; chi tiết từng bước nằm
 > trong plan (checkbox).
 
 ## Tổng quan
@@ -175,6 +175,20 @@ Nhánh `backend-reports`. Spec: [backend-reports-design](superpowers/specs/2026-
 
 Việc để lại: giao diện Dashboard và Báo cáo; "% đúng giờ" của mockup (chưa lưu giờ giao thực tế); báo cáo theo khách hàng; xuất file; trang Khách hàng.
 
+## Giao diện Dashboard và Báo cáo
+
+Nhánh `frontend-reports`.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Bán chạy nhận khoảng dài như báo cáo năm (backend) | Xong |
+| 2 | API, định dạng gọn, biểu đồ cột | Xong |
+| 3 | Dashboard (`/admin/dashboard`) | Xong |
+| 4 | Báo cáo (`/admin/bao-cao`) | Xong |
+| 5 | Chạy thử thật và tài liệu | Xong |
+
+Việc để lại: lịch giao hàng (API đã lọc được theo khoảng ngày giao), trang Khách hàng, trang Thanh toán, xuất file, "% đúng giờ".
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
@@ -190,10 +204,13 @@ Việc để lại: giao diện Dashboard và Báo cáo; "% đúng giờ" của 
 | Frontend | Giao diện admin cho sổ thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-admin-payments-ui.md)) |
 | Frontend | UI quản trị đợt 1 | Xong, tự review (chưa merge) ([plan](superpowers/plans/2026-12-15-admin-ui.md)) |
 | Frontend | UI khách đợt 2 | Xong, tự review ([plan](superpowers/plans/2026-12-15-customer-ui-phase2.md)) |
-| Frontend | Dashboard và báo cáo (quản trị) | Chưa lập |
+| Frontend | Dashboard và báo cáo (quản trị) | Xong, tự review, đã chạy thử thật ([spec](superpowers/specs/2026-12-16-admin-reports-ui-design.md) · [plan](superpowers/plans/2026-12-16-admin-reports-ui.md)) |
 
 ## Nhật ký
 
+- 16/12/2026: xong giao diện Dashboard và Báo cáo (frontend 278 test, backend 322 test,
+  build và `check:split` đạt). Chạy thử thật trên Edge ở 1280px và 820px; sửa bảng đối
+  chiếu bị cắt cột và bỏ component `List` đã lỗi thời của antd.
 - 14/12/2026: viết spec và plan cho UI khách đợt 1.
 - 14/12/2026: review nền frontend (`a5cdd63..57bace5`): 42 test, build và kiểm tra tách admin đạt; không có lỗi Critical/Important, 7 điểm Minor:
   - sửa ở task 1: hai bản `@ant-design/cssinjs`; chưa có màn báo lỗi route; kiểm tra tách admin chưa bắt được import `antd` trực tiếp.
