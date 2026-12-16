@@ -9,6 +9,7 @@ from app.auth.models import User
 from app.core.db import get_db
 from app.orders import service
 from app.orders.schemas import AdminOrderOut, ShippingFeeIn, Status, StatusIn
+from app.orders.search import PaymentStatus
 
 router = APIRouter(prefix="/admin/orders", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -21,6 +22,8 @@ def list_orders(
     status: Status | None = None,
     delivery_from: Date | None = None,
     delivery_to: Date | None = None,
+    q: Annotated[str, Query(max_length=100)] = "",
+    payment_status: PaymentStatus | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0, le=10**9)] = 0,
     db: Session = Depends(get_db),
@@ -29,7 +32,7 @@ def list_orders(
         raise HTTPException(422, "Chỉ dùng một trong hai: một ngày giao hoặc một khoảng ngày giao.")
     if delivery_from is not None and delivery_to is not None and delivery_from > delivery_to:
         raise HTTPException(422, "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
-    orders = service.list_orders(db, date, status, limit, offset, delivery_from, delivery_to)
+    orders = service.list_orders(db, date, status, limit, offset, delivery_from, delivery_to, q, payment_status)
     return [service.admin_order_out(db, order) for order in orders]
 
 

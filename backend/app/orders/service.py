@@ -17,7 +17,7 @@ from app.core.shop_time import (
     now_vn,
     payment_deadline,
 )
-from app.orders import capacity
+from app.orders import capacity, search
 from app.orders.models import CANCELLED, DONE, PENDING, PROGRESS, Order, OrderLine, OrderStatusHistory
 from app.orders.pricing import order_totals
 from app.orders.schemas import (
@@ -348,6 +348,8 @@ def list_orders(
     offset: int,
     delivery_from: date | None = None,
     delivery_to: date | None = None,
+    q: str = "",
+    payment_status: str | None = None,
 ) -> list[Order]:
     query = select(Order).options(selectinload(Order.lines), selectinload(Order.history), selectinload(Order.payments))
     if d is not None:
@@ -356,6 +358,7 @@ def list_orders(
         query = query.where(Order.delivery_date >= delivery_from)
     if delivery_to is not None:
         query = query.where(Order.delivery_date <= delivery_to)
+    query = search.apply(query, q, payment_status)
     if status is not None:
         query = query.where(Order.status == status)
     query = query.order_by(Order.delivery_date, Order.delivery_time, Order.id)
