@@ -9,7 +9,6 @@ import { adminTheme } from "./theme";
 import OrdersPage from "./orders/OrdersPage";
 import DashboardPage from "./reports/DashboardPage";
 import ReportsPage from "./reports/ReportsPage";
-import CategoriesPage from "./products/CategoriesPage";
 import ProductsPage from "./products/ProductsPage";
 import SettingsPage from "./settings/SettingsPage";
 
@@ -27,7 +26,7 @@ export default function AdminApp() {
               <Route path="bao-cao" element={<ReportsPage />} />
               <Route path="don-hang" element={<OrdersPage />} />
               <Route path="san-pham" element={<ProductsPage />} />
-              <Route path="danh-muc" element={<CategoriesPage />} />
+              <Route path="danh-muc" element={<ProductsPage />} />
               <Route path="cau-hinh" element={<SettingsPage />} />
               <Route path="*" element={<Result status="404" title="Không tìm thấy trang quản trị." />} />
             </Route>

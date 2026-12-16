@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button, Layout, Menu } from "antd";
-import { ChartColumn, LayoutDashboard, ReceiptText, SlidersHorizontal, Tags, Flower2 } from "lucide-react";
+import { ChartColumn, LayoutDashboard, ReceiptText, SlidersHorizontal, Flower2 } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router";
 import { getShopConfig } from "@/shared/shop/api";
 import { useAdmin, useLogout } from "./auth/useAdmin";
@@ -8,8 +8,7 @@ import { useAdmin, useLogout } from "./auth/useAdmin";
 const ITEMS = [
   { key: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { key: "/admin/don-hang", label: "Đơn hàng", icon: ReceiptText },
-  { key: "/admin/san-pham", label: "Sản phẩm", icon: Flower2 },
-  { key: "/admin/danh-muc", label: "Danh mục", icon: Tags },
+  { key: "/admin/san-pham", label: "Sản phẩm & Danh mục", icon: Flower2 },
   { key: "/admin/cau-hinh", label: "Cấu hình", icon: SlidersHorizontal },
   { key: "/admin/bao-cao", label: "Báo cáo", icon: ChartColumn },
 ];
@@ -25,7 +24,8 @@ export default function AdminLayout() {
   const me = useAdmin();
   const logout = useLogout();
   const config = useQuery({ queryKey: ["admin", "shop-config"], queryFn: getShopConfig });
-  const selected = ITEMS.find((item) => pathname.startsWith(item.key))?.key;
+  // Trang danh mục nằm chung với sản phẩm.
+  const selected = ITEMS.find((item) => pathname.replace("/danh-muc", "/san-pham").startsWith(item.key))?.key;
   const hours = config.data?.workingHours;
   const name = me.data?.fullName ?? "";
 

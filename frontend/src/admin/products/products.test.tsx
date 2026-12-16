@@ -34,25 +34,43 @@ const base = (products = [product()], extra: Parameters<typeof installFakeAdminA
   });
 
 const open = async (user: ReturnType<typeof renderAdmin>["user"], name = "Sửa Hồng Pastel") => {
-  await user.click(await screen.findByRole("button", { name }));
+  // Tìm theo aria-label: truy vấn theo role trên cả trang antd rất chậm trong jsdom.
+  await user.click(await screen.findByLabelText(name));
   return screen.findByRole("dialog");
 };
 
-test("lists every product, hidden ones included, with what the shop needs", async () => {
-  base([product(), product({ id: 8, name: "Cúc Họa Mi", is_active: false, sizes: [{ id: "lon", name: "Size Lớn", price: 890000, note: "" }], images: [] })]);
+test("one page lists products and categories the way the mockup lays them out", async () => {
+  base([product(), product({ id: 8, name: "Cúc Họa Mi", is_active: false, sizes: [{ id: "lon", name: "Size Lớn", price: 1050000, note: "" }], images: [] })]);
   renderAdmin("/admin/san-pham");
   const row = (await screen.findByText("Hồng Pastel")).closest("tr")!;
-  expect(row).toHaveTextContent("480.000đ");
-  expect(row).toHaveTextContent("Đang bán");
+  expect(row).toHaveTextContent("Hồng, Cúc • 1 ảnh");
+  expect(row).toHaveTextContent("Sinh nhật");
+  expect(row).toHaveTextContent("Nhỏ 480k • Vừa 650k");
+  expect(row).toHaveTextContent("5 bó");
+  expect(row).toHaveTextContent("Đang hiện");
+  expect(row.querySelector("img")).toHaveAttribute("src", "http://localhost:8000/media/products/a.jpg");
   const hidden = screen.getByText("Cúc Họa Mi").closest("tr")!;
   expect(hidden).toHaveTextContent("Đang ẩn");
-  expect(hidden).toHaveTextContent("890.000đ");
+  expect(hidden).toHaveTextContent("Lớn 1.050k");
+  expect(screen.getByText("Mẫu hoa bó (2 sản phẩm)")).toBeInTheDocument();
+  expect(screen.getByText("Danh mục hoa")).toBeInTheDocument();
+  expect(screen.getByText("2 sản phẩm")).toBeInTheDocument();
+  expect(screen.getByText("0 sản phẩm")).toBeInTheDocument();
+});
+
+test("searches products by name, ignoring accents", async () => {
+  base([product(), product({ id: 8, name: "Cúc Họa Mi" })]);
+  const { user } = renderAdmin("/admin/san-pham");
+  await screen.findByText("Hồng Pastel");
+  await user.type(screen.getByLabelText("Tìm tên bó hoa"), "hoa mi");
+  expect(screen.queryByText("Hồng Pastel")).not.toBeInTheDocument();
+  expect(screen.getByText("Cúc Họa Mi")).toBeInTheDocument();
 });
 
 test("adds a product with sizes and sends every field", async () => {
   const api = base([], { "POST /admin/products": ({ body }) => product({ ...body, id: 9, images: [] }) });
   const { user } = renderAdmin("/admin/san-pham");
-  await user.click(await screen.findByRole("button", { name: "Thêm mẫu hoa" }));
+  await user.click(await screen.findByText("+ Thêm bó hoa mới"));
   const drawer = await screen.findByRole("dialog");
   await user.type(within(drawer).getByLabelText("Tên mẫu hoa"), "  Tulip Phấn  ");
   await user.type(within(drawer).getByLabelText("Các loại hoa"), "Tulip");
@@ -78,7 +96,7 @@ test("adds a product with sizes and sends every field", async () => {
 test("asks for the missing basics and at least one size, and sends nothing", async () => {
   const api = base([]);
   const { user } = renderAdmin("/admin/san-pham");
-  await user.click(await screen.findByRole("button", { name: "Thêm mẫu hoa" }));
+  await user.click(await screen.findByText("+ Thêm bó hoa mới"));
   const drawer = await screen.findByRole("dialog");
   await user.click(within(drawer).getByRole("button", { name: "Lưu mẫu hoa" }));
   expect(await within(drawer).findByText("Vui lòng nhập tên.")).toBeInTheDocument();
@@ -190,10 +208,11 @@ test("sets and removes a per-day limit", async () => {
   await waitFor(() => expect(within(drawer).queryByText("14/02/2099")).not.toBeInTheDocument());
 });
 
-test("categories: add, hide and delete, with the server's reason when it refuses", async () => {
+test("categories: add, rename, hide and delete, with the server's reason when it refuses", async () => {
   let list = [...CATEGORIES];
   const api = installFakeAdminApi({
     ...signedIn(),
+    "GET /admin/products": () => [product()],
     "GET /admin/categories": () => list,
     "POST /admin/categories": ({ body }) => {
       const created = { id: 3, slug: "moi", name: body.name, is_hidden: false };
@@ -201,22 +220,32 @@ test("categories: add, hide and delete, with the server's reason when it refuses
       return created;
     },
     "PATCH /admin/categories/:id": ({ params, body }) => {
-      list = list.map((c) => (String(c.id) === params.id ? { ...c, is_hidden: body.is_hidden } : c));
+      list = list.map((c) => (String(c.id) === params.id ? { ...c, ...body } : c));
       return list.find((c) => String(c.id) === params.id);
     },
     "DELETE /admin/categories/:id": () => reply(409, { detail: "Danh mục còn sản phẩm, chỉ có thể ẩn" }),
   });
   const { user } = renderAdmin("/admin/danh-muc");
-  await screen.findByText("Sinh nhật");
+  await screen.findByText("1 sản phẩm");
+  await user.click(screen.getByText("+ Thêm"));
   await user.type(screen.getByLabelText("Tên danh mục mới"), "Kỷ niệm");
-  await user.click(screen.getByRole("button", { name: "Thêm danh mục" }));
+  await user.click(screen.getByText("Thêm danh mục"));
   expect(await screen.findByText("Kỷ niệm")).toBeInTheDocument();
   expect(api.last("POST", "/admin/categories")!.body).toEqual({ name: "Kỷ niệm" });
 
-  await user.click(screen.getByRole("switch", { name: "Hiển thị Sinh nhật" }));
+  await user.click(screen.getByLabelText("Đổi tên Cảm ơn"));
+  const input = screen.getByLabelText("Tên mới của Cảm ơn");
+  await user.clear(input);
+  await user.type(input, "Tri ân{Enter}");
+  await waitFor(() => expect(api.last("PATCH", "/admin/categories/2")?.body).toEqual({ name: "Tri ân" }));
+  expect(await screen.findByText("Tri ân (Tạm ẩn)")).toBeInTheDocument();
+
+  await user.click(screen.getByLabelText("Ẩn Sinh nhật"));
   await waitFor(() => expect(api.last("PATCH", "/admin/categories/1")?.body).toEqual({ is_hidden: true }));
 
-  await user.click(screen.getByRole("button", { name: "Xóa Sinh nhật" }));
-  await user.click(await screen.findByRole("button", { name: "Xác nhận xóa" }));
+  // Danh mục còn sản phẩm thì không xóa được, chỉ ẩn.
+  expect(screen.getByLabelText("Xóa Sinh nhật")).toBeDisabled();
+  await user.click(screen.getByLabelText("Xóa Kỷ niệm"));
+  await user.click(await screen.findByText("Xác nhận xóa"));
   expect(await screen.findByRole("alert")).toHaveTextContent("Danh mục còn sản phẩm, chỉ có thể ẩn");
 });

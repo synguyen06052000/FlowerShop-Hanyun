@@ -38,7 +38,7 @@ test("an admin signs in and lands on the dashboard with the menu", async () => {
   await user.click(screen.getByRole("button", { name: "Đăng nhập" }));
   const menu = await screen.findByRole("navigation", { name: "Menu quản trị" });
   expect(within(menu).getByRole("link", { name: "Đơn hàng" })).toHaveAttribute("href", "/admin/don-hang");
-  expect(within(menu).getByRole("link", { name: "Sản phẩm" })).toBeInTheDocument();
+  expect(within(menu).getByRole("link", { name: "Sản phẩm & Danh mục" })).toBeInTheDocument();
   expect(within(menu).getByRole("link", { name: "Cấu hình" })).toBeInTheDocument();
   expect(within(menu).getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
   expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();

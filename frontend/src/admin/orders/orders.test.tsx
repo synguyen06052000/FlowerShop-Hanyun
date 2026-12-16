@@ -24,7 +24,7 @@ test("the list shows the payment status and flags refunds that are due", async (
     order({ id: 3, code: "HY0003", status: "da_huy", payment: { total: 1330000, paid: 399000, refunded: 0, outstanding: 0, refund_due: 399000, status: "da_dat_coc" } }),
   ]);
   renderAdmin("/admin/don-hang");
-  const row = async (code: string) => (await screen.findByRole("button", { name: code })).closest("tr")!;
+  const row = async (code: string) => (await screen.findByText(code)).closest("tr")!;
   expect(await row("HY0001")).toHaveTextContent("Chưa thanh toán");
   expect(await row("HY0002")).toHaveTextContent("Đã đặt cọc");
   expect(await row("HY0002")).not.toHaveTextContent("Cần hoàn");

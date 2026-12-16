@@ -63,6 +63,8 @@ const json = (method: string, body: unknown): RequestInit => ({ method, body: JS
 export const listCategories = async () => (await apiFetch<ApiCategory[]>("/admin/categories")).map(toCategory);
 export const createCategory = async (name: string) =>
   toCategory(await apiFetch<ApiCategory>("/admin/categories", json("POST", { name })));
+export const renameCategory = async (id: number, name: string) =>
+  toCategory(await apiFetch<ApiCategory>(`/admin/categories/${id}`, json("PATCH", { name })));
 export const setCategoryHidden = async (id: number, isHidden: boolean) =>
   toCategory(await apiFetch<ApiCategory>(`/admin/categories/${id}`, json("PATCH", { is_hidden: isHidden })));
 export const deleteCategory = (id: number) => apiFetch<void>(`/admin/categories/${id}`, { method: "DELETE" });
