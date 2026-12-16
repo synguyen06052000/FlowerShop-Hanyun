@@ -1,7 +1,7 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { installFakeAdminApi, renderAdmin, reply, signedIn } from "@/test/fakeAdminApi";
 import { ledger, order } from "../orders/orderFixture";
-import { dashboard, EMPTY_DASHBOARD } from "./reportFixture";
+import { dashboard, EMPTY_DASHBOARD, summary, topProducts } from "./reportFixture";
 
 type Routes = Parameters<typeof installFakeAdminApi>[0];
 
@@ -93,4 +93,70 @@ test("the admin area opens on the dashboard", async () => {
   expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
   const menu = screen.getByRole("navigation", { name: "Menu quản trị" });
   expect(within(menu).getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/admin/dashboard");
+});
+
+const installReport = (extra: Routes = {}) =>
+  installFakeAdminApi({
+    ...signedIn(),
+    "GET /admin/reports/summary": () => summary(),
+    "GET /admin/reports/top-products": () => topProducts,
+    ...extra,
+  });
+
+const asked = (api: ReturnType<typeof installReport>, path: string) =>
+  new URLSearchParams(api.last("GET", `/admin/reports/${path}`)?.query);
+
+test("report shows totals, one row per period with the newest first, and best sellers", async () => {
+  const api = installReport();
+  renderAdmin("/admin/bao-cao");
+  expect(await card("Doanh thu ghi nhận")).toHaveTextContent("2.040.000đ");
+  expect(await card("Đơn hoàn thành")).toHaveTextContent("3");
+  expect(await card("Dòng tiền ròng")).toHaveTextContent("1.054.000đ");
+  expect(await card("Dòng tiền ròng")).toHaveTextContent("Thu 1.154.000đ • Hoàn 100.000đ");
+  expect(await card("Còn phải thu")).toHaveTextContent("2.346.000đ");
+  expect(screen.queryByRole("region", { name: "Cần hoàn" })).not.toBeInTheDocument();
+  const rows = within(await card("Đối chiếu theo kỳ")).getAllByText(/^\d{2}\/02\/2099$/);
+  expect(rows.map((r) => r.textContent)).toEqual(["10/02/2099", "09/02/2099"]);
+  expect(rows[0].closest("tr")).toHaveTextContent("950.000đ");
+  await waitFor(() => expect(document.body).toHaveTextContent("75% tổng số lượng"));
+  expect(asked(api, "summary").toString()).toBe("granularity=day");
+  expect(asked(api, "top-products").toString()).toBe("from=2099-02-09&to=2099-02-10");
+});
+
+test("a month range is sent as whole months", async () => {
+  const api = installReport();
+  const { user } = renderAdmin("/admin/bao-cao");
+  await card("Doanh thu ghi nhận");
+  await user.click(screen.getByText("Theo tháng"));
+  fireEvent.change(screen.getByLabelText("Từ"), { target: { value: "2099-01" } });
+  fireEvent.change(screen.getByLabelText("Đến"), { target: { value: "2100-02" } });
+  await waitFor(() => expect(asked(api, "summary").get("to")).toBe("2100-02-28"));
+  expect(asked(api, "summary").get("from")).toBe("2099-01-01");
+  expect(asked(api, "summary").get("granularity")).toBe("month");
+});
+
+test("a year range covers both years fully, and changing the kind clears it", async () => {
+  const api = installReport();
+  const { user } = renderAdmin("/admin/bao-cao");
+  await card("Doanh thu ghi nhận");
+  await user.click(screen.getByText("Theo năm"));
+  fireEvent.change(screen.getByLabelText("Từ"), { target: { value: "2098" } });
+  fireEvent.change(screen.getByLabelText("Đến"), { target: { value: "2099" } });
+  await waitFor(() => expect(asked(api, "summary").get("to")).toBe("2099-12-31"));
+  expect(asked(api, "summary").get("from")).toBe("2098-01-01");
+  await user.click(screen.getByText("Theo ngày"));
+  await waitFor(() => expect(asked(api, "summary").toString()).toBe("granularity=day"));
+  expect(screen.getByLabelText("Từ")).toHaveValue("");
+});
+
+test("a refused range shows the server's reason", async () => {
+  installReport({ "GET /admin/reports/summary": () => reply(422, { detail: "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc." }) });
+  renderAdmin("/admin/bao-cao");
+  expect(await screen.findByText("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")).toBeInTheDocument();
+});
+
+test("the menu links to the report", async () => {
+  installReport();
+  renderAdmin("/admin/bao-cao");
+  expect(await screen.findByText("Báo cáo", { selector: "a" })).toHaveAttribute("href", "/admin/bao-cao");
 });

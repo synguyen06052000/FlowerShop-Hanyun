@@ -8,10 +8,11 @@ const ITEMS = [
   { key: "/admin/san-pham", label: "Sản phẩm" },
   { key: "/admin/danh-muc", label: "Danh mục" },
   { key: "/admin/cau-hinh", label: "Cấu hình" },
+  { key: "/admin/bao-cao", label: "Báo cáo" },
 ];
 
 // Chưa có backend cho các mục này.
-const SOON = ["Báo cáo", "Khách hàng", "Thanh toán"];
+const SOON = ["Khách hàng", "Thanh toán"];
 
 export default function AdminLayout() {
   const { pathname } = useLocation();

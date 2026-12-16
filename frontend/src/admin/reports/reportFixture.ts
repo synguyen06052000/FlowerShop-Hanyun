@@ -27,3 +27,23 @@ export const EMPTY_DASHBOARD = dashboard({
   expiring: [],
   top_products_month: [],
 });
+
+export const summary = (over: Record<string, unknown> = {}) => ({
+  granularity: "day",
+  from: "2099-02-09",
+  to: "2099-02-10",
+  rows: [
+    { period: "2099-02-09", orders_done: 1, revenue: 680000, paid: 204000, refunded: 0 },
+    { period: "2099-02-10", orders_done: 2, revenue: 1360000, paid: 950000, refunded: 100000 },
+  ],
+  totals: { orders_done: 3, revenue: 2040000, paid: 1154000, refunded: 100000, net_cashflow: 1054000 },
+  receivable: { outstanding: 2346000, refund_due: 0 },
+  ...over,
+});
+
+export const topProducts = {
+  from: "2099-02-09",
+  to: "2099-02-10",
+  total_qty: 4,
+  items: [{ product_id: 6, name: "Bó Hồng Pastel", qty: 3, share: 0.75, revenue: 2220000 }],
+};
