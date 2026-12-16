@@ -29,8 +29,6 @@ function toDate(granularity: Granularity, value: string, edge: "from" | "to"): s
   return `${value}-${last}`;
 }
 
-/** "2099-02-10" → "10/02/2099", "2099-02" → "02/2099". */
-const periodLabel = (period: string): string => dmy(period);
 const columnLabel = (period: string): string => (period.length === 10 ? dmy(period).slice(0, 5) : dmy(period));
 
 function Content({ data }: { data: Summary }) {
@@ -69,7 +67,7 @@ function Content({ data }: { data: Summary }) {
         <BarChart label="Biểu đồ doanh thu" data={data.rows.map((r) => ({ label: columnLabel(r.period), value: r.revenue }))} />
       </Panel>
       <Row gutter={[12, 12]}>
-        <Col xs={24} xl={16}>
+        <Col span={24}>
           <Panel title="Đối chiếu theo kỳ">
             <Table
               size="small"
@@ -78,7 +76,7 @@ function Content({ data }: { data: Summary }) {
               pagination={{ pageSize: 31, hideOnSinglePage: true, showSizeChanger: false }}
               dataSource={[...data.rows].reverse()}
               columns={[
-                { title: "Kỳ", render: (_, r) => periodLabel(r.period) },
+                { title: "Kỳ", render: (_, r) => dmy(r.period) },
                 { title: "Đơn hoàn thành", dataIndex: "ordersDone" },
                 { title: "Doanh thu (ngày giao)", render: (_, r) => formatVnd(r.revenue) },
                 { title: "Đã thu (ngày ghi sổ)", render: (_, r) => formatVnd(r.paid) },
@@ -87,7 +85,7 @@ function Content({ data }: { data: Summary }) {
             />
           </Panel>
         </Col>
-        <Col xs={24} xl={8}>
+        <Col span={24}>
           <Panel title="Sản phẩm bán chạy">
             {top.isError && <LoadError error={top.error} retry={() => void top.refetch()} />}
             {top.data && <TopList items={top.data.items} empty="Không có đơn nào trong khoảng này." />}

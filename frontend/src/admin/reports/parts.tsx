@@ -1,4 +1,4 @@
-import { Alert, Button, Card, List, Typography } from "antd";
+import { Alert, Button, Card, Typography } from "antd";
 import type { ReactNode } from "react";
 import { formatVnd } from "@/shared/format";
 import { describeError } from "../api/errors";
@@ -33,18 +33,18 @@ export function LoadError({ error, retry }: { error: unknown; retry: () => void 
 export function TopList({ items, empty }: { items: TopProduct[]; empty: string }) {
   if (items.length === 0) return <Typography.Text type="secondary">{empty}</Typography.Text>;
   return (
-    <List
-      size="small"
-      dataSource={items}
-      rowKey="productId"
-      renderItem={(item) => (
-        <List.Item extra={formatVnd(item.revenue)}>
-          <List.Item.Meta
-            title={item.name}
-            description={`${item.qty} bó${item.share === undefined ? "" : ` • ${Math.round(item.share * 100)}% tổng số lượng`}`}
-          />
-        </List.Item>
-      )}
-    />
+    <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+      {items.map((item) => (
+        <li key={item.productId} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0" }}>
+          <div>
+            <div>{item.name}</div>
+            <Typography.Text type="secondary">
+              {`${item.qty} bó${item.share === undefined ? "" : ` • ${Math.round(item.share * 100)}% tổng số lượng`}`}
+            </Typography.Text>
+          </div>
+          <div style={{ whiteSpace: "nowrap" }}>{formatVnd(item.revenue)}</div>
+        </li>
+      ))}
+    </ul>
   );
 }
