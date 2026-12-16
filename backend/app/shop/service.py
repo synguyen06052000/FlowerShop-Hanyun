@@ -64,6 +64,11 @@ def update_settings(db: Session, data: SettingsBody) -> ShopSettings:
     return settings
 
 
+def upcoming_override_dates(db: Session) -> list[Date]:
+    query = select(DayOverride.date).where(DayOverride.date >= now_vn().date()).order_by(DayOverride.date)
+    return list(db.scalars(query))
+
+
 def set_override(db: Session, d: Date, data: OverrideIn) -> None:
     override = DayOverride(date=d, **{f: getattr(data, f) for f in OverrideIn.model_fields})
     hours = _delivery_hours(get_settings_row(db), override)

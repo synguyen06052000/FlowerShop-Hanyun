@@ -72,6 +72,12 @@ def write_settings(data: SettingsBody, db: Session = Depends(get_db)):
         raise HTTPException(422, str(error)) from None
 
 
+@admin_router.get("/days", response_model=list[DayOut])
+def list_special_days(db: Session = Depends(get_db)):
+    """Các ngày từ hôm nay có cấu hình riêng, kèm giá trị đang áp dụng."""
+    return [_day_out(db, day) for day in service.upcoming_override_dates(db)]
+
+
 @admin_router.put("/days/{day}", response_model=DayOut)
 def write_day(day: Date, data: OverrideIn, db: Session = Depends(get_db)):
     try:
