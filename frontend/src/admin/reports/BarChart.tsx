@@ -1,14 +1,5 @@
 import { formatVnd } from "@/shared/format";
-
-const short = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
-
-/** 9200000 → "9,2tr": đủ ngắn để ghi trên đầu cột. */
-export function compactVnd(amount: number): string {
-  if (amount >= 1e9) return `${short.format(amount / 1e9)} tỷ`;
-  if (amount >= 1e6) return `${short.format(amount / 1e6)}tr`;
-  if (amount >= 1e3) return `${short.format(amount / 1e3)}k`;
-  return short.format(amount);
-}
+import { compactVnd } from "../format";
 
 type Props = { label: string; data: { label: string; value: number }[] };
 

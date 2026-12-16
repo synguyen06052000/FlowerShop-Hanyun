@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
-import BarChart, { compactVnd } from "./BarChart";
+import { compactVnd } from "../format";
+import BarChart from "./BarChart";
 
 test("shortens money for the column captions", () => {
   expect([0, 850_000, 9_200_000, 186_400_000, 1_200_000_000].map(compactVnd)).toEqual([
