@@ -5,14 +5,27 @@ import { deleteDayLimit, listDayLimits, listProducts, setDayLimit, updateProduct
 import { describeError } from "../api/errors";
 import { dmy } from "../format";
 
+type CellProps = {
+  label: string;
+  value: number | null;
+  placeholder?: string;
+  /** không được để trống: xóa ô thì trả lại số cũ */
+  required?: boolean;
+  onSave: (value: number | null) => Promise<unknown>;
+};
+
 /** Ô số lưu khi rời ô hoặc nhấn Enter, và chỉ khi giá trị đổi. */
-function LimitCell({ label, value, placeholder, onSave }: { label: string; value: number | null; placeholder?: string; onSave: (value: number | null) => void }) {
+function LimitCell({ label, value, placeholder, required, onSave }: CellProps) {
   const [draft, setDraft] = useState(value);
   const sent = useRef(value);
   const commit = () => {
+    if (required && draft === null) return setDraft(value);
     if (draft === sent.current) return;
     sent.current = draft;
-    onSave(draft);
+    // Lưu hỏng thì quên lần gửi này, để nhấn Enter lại là gửi lại.
+    onSave(draft).catch(() => {
+      sent.current = value;
+    });
   };
   return (
     <InputNumber aria-label={label} min={0} max={100_000} precision={0} value={draft} placeholder={placeholder} onChange={setDraft} onBlur={commit} onPressEnter={commit} style={{ width: 90 }} />
@@ -83,8 +96,9 @@ export default function ProductLimits() {
                 key={p.dailyLimit}
                 label={`Mặc định của ${p.name}`}
                 value={p.dailyLimit}
-                // Để trống thì giữ nguyên: mẫu nào cũng phải có giới hạn mặc định.
-                onSave={(limit) => (limit === null ? done() : saveUsual.mutate({ product: p, limit }))}
+                // Mẫu nào cũng phải có giới hạn mặc định.
+                required
+                onSave={(limit) => saveUsual.mutateAsync({ product: p, limit: limit! })}
               />
             ),
           },
@@ -102,7 +116,7 @@ export default function ProductLimits() {
                         label={`Ngày ${dmy(date)} của ${p.name}`}
                         value={own}
                         placeholder={String(p.dailyLimit)}
-                        onSave={(limit) => saveDay.mutate({ id: p.id, limit })}
+                        onSave={(limit) => saveDay.mutateAsync({ id: p.id, limit })}
                       />
                     );
                   },

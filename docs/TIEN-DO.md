@@ -189,6 +189,35 @@ Nhánh `frontend-reports`.
 
 Việc để lại: lịch giao hàng (API đã lọc được theo khoảng ngày giao), trang Khách hàng, trang Thanh toán, xuất file, "% đúng giờ".
 
+## Đối chiếu giao diện với mockup
+
+Nhánh `ui-fidelity` ([plan](superpowers/plans/2026-12-16-ui-fidelity.md)). So ảnh chụp 1280px của app với `docs/UI/ban-cuoi`.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | Theme và khung quản trị | Xong |
+| 2 | Dashboard | Xong |
+| 3 | Đơn hàng: tìm kiếm, lọc thanh toán | Xong |
+| 4 | Sản phẩm & Danh mục một trang | Xong |
+| 5 | Cấu hình hai cột, danh sách ngày chỉnh riêng | Xong |
+| 6 | Lịch giao hàng ngày/tuần/tháng | Xong |
+| 7 | Khách hàng (API và trang) | Xong |
+| 8 | Chi tiết đơn phía khách | Xong |
+| 9 | Tài khoản | Xong |
+| 10 | Đăng nhập, tra cứu, danh sách mẫu hoa | Xong |
+| 11 | Thanh toán, sau đặt đơn (đã khớp sẵn) và tài liệu | Xong |
+
+Còn khác mockup vì backend chưa có: sổ người nhận, sửa đơn, khôi phục đơn, chuông thông báo và
+"Không gửi thông báo lần này", thông tin tiệm và nội dung chính sách chỉnh được, danh sách giao dịch
+ở trang đơn của khách, "Ghi nhớ đăng nhập".
+
+Khác có chủ ý: chi tiết đơn của admin mở bằng ngăn kéo (mockup đặt dưới bảng); tra cứu vào thẳng
+trang đơn (mockup hiện thẻ kết quả trước); ô ngày dùng lịch của trình duyệt.
+
+Quy ước mới: đơn "nguy cơ trễ" là đơn chưa hoàn thành còn dưới 2 giờ đến giờ giao hoặc đã quá giờ
+(đang giao thì chỉ tính khi quá giờ). "Tổng chi tiêu" của khách là tổng giá trị các đơn chưa hủy.
+"Thành viên" là email người đặt trùng một tài khoản khách.
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
@@ -208,6 +237,12 @@ Việc để lại: lịch giao hàng (API đã lọc được theo khoảng ng�
 
 ## Nhật ký
 
+- 16/12/2026: xong đối chiếu giao diện với mockup (11 task, backend 331 test, frontend 297 test,
+  build, `check:split` và `alembic check` đạt). Chạy thử thật trên Edge ở 1280px, **chưa kiểm ở màn
+  hẹp**. Tự review, sửa 1 lỗi: ô giới hạn ở Cấu hình lưu hỏng thì không gửi lại được. Còn để lại:
+  - đổi trạng thái đơn ở trang Khách hàng chưa làm mới cột "Tổng chi tiêu" ngay.
+  - ở trang Cấu hình, nhấn Enter trong các ô chung không còn lưu; dùng nút "Lưu thay đổi".
+  - yêu thích ở trang Tài khoản vẫn đọc từ máy đang dùng, chưa lấy từ tài khoản.
 - 16/12/2026: xong giao diện Dashboard và Báo cáo (frontend 278 test, backend 322 test,
   build và `check:split` đạt). Chạy thử thật trên Edge ở 1280px và 820px; sửa bảng đối
   chiếu bị cắt cột và bỏ component `List` đã lỗi thời của antd.

@@ -171,3 +171,28 @@ test("edits a product's usual limit and its limit on a chosen day", async () => 
   await user.tab();
   await waitFor(() => expect(api.last("DELETE", "/admin/products/7/days/2099-02-14")).toBeDefined());
 });
+
+test("a limit that failed to save can be sent again, and clearing the usual limit puts it back", async () => {
+  const product = {
+    id: 7, slug: "hong", name: "Hồng Pastel", flowers: "Hồng", description: "", is_active: true, daily_limit: 5,
+    category_ids: [1], sizes: [{ id: "vua", name: "Size Vừa", price: 650000, note: "" }], images: [],
+  };
+  let puts = 0;
+  setup({
+    "GET /admin/products": () => [product],
+    "PUT /admin/products/:id": ({ body }) =>
+      ++puts === 1 ? reply(500, { detail: "Lỗi máy chủ" }) : { ...product, daily_limit: body.daily_limit },
+  });
+  const { user } = renderAdmin("/admin/cau-hinh");
+  const usual = await screen.findByLabelText("Mặc định của Hồng Pastel");
+  await user.clear(usual);
+  await user.type(usual, "12{Enter}");
+  await screen.findByRole("alert");
+  await user.type(usual, "{Enter}");
+  await waitFor(() => expect(puts).toBe(2));
+
+  const again = screen.getByLabelText("Mặc định của Hồng Pastel");
+  await user.clear(again);
+  await user.tab();
+  await waitFor(() => expect(screen.getByLabelText("Mặc định của Hồng Pastel")).not.toHaveValue(""));
+});
