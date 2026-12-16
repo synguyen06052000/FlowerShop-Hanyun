@@ -66,12 +66,14 @@ const toOrder = (o: ApiOrder): AdminOrder => ({
   history: o.history.map((h) => ({ oldStatus: h.old_status, newStatus: h.new_status, changedAt: h.changed_at, actor: h.actor })),
 });
 
-export type OrderFilter = { date: string; status: string };
+export type OrderFilter = { date: string; status: string; q?: string; paymentStatus?: string };
 
 export async function listOrders(filter: OrderFilter, limit: number, offset: number): Promise<AdminOrder[]> {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (filter.date) params.set("date", filter.date);
   if (filter.status) params.set("status", filter.status);
+  if (filter.q?.trim()) params.set("q", filter.q.trim());
+  if (filter.paymentStatus) params.set("payment_status", filter.paymentStatus);
   return (await apiFetch<ApiOrder[]>(`/admin/orders?${params}`)).map(toOrder);
 }
 

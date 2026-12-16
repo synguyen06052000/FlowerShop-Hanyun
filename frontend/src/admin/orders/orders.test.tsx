@@ -11,7 +11,8 @@ test("lists orders with what the shop needs at a glance", async () => {
   renderAdmin("/admin/don-hang");
   const row = (await screen.findByRole("button", { name: "HY990210AB2K" })).closest("tr")!;
   expect(row).toHaveTextContent("12/02/2099 09:00");
-  expect(row).toHaveTextContent("Minh Anh");
+  expect(row).toHaveTextContent("Thu Hà • 0908112233");
+  expect(row).toHaveTextContent("ha@example.com");
   expect(row).toHaveTextContent("1.330.000đ");
   expect(row).toHaveTextContent("Chờ xác nhận");
 });
@@ -42,10 +43,20 @@ test("filters by delivery day and status and sends them to the server", async ()
   await screen.findByRole("button", { name: "HY990210AB2K" });
   await user.type(screen.getByLabelText("Ngày giao"), "2099-02-12");
   await waitFor(() => expect(api.last("GET", "/admin/orders")?.query).toContain("date=2099-02-12"));
-  await user.click(screen.getByRole("radio", { name: "Đã xác nhận" }));
+  await user.selectOptions(screen.getByLabelText("Trạng thái đơn"), "da_xac_nhan");
   await waitFor(() => expect(api.last("GET", "/admin/orders")?.query).toContain("status=da_xac_nhan"));
-  await user.click(screen.getByRole("radio", { name: "Tất cả" }));
+  await user.selectOptions(screen.getByLabelText("Trạng thái đơn"), "");
   await waitFor(() => expect(api.last("GET", "/admin/orders")?.query).not.toContain("status="));
+});
+
+test("searches and filters by payment status on the server", async () => {
+  const api = setup();
+  const { user } = renderAdmin("/admin/don-hang");
+  await screen.findByText("HY990210AB2K");
+  await user.type(screen.getByLabelText("Tìm đơn"), "0908");
+  await waitFor(() => expect(new URLSearchParams(api.last("GET", "/admin/orders")?.query).get("q")).toBe("0908"));
+  await user.selectOptions(screen.getByLabelText("Thanh toán"), "da_dat_coc");
+  await waitFor(() => expect(api.last("GET", "/admin/orders")?.query).toContain("payment_status=da_dat_coc"));
 });
 
 test("pages through the list with previous and next", async () => {
