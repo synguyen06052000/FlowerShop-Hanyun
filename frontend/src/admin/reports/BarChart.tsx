@@ -12,7 +12,16 @@ export default function BarChart({ label, data }: Props) {
         <li key={i} title={`${d.label}: ${formatVnd(d.value)}`} style={{ flex: "1 0 44px", textAlign: "center", fontSize: 12 }}>
           <div>{compactVnd(d.value)}</div>
           <div style={{ display: "flex", alignItems: "flex-end", height: 140 }}>
-            <div data-bar style={{ width: "100%", height: `${(d.value / max) * 100}%`, background: "#A64F70", borderRadius: "4px 4px 0 0" }} />
+            <div
+              data-bar
+              style={{
+                width: "min(36px, 100%)",
+                margin: "0 auto",
+                height: `${(d.value / max) * 100}%`,
+                background: d.value === max ? "#B77C91" : "#F0D2DC",
+                borderRadius: "6px 6px 0 0",
+              }}
+            />
           </div>
           <div>{d.label}</div>
         </li>

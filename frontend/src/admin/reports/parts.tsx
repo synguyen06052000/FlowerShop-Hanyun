@@ -5,12 +5,17 @@ import { describeError } from "../api/errors";
 import type { TopProduct } from "../api/reports";
 
 /** Một ô số liệu, đặt tên để trình đọc màn hình nhảy tới được. */
-export function Figure({ title, value, note }: { title: string; value?: ReactNode; note?: ReactNode }) {
+type FigureProps = { title: string; value?: ReactNode; note?: ReactNode; color?: string };
+
+export function Figure({ title, value, note, color }: FigureProps) {
   return (
     <section aria-label={title} style={{ height: "100%" }}>
-      <Card size="small" title={title} style={{ height: "100%" }}>
-        {value !== undefined && <div style={{ fontSize: 24, fontWeight: 600 }}>{value}</div>}
-        {note && <Typography.Text type="secondary">{note}</Typography.Text>}
+      <Card style={{ height: "100%" }} styles={{ body: { padding: 16 } }}>
+        <div style={{ fontSize: 12, color: "#7D6870" }}>{title}</div>
+        {value !== undefined && (
+          <div style={{ fontFamily: "'Source Code Pro', monospace", fontSize: 20, fontWeight: 600, margin: "4px 0", color }}>{value}</div>
+        )}
+        {note && <div style={{ fontSize: 12, color: "#7D6870" }}>{note}</div>}
       </Card>
     </section>
   );

@@ -23,11 +23,12 @@ test("dashboard shows today's work and money", async () => {
   expect(await card("Doanh thu hôm nay")).toHaveTextContent("1.360.000đ");
   expect(await card("Doanh thu hôm nay")).toHaveTextContent("+100% so với hôm qua");
   expect(await card("Doanh thu tháng 2")).toHaveTextContent("186.400.000đ");
-  expect(await card("Đã thu trong tháng")).toHaveTextContent("142.300.000đ");
-  expect(await card("Còn phải thu")).toHaveTextContent("38.900.000đ");
-  expect(await card("Đã hoàn trong tháng")).toHaveTextContent("5.200.000đ");
-  expect(await card("Đã hoàn trong tháng")).toHaveTextContent("4 lần hoàn");
-  expect(await card("Cần hoàn")).toHaveTextContent("203.000đ");
+  expect(await card("Đã thu / Còn phải thu")).toHaveTextContent("142.300.000đ");
+  expect(await card("Đã thu / Còn phải thu")).toHaveTextContent("Còn thu: 38.900.000đ");
+  expect(await card("Đã hoàn tiền (tháng)")).toHaveTextContent("5.200.000đ");
+  expect(await card("Đã hoàn tiền (tháng)")).toHaveTextContent("4 giao dịch hoàn tiền");
+  expect(await card("Đã hoàn tiền (tháng)")).toHaveTextContent("Cần hoàn 203.000đ");
+  expect(screen.getByText("3 đơn sắp quá hạn thanh toán")).toBeInTheDocument();
   expect(await card("Đơn theo trạng thái")).toHaveTextContent(/Hoàn thành \(7 ngày\)\s*64/);
   expect(screen.getByRole("list", { name: "Doanh thu 7 ngày gần nhất" })).toHaveTextContent("10/02");
   expect(await card("Bán chạy tháng 2")).toHaveTextContent("Bó Hồng Pastel");
@@ -73,7 +74,8 @@ test("an empty shop still gets a dashboard", async () => {
   expect(await screen.findByText("Không có đơn nào đang chờ thanh toán.")).toBeInTheDocument();
   expect(screen.getByText("Chưa có đơn nào trong tháng này.")).toBeInTheDocument();
   expect(await card("Doanh thu hôm nay")).not.toHaveTextContent("so với hôm qua");
-  expect(screen.queryByRole("region", { name: "Cần hoàn" })).not.toBeInTheDocument();
+  expect(document.body).not.toHaveTextContent("Cần hoàn");
+  expect(document.body).not.toHaveTextContent("sắp quá hạn thanh toán");
   expect(document.body).not.toHaveTextContent("NaN");
 });
 

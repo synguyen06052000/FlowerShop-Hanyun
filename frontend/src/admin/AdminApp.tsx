@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from "react-router";
 import AdminLayout from "./AdminLayout";
 import AuthGate from "./auth/AuthGate";
 import LoginPage from "./auth/LoginPage";
+import { adminTheme } from "./theme";
 import OrdersPage from "./orders/OrdersPage";
 import DashboardPage from "./reports/DashboardPage";
 import ReportsPage from "./reports/ReportsPage";
@@ -16,7 +17,7 @@ export default function AdminApp() {
   // `layer` đưa CSS của antd vào @layer antd (thứ tự khai báo ở index.css).
   return (
     <StyleProvider layer>
-      <ConfigProvider locale={viVN}>
+      <ConfigProvider locale={viVN} theme={adminTheme}>
         <Routes>
           <Route path="dang-nhap" element={<LoginPage />} />
           <Route element={<AuthGate />}>

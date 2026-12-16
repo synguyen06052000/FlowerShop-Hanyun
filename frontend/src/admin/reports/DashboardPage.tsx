@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Col, Descriptions, Row, Space, Spin, Table, Typography } from "antd";
+import { Alert, Button, Col, Row, Space, Spin, Table, Tag, Typography } from "antd";
 import { useState } from "react";
 import { formatVnd } from "@/shared/format";
 import { shopTime } from "@/shared/time/shopTime";
@@ -19,6 +19,8 @@ function timeLeft(seconds: number): string {
   return `Còn ${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`;
 }
 
+const timeColor = (seconds: number): string => (seconds < 30 * 60 ? "error" : "warning");
+
 function comparedToYesterday({ today, yesterday }: Dashboard["revenue"]): string | undefined {
   if (yesterday === 0) return undefined;
   const change = Math.round(((today - yesterday) / yesterday) * 100);
@@ -30,17 +32,23 @@ function Content({ data, onOpen, opening }: { data: Dashboard; onOpen: (id: numb
   const { revenue, cashflowMonth: cash, receivable, openByStatus: open } = data;
   const figures = [
     { title: "Đơn giao hôm nay", value: data.deliveryToday.total, note: `${data.deliveryToday.done} đã hoàn thành` },
-    { title: "Chờ xác nhận", value: open.cho_xac_nhan },
-    { title: "Đang chuẩn bị", value: open.dang_chuan_bi },
-    { title: "Đang giao", value: open.dang_giao },
+    { title: "Chờ xác nhận", value: open.cho_xac_nhan, note: "Cần kiểm tra chuyển khoản" },
+    { title: "Đang chuẩn bị", value: open.dang_chuan_bi, note: "Đang cắm & viết thiệp", color: "#426CA8" },
+    { title: "Đang giao", value: open.dang_giao, note: "Đang trên đường tới người nhận", color: "#A64F70" },
     { title: "Doanh thu hôm nay", value: formatVnd(revenue.today), note: comparedToYesterday(revenue) },
     { title: `Doanh thu tháng ${month}`, value: formatVnd(revenue.month), note: "Đơn đã hoàn thành, theo ngày giao" },
-    { title: "Đã thu trong tháng", value: formatVnd(cash.paid) },
-    { title: "Còn phải thu", value: formatVnd(receivable.outstanding), note: "Mọi đơn chưa hủy" },
-    { title: "Đã hoàn trong tháng", value: formatVnd(cash.refunded), note: `${cash.refundCount} lần hoàn` },
-    ...(receivable.refundDue > 0
-      ? [{ title: "Cần hoàn", value: formatVnd(receivable.refundDue), note: "Đơn đã hủy còn giữ tiền" }]
-      : []),
+    {
+      title: "Đã thu / Còn phải thu",
+      value: formatVnd(cash.paid),
+      note: `Còn thu: ${formatVnd(receivable.outstanding)}`,
+      color: "#287A50",
+    },
+    {
+      title: "Đã hoàn tiền (tháng)",
+      value: formatVnd(cash.refunded),
+      note: `${cash.refundCount} giao dịch hoàn tiền${receivable.refundDue > 0 ? ` • Cần hoàn ${formatVnd(receivable.refundDue)}` : ""}`,
+      color: "#BA4148",
+    },
   ];
   const statuses: [string, number][] = [
     ...Object.entries(open).map(([status, count]): [string, number] => [STATUS_LABEL[status], count]),
@@ -50,7 +58,10 @@ function Content({ data, onOpen, opening }: { data: Dashboard; onOpen: (id: numb
 
   return (
     <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
-      <Typography.Text type="secondary">Số liệu lúc {stamp(data.asOf)}</Typography.Text>
+      <Space wrap>
+        <Typography.Text type="secondary">Số liệu lúc {stamp(data.asOf)}</Typography.Text>
+        {data.expiring.length > 0 && <Tag color="error">{`${data.expiring.length} đơn sắp quá hạn thanh toán`}</Tag>}
+      </Space>
       <Row gutter={[12, 12]}>
         {figures.map((f) => (
           <Col key={f.title} xs={24} sm={12} xl={6}>
@@ -69,7 +80,14 @@ function Content({ data, onOpen, opening }: { data: Dashboard; onOpen: (id: numb
         </Col>
         <Col xs={24} xl={8}>
           <Panel title="Đơn theo trạng thái">
-            <Descriptions column={1} size="small" items={statuses.map(([label, count]) => ({ key: label, label, children: count }))} />
+            <dl style={{ margin: 0 }}>
+              {statuses.map(([label, count]) => (
+                <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
+                  <dt style={{ color: "#7D6870" }}>{label}</dt>
+                  <dd style={{ margin: 0 }}>{count}</dd>
+                </div>
+              ))}
+            </dl>
           </Panel>
         </Col>
       </Row>
@@ -96,7 +114,7 @@ function Content({ data, onOpen, opening }: { data: Dashboard; onOpen: (id: numb
                   },
                   { title: "Khách đặt", dataIndex: "ordererName" },
                   { title: "Cần thu", render: (_, e) => formatVnd(e.amountDue) },
-                  { title: "Hạn còn lại", render: (_, e) => timeLeft(e.secondsLeft) },
+                  { title: "Hạn còn lại", render: (_, e) => <Tag color={timeColor(e.secondsLeft)}>{timeLeft(e.secondsLeft)}</Tag> },
                   {
                     title: "Thao tác",
                     render: (_, e) => (
