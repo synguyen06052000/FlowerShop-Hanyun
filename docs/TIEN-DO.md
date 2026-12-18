@@ -1,6 +1,6 @@
 # Tiến độ dự án Flower Shop (Hanyun)
 
-> Cập nhật: 16/12/2026. Sửa file này sau mỗi task; chi tiết từng bước nằm
+> Cập nhật: 18/12/2026. Sửa file này sau mỗi task; chi tiết từng bước nằm
 > trong plan (checkbox).
 
 ## Tổng quan
@@ -16,7 +16,8 @@
 | UI quản trị (`/admin`) đợt 1: đơn hàng, sản phẩm, cấu hình | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-15-admin-ui-design.md) · [plan](superpowers/plans/2026-12-15-admin-ui.md) |
 | Nền backend | Xong 8/8 task, đang review, nhánh `backend-foundation` | [plan](superpowers/plans/2026-12-14-backend-foundation.md) |
 | Backend: sản phẩm và đơn hàng (phần A) | Xong, tự review (chưa merge) | [spec](superpowers/specs/2026-12-14-backend-design.md) |
-| Backend: sửa/khôi phục đơn, thanh toán, thông báo, báo cáo | Chưa lập plan | [spec](superpowers/specs/2026-12-14-backend-design.md) |
+| Backend 3B: sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn vãng lai | Xong, tự review (nhánh `backend-orders-b`, chưa merge) | [spec](superpowers/specs/2026-12-18-backend-orders-b-design.md) · [plan](superpowers/plans/2026-12-18-backend-orders-b.md) |
+| Backend 5: thông báo | Chưa lập plan | [spec](superpowers/specs/2026-12-14-backend-design.md) |
 
 ## UI khách đợt 1
 
@@ -218,13 +219,30 @@ Quy ước mới: đơn "nguy cơ trễ" là đơn chưa hoàn thành còn dư�
 (đang giao thì chỉ tính khi quá giờ). "Tổng chi tiêu" của khách là tổng giá trị các đơn chưa hủy.
 "Thành viên" là email người đặt trùng một tài khoản khách.
 
+## Backend 3B: sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn
+
+Nhánh `backend-orders-b`. Chỉ có API; giao diện nối vào ở đợt frontend sau.
+
+| # | Task | Trạng thái |
+|---|---|---|
+| 1 | `refund_due` cho đơn khách trả dư (cả Dashboard) | Xong |
+| 2 | Cột `edited_at`, bảng `recipients`, migration `0013` | Xong |
+| 3 | Đếm chỗ có thể bỏ qua một đơn | Xong |
+| 4 | Khách sửa đơn `PUT /orders/by-token/{token}` | Xong |
+| 5 | Admin khôi phục đơn tự hủy `POST /admin/orders/{id}/restore` | Xong |
+| 6 | Sổ người nhận `/me/recipients` | Xong |
+| 7 | Gắn đơn: `POST /me/orders/claim` và tự động khi đăng nhập Google | Xong |
+| 8 | Chạy thử thật và tài liệu | Xong |
+
+Việc để lại: giao diện nối vào sửa đơn, khôi phục, sổ người nhận, gắn đơn (và hiện `refund_due` cho đơn còn sống); tự gắn đơn cho đăng ký thường chờ xác thực email; giá tăng khi sửa thì khách chuyển thêm rồi shop ghi thu thủ công; đơn đã xác nhận mà sửa tăng giá vẫn giữ trạng thái "Đã xác nhận" dù số đã thu có thể dưới mức cọc mới (trạng thái thanh toán hiện đúng "chưa thanh toán" hoặc "đã đặt cọc" theo sổ).
+
 ## Các plan sắp tới
 
 | Thứ tự | Plan | Trạng thái |
 |---|---|---|
 | Backend 2 | Sản phẩm, kích thước, ảnh, danh mục, giới hạn/ngày, yêu thích | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-catalog-design.md) · [plan](superpowers/plans/2026-12-15-backend-catalog.md)) |
 | Backend 3A | Đặt đơn, giới hạn ngày, tự hủy, tra cứu, khách hủy, admin xử lý | Xong, tự review (chưa merge) ([spec](superpowers/specs/2026-12-15-backend-orders-design.md) · [plan](superpowers/plans/2026-12-15-backend-orders-a.md)) |
-| Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Chưa lập |
+| Backend 3B | Khách sửa đơn, khôi phục đơn, sổ người nhận, gắn đơn Guest | Xong, tự review, đã chạy thử thật (chưa merge) ([spec](superpowers/specs/2026-12-18-backend-orders-b-design.md) · [plan](superpowers/plans/2026-12-18-backend-orders-b.md)) |
 | Backend 4 | Sổ thanh toán, trạng thái thanh toán | Xong, tự review, đã chạy thử thật ([plan](superpowers/plans/2026-12-15-backend-payments.md)) |
 | Backend 5 | Thông báo: email, Zalo OA, web | Chưa lập |
 | Backend 6 | Báo cáo và Dashboard (chỉ API) | Xong, tự review, đã chạy thử thật ([spec](superpowers/specs/2026-12-15-backend-reports-design.md) · [plan](superpowers/plans/2026-12-15-backend-reports.md)) |
@@ -237,6 +255,15 @@ Quy ước mới: đơn "nguy cơ trễ" là đơn chưa hoàn thành còn dư�
 
 ## Nhật ký
 
+- 18/12/2026: xong backend 3B (8 task, backend 393 test, `alembic check` sạch). Chạy thử thật với
+  server và PostgreSQL tạm: đặt đơn, sửa (tổng 680.000 lên 950.000, cọc tính lại 285.000), sửa với
+  giá cũ bị 409, đơn quá hạn tự hủy rồi khôi phục về "Chờ xác nhận", khôi phục lần hai bị từ chối,
+  thêm người nhận, khách gắn đơn bằng mã đơn và email. Tự review, không có lỗi Critical/Important.
+  Còn để lại:
+  - sửa đơn: khóa hai ngày giao theo thứ tự tăng dần; mẫu đã ẩn chỉ giữ hoặc giảm số lượng và
+    không bị kiểm tra giới hạn mẫu.
+  - khôi phục đơn yêu cầu giờ giao còn ở tương lai, không đòi 24 giờ.
+  - `refund_due` nay có cả với đơn còn sống đã trả dư; giao diện admin và khách chưa hiển thị.
 - 16/12/2026: xong đối chiếu giao diện với mockup (11 task, backend 331 test, frontend 297 test,
   build, `check:split` và `alembic check` đạt). Chạy thử thật trên Edge ở 1280px, **chưa kiểm ở màn
   hẹp**. Tự review, sửa 1 lỗi: ô giới hạn ở Cấu hình lưu hỏng thì không gửi lại được. Còn để lại:
