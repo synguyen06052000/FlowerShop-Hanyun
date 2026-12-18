@@ -18,6 +18,7 @@ from app.orders import customers
 from app.orders import router as orders
 from app.orders import scheduler
 from app.payments import router as payments
+from app.recipients import router as recipients
 from app.reports import router as reports
 from app.shop import router as shop
 
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(orders_admin.router)
     app.include_router(customers.router)
     app.include_router(payments.router)
+    app.include_router(recipients.router)
     app.include_router(reports.router)
     app.include_router(reports.dashboard_router)
 
