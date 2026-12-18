@@ -58,3 +58,13 @@ def test_receivable_matches_order_list(admin_client, shop, db):
     assert outstanding == sum(o["payment"]["outstanding"] for o in orders)
     assert refund_due == sum(o["payment"]["refund_due"] for o in orders)
     assert refund_due == 154000
+
+
+def test_overpaid_live_order_counts_as_refund_due(admin_client, shop, db):
+    a = _id(db, place(admin_client, shop)["token"])
+    _pay(admin_client, a, "thu", 680000)
+    assert admin_client.put(f"/admin/orders/{a}/shipping-fee", json={"shipping_fee": 0}).status_code == 200
+
+    orders = admin_client.get("/admin/orders").json()
+    assert orders[0]["payment"]["refund_due"] == 30000
+    assert receivable(db) == (0, 30000)

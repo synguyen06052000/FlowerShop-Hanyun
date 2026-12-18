@@ -50,3 +50,14 @@ def test_live_order_has_no_refund_due():
 def test_cancelled_without_money_owes_nothing():
     s = sm(cancelled=True)
     assert (s.outstanding, s.refund_due, s.status) == (0, 0, "chua_thanh_toan")
+
+
+def test_live_order_paid_over_its_total_owes_the_difference_back():
+    # Giá đơn giảm sau khi khách đã trả đủ.
+    s = summarize(total=500_000, deposit=150_000, cancelled=False, entries=[("thu", 680_000)])
+    assert (s.outstanding, s.refund_due) == (0, 180_000)
+
+
+def test_live_order_paid_exactly_owes_no_refund():
+    s = summarize(total=500_000, deposit=150_000, cancelled=False, entries=[("thu", 500_000)])
+    assert s.refund_due == 0

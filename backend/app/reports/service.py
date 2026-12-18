@@ -47,7 +47,13 @@ def receivable(db: Session) -> tuple[int, int]:
     outstanding = func.coalesce(
         func.sum(case((Order.status != CANCELLED, func.greatest(Order.total - paid, 0)), else_=0)), 0
     )
-    refund_due = func.coalesce(func.sum(case((Order.status == CANCELLED, func.greatest(paid, 0)), else_=0)), 0)
+    refund_due = func.coalesce(
+        func.sum(case(
+            (Order.status == CANCELLED, func.greatest(paid, 0)),
+            else_=func.greatest(paid - Order.total, 0),
+        )),
+        0,
+    )
     row = db.execute(select(outstanding, refund_due).select_from(Order).outerjoin(net, net.c.order_id == Order.id)).one()
     return int(row[0]), int(row[1])
 

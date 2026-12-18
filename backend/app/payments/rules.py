@@ -40,6 +40,7 @@ def summarize(*, total: int, deposit: int, cancelled: bool, entries: Iterable[tu
         paid=paid,
         refunded=refunded,
         outstanding=0 if cancelled else max(total - net, 0),
-        refund_due=net if cancelled and net > 0 else 0,
+        # Đơn còn sống mà đã trả quá tổng (giá giảm sau khi sửa) cũng cần hoàn phần dư.
+        refund_due=max(net, 0) if cancelled else max(net - total, 0),
         status=status,
     )
