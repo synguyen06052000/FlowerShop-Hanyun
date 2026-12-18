@@ -5,7 +5,7 @@ from app.auth.deps import current_user, optional_user
 from app.auth.models import User
 from app.core.db import get_db
 from app.orders import service
-from app.orders.schemas import LookupIn, OrderOut, PlaceOrderIn
+from app.orders.schemas import EditOrderIn, LookupIn, OrderOut, PlaceOrderIn
 
 router = APIRouter(tags=["orders"])
 
@@ -26,6 +26,11 @@ def place_order(
 @router.get("/orders/by-token/{token}", response_model=OrderOut)
 def read_by_token(token: str, db: Session = Depends(get_db)):
     return service.order_out(db, service.get_by_token(db, token))
+
+
+@router.put("/orders/by-token/{token}", response_model=OrderOut)
+def edit_order(token: str, data: EditOrderIn, db: Session = Depends(get_db)):
+    return service.order_out(db, service.edit_order(db, token, data))
 
 
 @router.post("/orders/by-token/{token}/cancel", response_model=OrderOut)

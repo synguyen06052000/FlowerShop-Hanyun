@@ -23,11 +23,13 @@ from app.orders.pricing import order_totals
 from app.orders.schemas import (
     DeliveryIn,
     DeliveryOut,
+    EditOrderIn,
     LineOut,
     OrderOut,
     OrdererOut,
     AdminOrderOut,
     HistoryOut,
+    ItemIn,
     PlaceOrderIn,
     TimelineEntry,
     TotalsOut,
@@ -106,7 +108,9 @@ def _check_capacity(
         names[line.product_id] = line.product_name
     limits, used = product_limits(db, d), capacity.ordered_qty(db, d, now, exclude_order_id)
     for product_id, qty in wanted.items():
-        limit = limits[product_id]
+        limit = limits.get(product_id)
+        if limit is None:
+            continue  # mẫu đã ẩn: chỉ gặp khi sửa đơn giữ hoặc giảm số bó, không tính giới hạn
         if limit == 0:
             raise Conflict(f"{names[product_id]} không nhận đặt trong ngày này, vui lòng chọn ngày khác.")
         left = max(limit - used.get(product_id, 0), 0)
@@ -261,6 +265,78 @@ def cancel_by_customer(db: Session, token: str, user: User | None) -> Order:
     if not has_at_least_24h_before(_delivery_at(order), now):
         raise Conflict("Đã quá hạn hủy đơn (trước giờ giao ít nhất 24 giờ).")
     record_status(order, CANCELLED, now, "khach", user.id if user else None)
+    db.commit()
+    return order
+
+
+def _edited_lines(db: Session, order: Order, items: list[ItemIn]) -> list[OrderLine]:
+    """Dòng đã có giữ tên và giá lúc đặt, giữ hay giảm số lượng thì mẫu ẩn cũng được.
+    Dòng mới hoặc tăng số lượng cần mẫu và kích thước còn bán."""
+    wanted: dict[tuple[int, str], int] = {}
+    for item in items:
+        key = (item.product_id, item.size)
+        wanted[key] = wanted.get(key, 0) + item.qty
+    existing = {(line.product_id, line.size_code): line for line in order.lines}
+    query = (
+        select(Product)
+        .options(selectinload(Product.sizes))
+        .where(Product.id.in_([product_id for product_id, _ in wanted]))
+    )
+    products = {product.id: product for product in db.scalars(query)}
+
+    lines = []
+    for (product_id, code), qty in wanted.items():
+        old = existing.get((product_id, code))
+        product = products.get(product_id)
+        size = next((s for s in product.sizes if s.code == code), None) if product else None
+        sellable = product is not None and product.is_active and size is not None
+        if old is not None:
+            if qty > old.qty and not sellable:
+                raise Conflict(f"{old.product_name} không còn bán.")
+            lines.append(OrderLine(
+                product_id=product_id, size_code=code, product_name=old.product_name,
+                size_name=old.size_name, unit_price=old.unit_price, qty=qty,
+            ))
+            continue
+        if product is None:
+            raise Conflict("Sản phẩm không còn bán.")
+        if not sellable:
+            raise Conflict(f"{product.name} không còn bán.")
+        lines.append(OrderLine(
+            product_id=product_id, size_code=code, product_name=product.name,
+            size_name=SIZE_NAMES[code], unit_price=size.price, qty=qty,
+        ))
+    return lines
+
+
+def edit_order(db: Session, token: str, data: EditOrderIn) -> Order:
+    order = get_by_token(db, token)
+    # Khóa cả ngày cũ và ngày mới, ngày nhỏ trước, để hai yêu cầu chéo nhau không khóa chết nhau.
+    for day in sorted({order.delivery_date, data.delivery.date}):
+        capacity.lock_day(db, day)
+    order = lock_order(db, order)
+    now = now_vn()
+    if _is_final(order, now):
+        raise Conflict("Đơn này không sửa được nữa.")
+    if not has_at_least_24h_before(_delivery_at(order), now):
+        raise Conflict("Đã quá hạn sửa đơn (trước giờ giao ít nhất 24 giờ).")
+    _check_schedule(db, data.delivery, now)
+
+    lines = _edited_lines(db, order, data.items)
+    totals = order_totals([line.unit_price * line.qty for line in lines], order.shipping_fee)
+    if totals.items_total > MAX_ITEMS_TOTAL:
+        raise Conflict("Đơn hàng có giá trị quá lớn, vui lòng liên hệ tiệm.")
+    if totals.total != data.expected_total:
+        raise Conflict("Giá đã thay đổi, vui lòng kiểm tra lại giỏ hàng.")
+    _check_capacity(db, data.delivery.date, lines, now, exclude_order_id=order.id)
+
+    delivery = data.delivery
+    order.lines = lines
+    order.delivery_date, order.delivery_time = delivery.date, delivery.time
+    order.recipient_name, order.recipient_phone = delivery.name, delivery.phone
+    order.address, order.card_message, order.note = delivery.address, delivery.card, data.note
+    order.items_total, order.total, order.deposit_amount = totals.items_total, totals.total, totals.deposit_amount
+    order.edited_at = now
     db.commit()
     return order
 

@@ -91,6 +91,15 @@ class TotalsOut(BaseModel):
     deposit_amount: int
 
 
+class EditOrderIn(_Body):
+    """Thay toàn bộ nội dung đơn; người đặt và hình thức thanh toán không đổi được."""
+
+    items: Annotated[list[ItemIn], Field(min_length=1, max_length=50)]
+    delivery: DeliveryIn
+    note: text(0, 500) = ""
+    expected_total: Annotated[int, Field(ge=0, le=10**12)]
+
+
 class LookupIn(_Body):
     code: text(1, 20)
     contact: text(1, 320)
