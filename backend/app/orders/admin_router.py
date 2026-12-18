@@ -52,6 +52,15 @@ def set_status(
     return service.admin_order_out(db, service.set_status(db, order_id, data.status, admin.id))
 
 
+@router.post("/{order_id}/restore", response_model=AdminOrderOut)
+def restore_order(
+    order_id: Id,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return service.admin_order_out(db, service.restore_order(db, order_id, admin.id))
+
+
 @router.put("/{order_id}/shipping-fee", response_model=AdminOrderOut)
 def set_shipping_fee(order_id: Id, data: ShippingFeeIn, db: Session = Depends(get_db)):
     return service.admin_order_out(db, service.set_shipping_fee(db, order_id, data.shipping_fee))

@@ -34,7 +34,7 @@ from app.orders.schemas import (
     TimelineEntry,
     TotalsOut,
 )
-from app.payments.summary import summary_out
+from app.payments.summary import summary_of, summary_out
 from app.shop.schemas import BankOut
 from app.shop.service import get_effective_day, get_settings_row
 
@@ -493,6 +493,29 @@ def set_shipping_fee(db: Session, order_id: int, shipping_fee: int) -> Order:
         raise Conflict("Đơn đã hủy, không sửa được.")
     totals = order_totals([order.items_total], shipping_fee)
     order.shipping_fee, order.total, order.deposit_amount = totals[1:]
+    db.commit()
+    return order
+
+
+def restore_order(db: Session, order_id: int, actor_id: int) -> Order:
+    """Cứu đơn tự hủy khi tiền về muộn. Chỉ làm được nếu giờ giao chưa qua và ngày đó còn chỗ."""
+    order = lock_order(db, get_order(db, order_id))
+    now = now_vn()
+    last = order.history[-1] if order.history else None
+    if order.status != CANCELLED or last is None or last.actor != "he_thong":
+        raise Conflict("Chỉ khôi phục được đơn do hệ thống tự hủy.")
+    if _delivery_at(order) <= now:
+        raise Conflict("Đã quá giờ giao, không khôi phục được.")
+    _check_capacity(db, order.delivery_date, order.lines, now, exclude_order_id=order.id)
+
+    summary = summary_of(order)
+    pay_now = order.total if order.pay_mode == "full" else order.deposit_amount
+    if summary.paid - summary.refunded >= pay_now:
+        status = "da_xac_nhan"
+    else:
+        status = PENDING
+        order.payment_deadline = payment_deadline(now, get_effective_day(db, now.date()).working)
+    record_status(order, status, now, "admin", actor_id)
     db.commit()
     return order
 
