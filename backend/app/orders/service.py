@@ -21,6 +21,7 @@ from app.orders import capacity, search
 from app.orders.models import CANCELLED, DONE, PENDING, PROGRESS, Order, OrderLine, OrderStatusHistory
 from app.orders.pricing import order_totals
 from app.orders.schemas import (
+    DeliveryIn,
     DeliveryOut,
     LineOut,
     OrderOut,
@@ -79,8 +80,8 @@ def _order_lines(db: Session, data: PlaceOrderIn) -> list[OrderLine]:
     return lines
 
 
-def _check_schedule(db: Session, data: PlaceOrderIn, now: datetime) -> None:
-    day, at = data.delivery.date, data.delivery.time
+def _check_schedule(db: Session, delivery: DeliveryIn, now: datetime) -> None:
+    day, at = delivery.date, delivery.time
     if (day - now.date()).days > MAX_DAYS_AHEAD:
         raise Conflict("Chỉ nhận đặt trước tối đa 1 năm.")
     delivery_at = datetime.combine(day, at, SHOP_TZ)
@@ -91,8 +92,10 @@ def _check_schedule(db: Session, data: PlaceOrderIn, now: datetime) -> None:
         raise Conflict("Cần đặt trước ít nhất 24 giờ so với giờ nhận.")
 
 
-def _check_capacity(db: Session, d: date, lines: list[OrderLine], now: datetime) -> None:
-    if capacity.order_count(db, d, now) >= get_effective_day(db, d).order_limit:
+def _check_capacity(
+    db: Session, d: date, lines: list[OrderLine], now: datetime, exclude_order_id: int | None = None
+) -> None:
+    if capacity.order_count(db, d, now, exclude_order_id) >= get_effective_day(db, d).order_limit:
         raise Conflict("Ngày này tiệm đã nhận đủ đơn, vui lòng chọn ngày khác.")
 
     # Giới hạn của mẫu tính chung mọi kích thước.
@@ -101,7 +104,7 @@ def _check_capacity(db: Session, d: date, lines: list[OrderLine], now: datetime)
     for line in lines:
         wanted[line.product_id] = wanted.get(line.product_id, 0) + line.qty
         names[line.product_id] = line.product_name
-    limits, used = product_limits(db, d), capacity.ordered_qty(db, d, now)
+    limits, used = product_limits(db, d), capacity.ordered_qty(db, d, now, exclude_order_id)
     for product_id, qty in wanted.items():
         limit = limits[product_id]
         if limit == 0:
@@ -116,7 +119,7 @@ def _build_order(db: Session, data: PlaceOrderIn, user_id: int | None, now: date
     if not (settings.bank_name and settings.bank_account_number and settings.bank_account_holder):
         raise Conflict("Tiệm chưa cấu hình tài khoản nhận tiền, vui lòng liên hệ tiệm.")
     lines = _order_lines(db, data)
-    _check_schedule(db, data, now)
+    _check_schedule(db, data.delivery, now)
 
     totals = order_totals([line.unit_price * line.qty for line in lines], settings.shipping_fee)
     if totals.items_total > MAX_ITEMS_TOTAL:

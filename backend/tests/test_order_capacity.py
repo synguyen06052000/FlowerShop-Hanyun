@@ -194,3 +194,14 @@ def test_two_customers_racing_for_the_last_slot(db_engine, committed_shop, clock
     for thread in threads:
         thread.join(timeout=20)
     assert sorted(results) == sorted(["ok", DAY_FULL])
+
+
+def test_capacity_counts_can_skip_one_order(client, shop_ready, db):
+    mine = place(client, shop_ready, items=[{"product_id": shop_ready["id"], "size": "vua", "qty": 2}], expected_total=1330000)
+    place(client, shop_ready)
+    mine_id = db.scalars(select(Order.id).where(Order.access_token == mine["token"])).one()
+    day = date.fromisoformat(DAY)
+    assert capacity.order_count(db, day, NOW) == 2
+    assert capacity.order_count(db, day, NOW, exclude_order_id=mine_id) == 1
+    assert capacity.ordered_qty(db, day, NOW) == {shop_ready["id"]: 3}
+    assert capacity.ordered_qty(db, day, NOW, exclude_order_id=mine_id) == {shop_ready["id"]: 1}

@@ -26,19 +26,21 @@ def _holding(now: datetime) -> ColumnElement[bool]:
     )
 
 
-def active_orders(d: Date, now: datetime) -> ColumnElement[bool]:
-    return and_(Order.delivery_date == d, _holding(now))
+def active_orders(d: Date, now: datetime, exclude_order_id: int | None = None) -> ColumnElement[bool]:
+    """`exclude_order_id`: bỏ một đơn khỏi phép đếm, dùng khi chính đơn đó đang được sửa."""
+    condition = and_(Order.delivery_date == d, _holding(now))
+    return condition if exclude_order_id is None else and_(condition, Order.id != exclude_order_id)
 
 
-def order_count(db: Session, d: Date, now: datetime) -> int:
-    return db.scalar(select(func.count()).select_from(Order).where(active_orders(d, now)))
+def order_count(db: Session, d: Date, now: datetime, exclude_order_id: int | None = None) -> int:
+    return db.scalar(select(func.count()).select_from(Order).where(active_orders(d, now, exclude_order_id)))
 
 
-def ordered_qty(db: Session, d: Date, now: datetime) -> dict[int, int]:
+def ordered_qty(db: Session, d: Date, now: datetime, exclude_order_id: int | None = None) -> dict[int, int]:
     query = (
         select(OrderLine.product_id, func.sum(OrderLine.qty))
         .join(Order, Order.id == OrderLine.order_id)
-        .where(active_orders(d, now))
+        .where(active_orders(d, now, exclude_order_id))
         .group_by(OrderLine.product_id)
     )
     return {product_id: qty for product_id, qty in db.execute(query)}
