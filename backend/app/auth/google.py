@@ -10,6 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from app.auth import service
 from app.core.config import get_settings
 from app.core.db import get_db
+from app.orders import service as orders
 
 router = APIRouter(prefix="/auth/google", tags=["auth"])
 logger = logging.getLogger(__name__)
@@ -45,7 +46,9 @@ async def google_login(request: Request, return_to: str | None = None):
 
 
 def _start_session(db: Session, email: str, full_name: str) -> str:
-    return service.create_session(db, service.find_or_create_google_user(db, email, full_name))
+    user = service.find_or_create_google_user(db, email, full_name)
+    orders.attach_guest_orders(db, user)
+    return service.create_session(db, user)
 
 
 @router.get("/callback")

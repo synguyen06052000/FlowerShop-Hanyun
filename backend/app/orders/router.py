@@ -47,6 +47,11 @@ def lookup_order(data: LookupIn, db: Session = Depends(get_db)):
     return service.order_out(db, service.lookup(db, data.code, data.contact))
 
 
+@router.post("/me/orders/claim", response_model=OrderOut)
+def claim_order(data: LookupIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return service.order_out(db, service.claim_order(db, user, data.code, data.contact))
+
+
 @router.get("/me/orders", response_model=list[OrderOut])
 def my_orders(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return [service.order_out(db, order) for order in service.user_orders(db, user)]

@@ -1,10 +1,12 @@
 import pytest
 from authlib.integrations.starlette_client import OAuthError
 from fastapi.responses import RedirectResponse
+from orders_helpers import place
 from sqlalchemy import func, select
 
 from app.auth.google import oauth, safe_return_to
 from app.auth.models import User
+from app.orders.models import Order
 
 
 @pytest.mark.parametrize("v,exp", [
@@ -76,3 +78,56 @@ def test_google_only_account_cannot_password_login(client, google):
     client.post("/auth/logout")
     r = client.post("/auth/login", json={"email": "an@gmail.com", "password": ""})
     assert r.status_code == 401
+
+
+def _guest_order(client, shop_ready, email="Ha@Example.com"):
+    return place(client, shop_ready, orderer={"email": email})
+
+
+def _owner_of(db, order):
+    return db.scalars(select(Order.user_id).where(Order.access_token == order["token"])).one()
+
+
+def test_google_sign_in_attaches_guest_orders_with_the_same_email(client, shop_ready, google, db):
+    order = _guest_order(client, shop_ready)
+    google["userinfo"] = {"email": "HA@example.com", "name": "Hà", "email_verified": True}
+    _sign_in(client)
+    me = client.get("/auth/me").json()
+    assert _owner_of(db, order) == me["id"]
+    assert [o["code"] for o in client.get("/me/orders").json()] == [order["code"]]
+
+
+def test_orders_placed_later_are_attached_at_the_next_google_sign_in(client, shop_ready, google, db):
+    google["userinfo"] = {"email": "ha@example.com", "name": "Hà", "email_verified": True}
+    _sign_in(client)
+    client.post("/auth/logout")
+    order = _guest_order(client, shop_ready)
+    assert _owner_of(db, order) is None
+    _sign_in(client)
+    assert _owner_of(db, order) == client.get("/auth/me").json()["id"]
+
+
+def test_another_email_is_not_attached(client, shop_ready, google, db):
+    order = _guest_order(client, shop_ready, email="khac@example.com")
+    _sign_in(client)  # an@gmail.com
+    assert _owner_of(db, order) is None
+
+
+def test_account_with_a_password_is_not_trusted_with_guest_orders(client, shop_ready, make_user, google, db):
+    # Người lạ có thể đã đăng ký trước bằng email này và biết mật khẩu.
+    order = _guest_order(client, shop_ready)
+    make_user(email="ha@example.com")
+    google["userinfo"] = {"email": "ha@example.com", "name": "Hà", "email_verified": True}
+    _sign_in(client)
+    assert _owner_of(db, order) is None
+
+
+def test_orders_of_another_account_are_not_taken(client, shop_ready, make_user, login_as, google, db):
+    login_as(client, make_user(email="chu@mail.com"))
+    order = _guest_order(client, shop_ready)
+    owner = _owner_of(db, order)
+    assert owner is not None
+    client.post("/auth/logout")
+    google["userinfo"] = {"email": "ha@example.com", "name": "Hà", "email_verified": True}
+    _sign_in(client)
+    assert _owner_of(db, order) == owner

@@ -2,7 +2,7 @@ import secrets
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -223,6 +223,31 @@ def user_orders(db: Session, user: User) -> list[Order]:
         .order_by(Order.placed_at.desc(), Order.id.desc())
     )
     return list(db.scalars(query))
+
+
+def claim_order(db: Session, user: User, code: str, contact: str) -> Order:
+    """Khách chứng minh mình biết đơn (mã đơn + email hoặc SĐT người đặt) rồi gắn đơn vào tài khoản."""
+    order = lock_order(db, lookup(db, code, contact))
+    if order.user_id is None:
+        order.user_id = user.id
+        db.commit()
+    elif order.user_id != user.id:
+        raise NotFound(NOT_FOUND)
+    return order
+
+
+def attach_guest_orders(db: Session, user: User) -> int:
+    """Gắn đơn chưa có chủ có cùng email người đặt vào tài khoản. Chỉ tin tài khoản không có mật khẩu
+    (đăng nhập Google, email đã xác thực): tài khoản đăng ký thường có thể do người lạ lập trước."""
+    if user.password_hash is not None:
+        return 0
+    result = db.execute(
+        update(Order)
+        .where(Order.user_id.is_(None), func.lower(Order.orderer_email) == user.email.lower())
+        .values(user_id=user.id)
+    )
+    db.commit()
+    return result.rowcount
 
 
 def _is_final(order: Order, now: datetime) -> bool:
