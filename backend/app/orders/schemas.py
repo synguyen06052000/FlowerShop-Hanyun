@@ -107,6 +107,7 @@ class OrderOut(BaseModel):
     status: str
     placed_at: datetime
     payment_deadline: datetime
+    edited_at: datetime | None
     delivery: DeliveryOut
     orderer: OrdererOut
     lines: list[LineOut]

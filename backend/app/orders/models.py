@@ -43,6 +43,8 @@ class Order(Base):
     deposit_amount: Mapped[int]
     placed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     payment_deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Lần khách sửa đơn gần nhất; null nếu chưa sửa.
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     lines: Mapped[list["OrderLine"]] = relationship(cascade="all, delete-orphan", order_by="OrderLine.id")
     history: Mapped[list["OrderStatusHistory"]] = relationship(

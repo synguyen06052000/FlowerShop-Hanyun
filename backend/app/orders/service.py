@@ -284,6 +284,7 @@ def order_fields(db: Session, order: Order) -> dict:
         "status": order.status,
         "placed_at": order.placed_at.astimezone(SHOP_TZ),
         "payment_deadline": order.payment_deadline.astimezone(SHOP_TZ),
+        "edited_at": order.edited_at.astimezone(SHOP_TZ) if order.edited_at else None,
         "delivery": DeliveryOut(
             date=order.delivery_date,
             time=order.delivery_time,

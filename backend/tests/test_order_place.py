@@ -146,3 +146,8 @@ def test_total_beyond_the_database_range_is_refused(admin_client, bank, clock, d
         409, "Đơn hàng có giá trị quá lớn, vui lòng liên hệ tiệm."
     )
     assert _count(db) == 0
+
+
+def test_new_order_has_not_been_edited(client, shop_ready):
+    order = place(client, shop_ready)
+    assert "edited_at" in order and order["edited_at"] is None
